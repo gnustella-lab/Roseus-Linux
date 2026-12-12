@@ -391,7 +391,7 @@ mod tests {
         assert_eq!(parse_args(args(&["-h"])).0, Command::Help);
         assert!(version_text().contains(system::VERSION));
         assert!(version_text().contains("Roseus Linux"));
-        assert!(version_text().contains("0.4.0"));
+        assert!(version_text().contains(system::VERSION));
 
         let help = help_text();
         for page in pages::PAGE_IDS {

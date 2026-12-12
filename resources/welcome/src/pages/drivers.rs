@@ -121,15 +121,21 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
     });
 
     let pending: Rc<RefCell<Option<Receiver<DriverReport>>>> = Rc::new(RefCell::new(None));
+    let poll: Rc<RefCell<Option<glib::SourceId>>> = Rc::new(RefCell::new(None));
 
     let start = {
         let ui = ui.clone();
         let pending = pending.clone();
+        let poll = poll.clone();
         Rc::new(move || {
             reset(&ui);
+            if let Some(source) = poll.borrow_mut().take() {
+                source.remove();
+            }
             let (sender, receiver) = mpsc::channel();
             *pending.borrow_mut() = Some(receiver);
             system::spawn_driver_scan(sender);
+            *poll.borrow_mut() = Some(install_poll(ui.clone(), pending.clone()));
         })
     };
 
@@ -140,44 +146,47 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
 
     start();
 
-    {
-        let ui = ui.clone();
-        let pending = pending.clone();
-        let _ = glib::timeout_add_local(Duration::from_millis(180), move || {
-            let event = {
-                let slot = pending.borrow();
-                let Some(receiver) = slot.as_ref() else {
-                    return glib::ControlFlow::Continue;
-                };
-                receiver.try_recv()
-            };
-
-            match event {
-                Ok(report) => {
-                    apply(&ui, &report);
-                    if report.stage == Stage::Ready {
-                        *pending.borrow_mut() = None;
-                    }
-                    glib::ControlFlow::Continue
-                }
-                Err(TryRecvError::Empty) => glib::ControlFlow::Continue,
-                Err(TryRecvError::Disconnected) => {
-                    *pending.borrow_mut() = None;
-                    ui.spinner.stop();
-                    ui.loading.set_visible(false);
-                    clear(&ui.detail);
-                    ui.detail.append(&notice(
-                        "dialog-warning-symbolic",
-                        "A leitura foi interrompida antes de terminar. Use o botão \
-                         de atualizar para tentar de novo.",
-                    ));
-                    glib::ControlFlow::Continue
-                }
-            }
-        });
-    }
-
     scrollable(&body).upcast()
+}
+
+fn install_poll(
+    ui: Rc<Ui>,
+    pending: Rc<RefCell<Option<Receiver<DriverReport>>>>,
+) -> glib::SourceId {
+    glib::timeout_add_local(Duration::from_millis(180), move || {
+        let event = {
+            let slot = pending.borrow();
+            let Some(receiver) = slot.as_ref() else {
+                return glib::ControlFlow::Break;
+            };
+            receiver.try_recv()
+        };
+
+        match event {
+            Ok(report) => {
+                let ready = report.stage == Stage::Ready;
+                apply(&ui, &report);
+                if ready {
+                    *pending.borrow_mut() = None;
+                    return glib::ControlFlow::Break;
+                }
+                glib::ControlFlow::Continue
+            }
+            Err(TryRecvError::Empty) => glib::ControlFlow::Continue,
+            Err(TryRecvError::Disconnected) => {
+                *pending.borrow_mut() = None;
+                ui.spinner.stop();
+                ui.loading.set_visible(false);
+                clear(&ui.detail);
+                ui.detail.append(&notice(
+                    "dialog-warning-symbolic",
+                    "A leitura foi interrompida antes de terminar. Use o botão \
+                     de atualizar para tentar de novo.",
+                ));
+                glib::ControlFlow::Break
+            }
+        }
+    })
 }
 
 fn reset(ui: &Ui) {

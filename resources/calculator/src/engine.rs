@@ -670,13 +670,7 @@ fn lex_number(chars: &[char], start: usize) -> Result<(f64, usize), String> {
         if position > 0 && is_separator(raw[position - 1]) {
             return Err("número inválido: separadores decimais repetidos".to_string());
         }
-        if position + 1 >= raw.len() {
-            return Err(format!(
-                "número inválido: falta a parte decimal em '{}'",
-                raw_text
-            ));
-        }
-        if is_separator(raw[position + 1]) {
+        if position + 1 < raw.len() && is_separator(raw[position + 1]) {
             return Err("número inválido: separadores decimais repetidos".to_string());
         }
     }
@@ -878,6 +872,8 @@ mod tests {
         approx(calc("1,234.56"), 1234.56);
         approx(calc("1.234.567"), 1_234_567.0);
         approx(calc("1,5e2"), 150.0);
+        approx(calc("1.+2"), 3.0);
+        approx(calc("1,"), 1.0);
         approx(calc("2.5e-3"), 0.0025);
     }
 

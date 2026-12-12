@@ -63,6 +63,22 @@ const COR_CPU: (f64, f64, f64) = (0.914, 0.471, 0.627);
 const COR_RAM: (f64, f64, f64) = (0.957, 0.663, 0.776);
 
 fn main() -> glib::ExitCode {
+    for arg in std::env::args().skip(1) {
+        match arg.as_str() {
+            "--version" | "-v" => {
+                println!("roseus-monitor {}", env!("CARGO_PKG_VERSION"));
+                return glib::ExitCode::SUCCESS;
+            }
+            "--help" | "-h" => {
+                println!("Uso: roseus-monitor
+
+Abre o Monitor do Sistema da Roseus Linux.");
+                return glib::ExitCode::SUCCESS;
+            }
+            _ => {}
+        }
+    }
+
     let app = adw::Application::builder()
         .application_id("org.roseus.Monitor")
         .build();
@@ -600,9 +616,12 @@ fn construir_ui(app: &adw::Application) {
     marca.set_markup("<span foreground=\"#e978a0\" font_weight=\"800\">r</span>oseus");
     marca.add_css_class("wordmark");
     marca.set_valign(gtk::Align::Center);
-    marca.set_tooltip_text(Some("Roseus Linux 0.4.0"));
+    marca.set_tooltip_text(Some(&format!("Roseus Linux {}", env!("CARGO_PKG_VERSION"))));
     cabecalho.pack_start(&marca);
-    let titulo = adw::WindowTitle::new("Monitor do Sistema", "Roseus Linux 0.4.0");
+    let titulo = adw::WindowTitle::new(
+        "Monitor do Sistema",
+        &format!("Roseus Linux {}", env!("CARGO_PKG_VERSION")),
+    );
     cabecalho.set_title_widget(Some(&titulo));
 
     let selo = gtk::Label::new(Some("● Ao vivo"));

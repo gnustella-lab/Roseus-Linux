@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Compila o roseus-disk e monta o .deb que entra na imagem.
 #
-# Substitui o gnome-system-monitor no metapacote roseus-desktop. O fonte vive
+# Substitui o baobab no metapacote roseus-desktop. O fonte vive
 # em resources/disk/ (este repositorio): a distro reconstroi o proprio app a
 # partir do que esta versionado.
 #
-#   ./scripts/build-monitor-deb.sh              # compila e grava em overlay/packages.chroot
-#   ./scripts/build-monitor-deb.sh --skip-build # reaproveita o binario ja compilado
-#   ./scripts/build-monitor-deb.sh --check      # so valida o .deb existente
+#   ./scripts/build-disk-deb.sh              # compila e grava em overlay/packages.chroot
+#   ./scripts/build-disk-deb.sh --skip-build # reaproveita o binario ja compilado
+#   ./scripts/build-disk-deb.sh --check      # so valida o .deb existente
 #
 # O .deb e deterministico: SOURCE_DATE_EPOCH fixo, dono root, mtime fixo —
 # mesmo criterio de build-welcome-deb.sh. Duas execucoes com o mesmo binario
@@ -98,6 +98,12 @@ if [ ! -x "$BIN" ]; then
 	exit 1
 fi
 
+bin_version="$("$BIN" --version | awk '{print $NF}')"
+if [ "$bin_version" != "$VERSION" ]; then
+	echo "erro: $BIN declara $bin_version, esperado $VERSION; rode sem --skip-build" >&2
+	exit 1
+fi
+
 echo "==> montando o .deb $PKG $VERSION"
 STAGE="$(mktemp -d)"
 trap 'chmod -R u+w "$STAGE" 2>/dev/null || true; rm -rf "$STAGE"' EXIT
@@ -153,6 +159,33 @@ $PKG ($VERSION) trixie; urgency=medium
  -- Roseus Project <gnustella-lab@users.noreply.github.com>  Thu, 01 Jan 1970 00:00:00 +0000
 EOF
 gzip -9n "$TREE/usr/share/doc/$PKG/changelog.Debian"
+
+cat >"$TREE/usr/share/doc/$PKG/copyright" <<'EOF2'
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: roseus-disk
+Source: https://github.com/gnustella-lab/Roseus-Linux
+
+Files: *
+Copyright: 2026 gnustella-lab
+License: MIT
+ Permission is hereby granted, free of charge, to any person obtaining a
+ copy of this software and associated documentation files (the "Software"),
+ to deal in the Software without restriction, including without limitation
+ the rights to use, copy, modify, merge, publish, distribute, sublicense,
+ and/or sell copies of the Software, and to permit persons to whom the
+ Software is furnished to do so, subject to the following conditions:
+ .
+ The above copyright notice and this permission notice shall be included in
+ all copies or substantial portions of the Software.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+ THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+ DEALINGS IN THE SOFTWARE.
+EOF2
 
 mkdir -p "$DEST"
 rm -f "$DEST/${PKG}_"*.deb

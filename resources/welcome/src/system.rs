@@ -447,14 +447,24 @@ pub fn probe(argv: &[&str]) -> Probe {
 }
 
 pub fn which(program: &str) -> Option<std::path::PathBuf> {
+    use std::os::unix::fs::PermissionsExt;
+
+    fn executable(path: &std::path::Path) -> bool {
+        path.is_file()
+            && path
+                .metadata()
+                .map(|metadata| metadata.permissions().mode() & 0o111 != 0)
+                .unwrap_or(false)
+    }
+
     if program.contains('/') {
         let path = std::path::PathBuf::from(program);
-        return if path.is_file() { Some(path) } else { None };
+        return if executable(&path) { Some(path) } else { None };
     }
     let paths = std::env::var_os("PATH")?;
     for dir in std::env::split_paths(&paths) {
         let candidate = dir.join(program);
-        if candidate.is_file() {
+        if executable(&candidate) {
             return Some(candidate);
         }
     }
@@ -766,10 +776,13 @@ pub fn launch_installer() -> Result<(), String> {
     if !installer_available() {
         return Err("o instalador Calamares não está instalado nesta imagem".into());
     }
-    if which("pkexec").is_some() {
-        return spawn_detached(&["pkexec", "calamares"]);
+    if which("pkexec").is_none() {
+        return Err(
+            "o pkexec não está instalado; o instalador precisa dele para pedir a senha de administrador"
+                .into(),
+        );
     }
-    spawn_detached(&["calamares"])
+    spawn_detached(&["pkexec", "calamares"])
 }
 
 pub fn launch_program(argv: &[&str]) -> Result<(), String> {

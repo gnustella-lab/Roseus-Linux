@@ -157,7 +157,7 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
     store.add(&action_row(
         "Flathub",
         if system::which("flatpak").is_some() {
-            "Remoto configurado no sistema: os apps Flatpak aparecem na mesma loja."
+            "Flatpak instalado: os apps Flatpak podem aparecer na mesma loja."
         } else {
             "O flatpak não está instalado nesta imagem; a loja ainda cobre o Debian."
         },
@@ -218,7 +218,7 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
     if system::which("flatpak").is_some() {
         sources.add(&action_row(
             "Flathub",
-            "Habilitado em /etc/flatpak/remotes.d/flathub.flatpakrepo para todos os usuários.",
+            "O Flathub pode ser configurado como fonte adicional de aplicativos.",
         ));
     }
     body.append(&sources);

@@ -28,7 +28,7 @@ use std::time::Instant;
 
 use sysinfo::{
     CpuRefreshKind, Disks, MemoryRefreshKind, Networks, Pid, ProcessRefreshKind,
-    ProcessesToUpdate, RefreshKind, Signal, System,
+    ProcessesToUpdate, RefreshKind, Signal, System, UpdateKind,
 };
 
 /// Quantas amostras o gráfico guarda: 120 a uma por segundo = 2 minutos.
@@ -204,7 +204,7 @@ impl Coletor {
             RefreshKind::nothing()
                 .with_cpu(CpuRefreshKind::everything())
                 .with_memory(MemoryRefreshKind::everything())
-                .with_processes(ProcessRefreshKind::nothing().with_cpu().with_memory()),
+                .with_processes(ProcessRefreshKind::nothing().with_cpu().with_memory().with_cmd(UpdateKind::Always)),
         );
         Self {
             sys,
@@ -221,7 +221,7 @@ impl Coletor {
         self.sys.refresh_processes_specifics(
             ProcessesToUpdate::All,
             true,
-            ProcessRefreshKind::nothing().with_cpu().with_memory(),
+            ProcessRefreshKind::nothing().with_cpu().with_memory().with_cmd(UpdateKind::Always),
         );
         self.discos.refresh(true);
         self.redes.refresh(true);

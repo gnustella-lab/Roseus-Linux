@@ -42,6 +42,22 @@ const PROFUNDIDADE: usize = 4;
 const TOP_N: usize = 30;
 
 fn main() -> glib::ExitCode {
+    for arg in std::env::args().skip(1) {
+        match arg.as_str() {
+            "--version" | "-v" => {
+                println!("roseus-disk {}", env!("CARGO_PKG_VERSION"));
+                return glib::ExitCode::SUCCESS;
+            }
+            "--help" | "-h" => {
+                println!("Uso: roseus-disk
+
+Abre o Uso de Disco da Roseus Linux.");
+                return glib::ExitCode::SUCCESS;
+            }
+            _ => {}
+        }
+    }
+
     let app = adw::Application::builder()
         .application_id("org.roseus.Disk")
         .build();

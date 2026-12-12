@@ -34,7 +34,7 @@ mod theme;
 const APP_ID: &str = "org.roseus.Calculator";
 const APP_NAME: &str = "Calculadora";
 /// Versão da distro exibida na marca e no Sobre.
-const ROSEUS_VERSION: &str = "0.4.0";
+const ROSEUS_VERSION: &str = env!("CARGO_PKG_VERSION");
 const MAX_HISTORY: usize = 40;
 
 type Shared = Rc<RefCell<Calc>>;
@@ -56,7 +56,7 @@ fn main() {
     }
 
     match parse_launch(&args, invoked_as_cli) {
-        Launch::Gui => run_gui(),
+        Launch::Gui { degrees } => run_gui(degrees),
         Launch::Exit(code) => std::process::exit(code),
         Launch::Solve { expr, degrees } => std::process::exit(solve(&expr, degrees)),
         Launch::Cli { degrees, initial } => std::process::exit(gcalccmd(degrees, initial)),
@@ -64,7 +64,7 @@ fn main() {
 }
 
 enum Launch {
-    Gui,
+    Gui { degrees: bool },
     Cli { degrees: bool, initial: Option<String> },
     Solve { expr: String, degrees: bool },
     Exit(i32),
@@ -77,12 +77,19 @@ fn parse_launch(args: &[String], invoked_as_cli: bool) -> Launch {
     let mut degrees = true;
     let mut solve: Option<String> = None;
     let mut extras: Vec<String> = Vec::new();
+    let mut after_dashdash = false;
 
     let mut index = 0;
     while index < args.len() {
         let arg = args[index].as_str();
+        if after_dashdash {
+            extras.push(arg.to_string());
+            index += 1;
+            continue;
+        }
         match arg {
             "--gcalccmd" => {}
+            "--" => after_dashdash = true,
             "--version" | "-v" => {
                 if cli {
                     println!("gcalccmd {} (Roseus Calculator)", env!("CARGO_PKG_VERSION"));
@@ -109,8 +116,12 @@ fn parse_launch(args: &[String], invoked_as_cli: bool) -> Launch {
                 solve = Some(other["--solve=".len()..].to_string());
             }
             other if other.starts_with('-') && other != "-" => {
-                eprintln!("roseus-calculator: opção desconhecida: {other}");
-                return Launch::Exit(2);
+                if cli {
+                    extras.push(other.to_string());
+                } else {
+                    eprintln!("roseus-calculator: opção desconhecida: {other}");
+                    return Launch::Exit(2);
+                }
             }
             other => extras.push(other.to_string()),
         }
@@ -136,7 +147,7 @@ fn parse_launch(args: &[String], invoked_as_cli: bool) -> Launch {
             extras.join(" ")
         );
     }
-    Launch::Gui
+    Launch::Gui { degrees }
 }
 
 fn print_help(cli: bool) {
@@ -306,7 +317,7 @@ fn print_cli_help() {
     );
 }
 
-fn run_gui() {
+fn run_gui(degrees: bool) {
     if let Err(error) = gtk::init() {
         eprintln!("roseus-calculator: não foi possível iniciar o GTK: {error}");
         std::process::exit(1);
@@ -318,14 +329,14 @@ fn run_gui() {
         // não deve trazer para a frente uma janela alheia.
         .flags(gio::ApplicationFlags::NON_UNIQUE)
         .build();
-    app.connect_activate(build_ui);
+    app.connect_activate(move |app| build_ui(app, degrees));
     let code = app.run_with_args(&["roseus-calculator"]);
     std::process::exit(code.get() as i32);
 }
 
-fn build_ui(app: &adw::Application) {
+fn build_ui(app: &adw::Application, degrees: bool) {
     theme::install();
-    let calc: Shared = Rc::new(RefCell::new(Calc::new()));
+    let calc: Shared = Rc::new(RefCell::new(Calc::new(degrees)));
 
     let window = adw::ApplicationWindow::builder()
         .application(app)
@@ -914,12 +925,12 @@ struct Calc {
 }
 
 impl Calc {
-    fn new() -> Self {
+    fn new(degrees: bool) -> Self {
         Self {
             expr: String::new(),
             ans: 0.0,
             memory: None,
-            degrees: true,
+            degrees,
             just_evaluated: false,
             last_equation: None,
             error: None,
@@ -958,7 +969,17 @@ impl Calc {
             }
         }
 
-        if ends_value(&self.expr) && !last_char_is_digit(&self.expr) {
+        let trimmed = self.expr.trim_end();
+        let tail_start = trimmed
+            .rfind(|c: char| matches!(c, ' ' | '+' | '*' | '/' | '^' | '(' | ')'))
+            .map(|index| index + 1)
+            .unwrap_or(0);
+        let has_exponent = trimmed[tail_start..]
+            .chars()
+            .any(|character| character == 'e' || character == 'E');
+        if ends_value(&self.expr)
+            && (!last_char_is_digit(&self.expr) || has_exponent)
+        {
             self.expr.push('*');
         }
         self.expr.push(digit);
@@ -1086,7 +1107,14 @@ impl Calc {
         if ends_value(&self.expr) {
             self.expr.push('*');
         }
-        self.expr.push_str(&engine::format_number(value));
+        let formatted = engine::format_number(value);
+        if formatted.contains('e') || formatted.contains('E') {
+            self.expr.push('(');
+            self.expr.push_str(&formatted);
+            self.expr.push(')');
+        } else {
+            self.expr.push_str(&formatted);
+        }
     }
 
     fn percent(&mut self) {
@@ -1450,6 +1478,9 @@ fn handle_key(
                 _ => {}
             }
         }
+    }
+    if state.contains(gdk::ModifierType::CONTROL_MASK) {
+        return glib::Propagation::Proceed;
     }
 
     match key {

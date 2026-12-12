@@ -112,6 +112,12 @@ if [ ! -x "$BIN" ]; then
 	exit 1
 fi
 
+bin_version="$("$BIN" --version | awk '{print $NF}')"
+if [ "$bin_version" != "$VERSION" ]; then
+	echo "erro: $BIN declara $bin_version, esperado $VERSION; rode sem --skip-build" >&2
+	exit 1
+fi
+
 echo "==> montando o .deb $PKG $VERSION"
 STAGE="$(mktemp -d)"
 trap 'chmod -R u+w "$STAGE" 2>/dev/null || true; rm -rf "$STAGE"' EXIT
@@ -138,11 +144,13 @@ Priority: optional
 Maintainer: Roseus Project <gnustella-lab@users.noreply.github.com>
 Installed-Size: $(du -sk --exclude=DEBIAN "$TREE" | cut -f1)
 Depends: libc6 (>= 2.34), libglib2.0-0t64 (>= 2.80), libgtk-4-1 (>= 4.10), libadwaita-1-0 (>= 1.4)
+Conflicts: gnome-system-monitor
+Replaces: gnome-system-monitor
 Homepage: https://roseus.stella404.tech/
 Description: Monitor do Sistema da Roseus Linux
  Monitor de recursos escrito em Rust com GTK4/libadwaita. Mostra uso de CPU,
  memoria e swap, ocupacao dos discos e os processos que mais consomem CPU no
- momento, atualizando a cada dois segundos.
+ momento, atualizando a cada segundo.
  .
  Substitui o gnome-system-monitor no metapacote roseus-desktop. A leitura de
  /proc vem da crate sysinfo, que trata as diferencas entre kernels; o app nao
@@ -176,6 +184,33 @@ $PKG ($VERSION) trixie; urgency=medium
  -- Roseus Project <gnustella-lab@users.noreply.github.com>  Thu, 01 Jan 1970 00:00:00 +0000
 EOF
 gzip -9n "$TREE/usr/share/doc/$PKG/changelog.Debian"
+
+cat >"$TREE/usr/share/doc/$PKG/copyright" <<'EOF2'
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: roseus-monitor
+Source: https://github.com/gnustella-lab/Roseus-Linux
+
+Files: *
+Copyright: 2026 gnustella-lab
+License: MIT
+ Permission is hereby granted, free of charge, to any person obtaining a
+ copy of this software and associated documentation files (the "Software"),
+ to deal in the Software without restriction, including without limitation
+ the rights to use, copy, modify, merge, publish, distribute, sublicense,
+ and/or sell copies of the Software, and to permit persons to whom the
+ Software is furnished to do so, subject to the following conditions:
+ .
+ The above copyright notice and this permission notice shall be included in
+ all copies or substantial portions of the Software.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+ THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+ DEALINGS IN THE SOFTWARE.
+EOF2
 
 mkdir -p "$DEST"
 rm -f "$DEST/${PKG}_"*.deb
