@@ -85,6 +85,9 @@ if [ "$SKIP_BUILD" -eq 0 ]; then
 		cd "$SRC"
 		CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-2}" \
 			cargo ${TOOLCHAIN:+"$TOOLCHAIN"} build --release --locked
+		if [ "${GITHUB_ACTIONS:-}" = true ]; then
+			cargo ${TOOLCHAIN:+"$TOOLCHAIN"} test --release --locked
+		fi
 	)
 fi
 
@@ -159,3 +162,8 @@ echo
 echo "pacote pronto: $DEB"
 dpkg-deb -f "$DEB" Package Version Architecture Installed-Size
 sha256sum "$DEB"
+
+# Último pacote construído no runner: validar a árvore completa da release.
+if [ "${GITHUB_ACTIONS:-}" = true ] && [ "$SKIP_BUILD" = 0 ]; then
+	make metapackages verify
+fi

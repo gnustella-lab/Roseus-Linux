@@ -8,6 +8,17 @@ Nada aqui é editado à mão: a árvore é gerada por `generate.py` a partir do
 `.deb` da base. O que está versionado no repositório é o gerador, os SVGs dos
 ícones próprios (`src/`) e a árvore gerada (necessária para o build da ISO).
 
+## Ícones do sistema na ISO
+
+Em `auto/config`, `launchers.py` aplica o acabamento Roseus à cópia da árvore
+usada pelo live-build. Para adicionar um nome, use `APPS` ou `TILES` para
+lançadores e `system-icons.txt` para os demais. Cada linha desse arquivo
+contém a cor e o glifo Fluent, ou `pack` e o nome de um SVG de `src/pack/`,
+seguidos pelos nomes que compartilham esse desenho.
+
+A mesma fonte produz as variantes PNG, SVG e HiDPI. Os nomes simbólicos
+continuam monocromáticos para respeitar a cor de texto dos controles.
+
 ## A camada Fluent
 
 Por cima da base, `generate-fluent.py` reescreve os ícones mais visíveis
@@ -43,6 +54,42 @@ O `vendor/fluent-svg-icons/` tem 87 MB dos 21.847 SVGs. É o preço de um build
 reproduzível sem rede; se o tamanho do repositório incomodar, o caminho é
 vendorizar só os ~1.500 arquivos que o mapa alcança.
 
+## Ícones de app no desenho do pack
+
+O pack de referência da Roseus desenha cada app como um campo 96×96 arredondado,
+com gradiente e um glifo claro. A distro adota esse desenho para os apps que ela
+instala e que têm equivalente no pack; o pack em si é um conceito de portfólio,
+não um conjunto de assets para redistribuir (ver *Licença*, abaixo).
+
+| fonte (`src/pack/`) | nome canônico | aliases |
+| --- | --- | --- |
+| `filer.svg` | `nemo` | `system-file-manager` |
+| `terminal.svg` | `org.gnome.Terminal` | `gnome-terminal`, `utilities-terminal`, `terminal`, `Terminal`, `terminal-tango`, `gnome-xterm`, `gnome-eterm` |
+| `photos.svg` | `org.gnome.eog` | `eog` |
+| `video.svg` | `vlc` | `mpv`, `celluloid`, `mpv-icon-8bit-64x64` |
+| `write.svg` | `libreoffice-writer` | `libreoffice-startcenter`, `libreoffice3-writer`, `libreoffice34-writer` |
+| `settings.svg` | `cinnamon-settings` | `preferences-desktop`, `gnome-settings`, `gnome-control-center`, `gtk-preferences`, `kcontrol`, `xfce4-settings`, `org.xfce.settings.manager`, `redhat-preferences` |
+| `software.svg` | `org.gnome.Software` | `gnome-software` |
+
+O gerador copia cada canônico para `apps/scalable/` e cria os aliases como
+symlink relativo para ele, então o menu, o dock e o painel acham o mesmo desenho
+pelo nome que cada `.desktop` pede. Três decisões que não são óbvias:
+
+- **só SVG, sem raster.** O GTK prefere o PNG de tamanho fixo ao SVG em
+  `scalable/` (medido com `Gtk.IconTheme.lookup_icon`: um pedido de 48 px devolve
+  `apps/48/<nome>.png`). Por isso o gerador não copia os PNGs da base com esses
+  nomes: o ícone existe só em `apps/scalable/` e o GTK escala para todos os
+  tamanhos. Rasterizar 7 tamanhos × 7 ícones só duplicaria peso no repositório
+  sem ganho visual — o desenho é feito para ler a partir de 16 px.
+- **cache refeito.** `icon-theme.cache` guarda nome e `mtime` de cada arquivo.
+  Como os PNGs da base saem da árvore, o gerador roda
+  `gtk-update-icon-cache -f -t` no fim; um cache velho mandaria o GTK abrir
+  justamente o PNG removido, e o ícone sumiria do menu.
+- **links mortos.** Os symlinks da base que apontavam para os PNGs removidos
+  (`xfce4-settings`, `libreoffice3-writer`, `terminal`…`) deixam de resolver e
+  são apagados pelo mesmo passo que já limpava links quebrados; os nomes
+  continuam cobertos pelos aliases em `scalable/`.
+
 ## Como regenerar
 
 A base é grande (~70 MB de `.deb`, ~126 MB extraídos) e **não** é versionada.
@@ -64,8 +111,12 @@ Depois, da raiz do repositório:
 O script é determinístico (sem rede, sem data, `mtime` fixo em
 `SOURCE_DATE_EPOCH`), roda em ~9 s e reescreve:
 
-- `overlay/includes.chroot/usr/share/icons/Roseus/` — a árvore completa;
+- `overlay/includes.chroot/usr/share/icons/Roseus/` — a árvore completa,
+  incluindo o `icon-theme.cache` refeito no fim;
 - `resources/icons/src/*.svg` — os 12 ícones próprios (fonte da verdade);
+- `overlay/includes.chroot/usr/share/icons/Roseus/apps/scalable/*.svg` — os
+  7 ícones de app no desenho do pack e seus aliases, copiados de
+  `resources/icons/src/pack/` (que **não** é reescrito pelo gerador);
 - `overlay/includes.chroot/usr/share/icons/hicolor/scalable/apps/`
   **não** é tocado por este script: `org.roseus.Welcome.svg` e
   `org.roseus.Monitor.svg` são cópias manuais de `src/`, feitas porque os
@@ -164,3 +215,13 @@ no `.deb`. A árvore derivada mantém essas licenças: os PNGs recoloridos e os
 symlinks copiados são obra derivada do Mint-Y, e os 12 SVGs próprios são
 licenciados sob os mesmos termos para que o pacote inteiro possa ser
 distribuído sem ambiguidade.
+
+Os 7 ícones de app no desenho do pack (`src/pack/`) também são **originais
+desta implementação**, licenciados sob os mesmos termos. O pack da Roseus foi
+usado só como referência visual: `specs/credits.md` do pack declara que não há
+licença de redistribuição para os assets dele ("Não há licença de software ou de
+marca declarada para redistribuição comercial"), então nenhum SVG, gradiente
+nomeado ou glifo do pack foi copiado. O que se reaproveita é a linguagem — campo
+96×96 com raio 22, gradiente, rim de 2 px e glifo claro — com as cores dos
+tokens da distro. Se o pack for relicenciado no futuro, estes arquivos podem ser
+substituídos pelos originais sem tocar no gerador.

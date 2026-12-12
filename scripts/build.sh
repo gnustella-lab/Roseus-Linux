@@ -19,9 +19,9 @@ if [ "$(id -u)" -ne 0 ]; then
 	exit 1
 fi
 
-if [ ! -f "$ROOT/overlay/includes.chroot/usr/share/calamares/branding/roseus/logo.png" ]; then
-	python3 scripts/gen-assets.py
-fi
+# O overlay inclui PNGs de builds anteriores. Sempre renderizar as fontes
+# atuais antes de auto/config copiar os fundos, a marca e os splashes.
+python3 scripts/gen-assets.py
 
 # Os metapacotes são gerados, não versionados (ver resources/metapackages/).
 # auto/config copia overlay/packages.chroot para config/ antes do lb build, então
@@ -29,102 +29,19 @@ fi
 # sempre custa milissegundos e evita um build com metapacote velho.
 ./scripts/build-metapackages.sh
 
-# O .deb do roseus-welcome tambem tem de existir antes do auto/config: o
-# metapacote roseus-desktop depende dele e o live-build publica
-# overlay/packages.chroot como repositorio local no mesmo passo em que instala o
-# metapacote. Sem isto a imagem sai sem o app de boas-vindas.
-#
-# Diferente dos metapacotes, compilar Rust leva minutos: so roda quando o .deb
-# esta ausente ou mais velho que a fonte em resources/welcome/. A comparacao e
-# por mtime do arquivo mais novo da arvore, sem hash -- suficiente para o caso
-# "editei o fonte e rodei de novo" e barato o bastante para rodar sempre.
-#
-# Falha aqui e fatal de proposito: sem o .deb o apt do chroot nao resolve
-# roseus-welcome e o lb build para (ou, pior, sai com a imagem sem o app).
-WELCOME_DEB="$ROOT/overlay/packages.chroot/roseus-welcome_${VERSION}_amd64.deb"
-WELCOME_SRC="$ROOT/resources/welcome"
-needs_welcome=1
-if [ -f "$WELCOME_DEB" ]; then
-	needs_welcome=0
-	if [ -d "$WELCOME_SRC" ]; then
-		newest_src="$(find "$WELCOME_SRC" \
-			\( -name target -o -name .git \) -prune -o \
-			-type f -newer "$WELCOME_DEB" -print -quit)"
-		if [ -n "$newest_src" ]; then
-			needs_welcome=1
-			echo "welcome: $newest_src e mais novo que o .deb"
-		fi
-	fi
-else
-	echo "welcome: .deb ausente ($WELCOME_DEB)"
-fi
-if [ "$needs_welcome" -eq 1 ]; then
-	if [ ! -x "$ROOT/scripts/build-welcome-deb.sh" ]; then
-		echo "erro: scripts/build-welcome-deb.sh nao existe ou nao e executavel." >&2
-		echo "ele gera $WELCOME_DEB, de que o metapacote roseus-desktop depende." >&2
-		echo "sem esse .deb a imagem sai sem o roseus-welcome." >&2
-		exit 1
-	fi
-	echo "==> gerando o .deb do roseus-welcome"
-	if ! "$ROOT/scripts/build-welcome-deb.sh"; then
-		echo "erro: scripts/build-welcome-deb.sh falhou." >&2
-		echo "o roseus-welcome e o app de primeiro boot; a imagem nao pode sair sem ele." >&2
-		exit 1
-	fi
-	if [ ! -f "$WELCOME_DEB" ]; then
-		echo "erro: o script do welcome terminou mas $WELCOME_DEB nao existe." >&2
-		echo "confira o nome/versao que scripts/build-welcome-deb.sh grava." >&2
-		exit 1
-	fi
-fi
-
-# O .deb do roseus-monitor segue o mesmo caminho e a mesma regra do welcome:
-# o metapacote roseus-desktop depende dele (no lugar do gnome-system-monitor) e
-# o live-build publica overlay/packages.chroot como repositorio local no mesmo
-# passo em que instala o metapacote. Sem isto a imagem sai sem monitor de
-# sistema — e com a janela do gnome-system-monitor, que foi removido.
-#
-# Compilar Rust leva minutos: so roda quando o .deb esta ausente ou mais velho
-# que a fonte em resources/monitor/ (target/ e .git ficam de fora da comparacao).
-#
-# Falha aqui e fatal de proposito: sem o .deb o apt do chroot nao resolve
-# roseus-monitor e o lb build para (ou, pior, sai com a imagem sem o app).
-MONITOR_DEB="$ROOT/overlay/packages.chroot/roseus-monitor_${VERSION}_amd64.deb"
-MONITOR_SRC="$ROOT/resources/monitor"
-needs_monitor=1
-if [ -f "$MONITOR_DEB" ]; then
-	needs_monitor=0
-	if [ -d "$MONITOR_SRC" ]; then
-		newest_src="$(find "$MONITOR_SRC" \
-			\( -name target -o -name .git \) -prune -o \
-			-type f -newer "$MONITOR_DEB" -print -quit)"
-		if [ -n "$newest_src" ]; then
-			needs_monitor=1
-			echo "monitor: $newest_src e mais novo que o .deb"
-		fi
-	fi
-else
-	echo "monitor: .deb ausente ($MONITOR_DEB)"
-fi
-if [ "$needs_monitor" -eq 1 ]; then
-	if [ ! -x "$ROOT/scripts/build-monitor-deb.sh" ]; then
-		echo "erro: scripts/build-monitor-deb.sh nao existe ou nao e executavel." >&2
-		echo "ele gera $MONITOR_DEB, de que o metapacote roseus-desktop depende." >&2
-		echo "sem esse .deb a imagem sai sem o roseus-monitor." >&2
-		exit 1
-	fi
-	echo "==> gerando o .deb do roseus-monitor"
-	if ! "$ROOT/scripts/build-monitor-deb.sh"; then
-		echo "erro: scripts/build-monitor-deb.sh falhou." >&2
-		echo "o roseus-monitor substitui o gnome-system-monitor; a imagem nao pode sair sem ele." >&2
-		exit 1
-	fi
-	if [ ! -f "$MONITOR_DEB" ]; then
-		echo "erro: o script do monitor terminou mas $MONITOR_DEB nao existe." >&2
-		echo "confira o nome/versao que scripts/build-monitor-deb.sh grava." >&2
-		exit 1
-	fi
-fi
+# Preparar os quatro pacotes antes de copiar o overlay. Reusar os produzidos
+# pelo CI somente se forem desta versão e mais novos que seus fontes.
+for app in welcome calculator monitor disk; do
+    release=$VERSION
+    if [ "$app" = calculator ]; then release="1:$VERSION"; fi
+    deb="overlay/packages.chroot/roseus-${app}_${release}_amd64.deb"
+    script="scripts/build-$app-deb.sh"
+    if [ ! -s "$deb" ] || [ "$script" -nt "$deb" ] ||
+        [ -n "$(find "resources/$app" -name target -prune -o -type f -newer "$deb" -print -quit)" ]; then
+        "./$script"
+    fi
+    test "$(dpkg-deb -f "$deb" Version)" = "$release"
+done
 
 ./auto/config
 lb build

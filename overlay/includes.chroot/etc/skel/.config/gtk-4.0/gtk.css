@@ -1,0 +1,72 @@
+/* Roseus — paleta para apps libadwaita (GTK4).
+ *
+ * O libadwaita nao aceita gtk-theme-name, mas o GTK4 carrega o CSS do usuario
+ * por cima do tema. Aqui so redefinimos as named colors: nenhum seletor e
+ * tocado, entao cada app mantem o proprio layout e estados. Valores da paleta
+ * escura do tema Roseus (rosa #e978a0), iguais aos de scripts/gen-theme-gtk.py.
+ * Verificado por scripts/checks/theme.sh (parse com GTK4 quando disponivel).
+ */
+
+/* base e texto */
+@define-color theme_fg_color #f2f3f5;
+@define-color theme_text_color #f2f3f5;
+@define-color theme_bg_color #24262a;
+@define-color theme_base_color #212327;
+@define-color theme_selected_bg_color #3b3e45;
+@define-color theme_selected_fg_color #f2f3f5;
+@define-color insensitive_bg_color #292b2f;
+@define-color insensitive_fg_color #8c8e94;
+@define-color insensitive_base_color #27292d;
+@define-color theme_unfocused_fg_color #8c8e94;
+@define-color theme_unfocused_text_color #f2f3f5;
+@define-color theme_unfocused_bg_color #24262a;
+@define-color theme_unfocused_base_color #212327;
+@define-color theme_unfocused_selected_bg_color #3b3e45;
+@define-color theme_unfocused_selected_fg_color #f2f3f5;
+@define-color borders #191b1d;
+@define-color unfocused_borders #191b1d;
+@define-color content_view_bg #212327;
+@define-color text_view_bg #1f2125;
+
+/* acento da distro */
+@define-color accent_color #f2a0bd;
+@define-color accent_bg_color #e978a0;
+@define-color accent_fg_color #0e0e10;
+
+/* superficies do libadwaita */
+@define-color window_bg_color #24262a;
+@define-color window_fg_color #f2f3f5;
+@define-color view_bg_color #212327;
+@define-color view_fg_color #f2f3f5;
+@define-color headerbar_bg_color #232428;
+@define-color headerbar_fg_color #f2f3f5;
+@define-color headerbar_border_color #191b1d;
+@define-color headerbar_backdrop_color #232428;
+@define-color headerbar_shade_color rgba(0, 0, 0, 0.36);
+@define-color card_bg_color #34363b;
+@define-color card_fg_color #f2f3f5;
+@define-color card_shade_color rgba(0, 0, 0, 0.36);
+@define-color dialog_bg_color #383a40;
+@define-color dialog_fg_color #f2f3f5;
+@define-color popover_bg_color #383a40;
+@define-color popover_fg_color #f2f3f5;
+@define-color sidebar_bg_color #1f2125;
+@define-color sidebar_fg_color #f2f3f5;
+@define-color sidebar_backdrop_color #1f2125;
+@define-color sidebar_shade_color rgba(0, 0, 0, 0.36);
+
+/* semanticos */
+@define-color destructive_color #ff453a;
+@define-color destructive_bg_color #b2161d;
+@define-color destructive_fg_color #f2f3f5;
+@define-color success_color #34c759;
+@define-color success_bg_color #1f6131;
+@define-color success_fg_color #f2f3f5;
+@define-color warning_color #ffb224;
+@define-color warning_bg_color #7a5819;
+@define-color warning_fg_color #f2f3f5;
+@define-color error_color #ff453a;
+@define-color error_bg_color #b2161d;
+@define-color error_fg_color #f2f3f5;
+@define-color shade_color rgba(0, 0, 0, 0.36);
+@define-color scrollbar_outline_color rgba(0, 0, 0, 0.5);

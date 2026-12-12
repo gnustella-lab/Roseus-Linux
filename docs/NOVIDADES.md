@@ -3,6 +3,16 @@
 O que muda para quem usa a distro. Para o registro tecnico completo, veja o
 [CHANGELOG](https://github.com/gnustella-lab/Roseus-Linux/blob/main/CHANGELOG.md).
 
+## 0.4.0 — 12 de dezembro de 2026
+
+**Em uma frase:** o Boas-vindas, a Calculadora e o Monitor do Sistema ganharam novas interfaces e o visual rosa da Roseus.
+
+### O que você vai notar
+- Veja as informações do computador e encontre os primeiros passos na tela de boas-vindas.
+- Reaproveite cálculos anteriores pelo histórico. A nova calculadora usa precisão de 64 bits e não inclui todos os modos especializados da antiga.
+- Acompanhe o uso do processador e da memória ao longo do tempo e procure programas pelo nome.
+- Abra as notificações com Super + N ou pelo sino no alto da tela.
+
 ## 0.3.4 — 8 de dezembro de 2026
 
 **Em uma frase:** você ganha o Uso de Disco, um programa da Roseus que mostra o que está ocupando espaço na sua máquina, pasta por pasta.

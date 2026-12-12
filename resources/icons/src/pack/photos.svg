@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="Fotos">
+  <title>Fotos</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2=".2" y2="1">
+      <stop offset="0" stop-color="#FFB224"/>
+      <stop offset=".42" stop-color="#FF5A5F"/>
+      <stop offset="1" stop-color="#7C5CFF"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".42" cy=".36" r=".7">
+      <stop offset="0" stop-color="#FFFDF4"/>
+      <stop offset="1" stop-color="#FFE3A6"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".18"/>
+      <stop offset=".55" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="96" height="96" rx="22" fill="url(#bg)"/>
+  <rect x="1.2" y="1.2" width="93.6" height="93.6" rx="21" fill="none" stroke="url(#rim)" stroke-width="2"/>
+  <path d="M0 70c13-5 23-2 33 2 12 5 23-3 34-5 11-2 20 3 29 1v28H0Z" fill="#5B2E86" opacity=".38"/>
+  <circle cx="48" cy="44" r="13" fill="url(#sun)"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round">
+    <path d="M24 32V24h9"/>
+    <path d="M72 24h-9M72 24v9"/>
+    <path d="M24 64v8h9"/>
+    <path d="M72 64v8h-9"/>
+  </g>
+</svg>

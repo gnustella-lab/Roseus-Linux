@@ -197,14 +197,21 @@ for gtksub in gtk-3.0 gtk-4.0; do
 
 		# Hexadecimais fora da paleta oficial. Os tons de superficie sao
 		# derivados por mistura, entao a checagem e por presenca da paleta,
-		# nao por ausencia de qualquer outro hex.
-		for cor in 1a0f16 3a1d2d 8e2f5a e978a0 ffc4d6 f7f0f2 c4a0b2; do
+		# nao por ausencia de qualquer outro hex. O acento e o rosa do Roseus
+		# Seda (#e978a0); o laranja antigo nao pode sobrar em nenhum arquivo.
+		for cor in 0e0e10 24262a 34363b e978a0 f2a0bd bd6383 0a84ff 5aa9ff f2f3f5 9a9ca3; do
 			if grep -qi "#$cor" "$f"; then
 				printf 'ok    %s usa #%s da paleta\n' "$f" "$cor"
 			else
 				erro "$f" "nao usa #$cor da paleta oficial"
 			fi
 		done
+
+		if grep -qiE '#(ff6a2b|f25a18|ff8a57)' "$f"; then
+			erro "$f" "ainda usa o laranja legado; o acento novo e #e978a0"
+		else
+			printf 'ok    %s sem laranja legado\n' "$f"
+		fi
 
 		# Raio 6px. Circulos/pilulas (50%/100%/9999px) e o 0 sao legitimos: o
 		# switch e a scrollbar sao pill-shaped de proposito.
@@ -252,6 +259,158 @@ if [ -f scripts/gen-theme-gtk.py ]; then
 else
 	erro "scripts/gen-theme-gtk.py" "gerador ausente; o CSS do GTK ficou sem origem reproduzivel"
 fi
+
+# --- integracao com os toolkits dos apps padrao --------------------------
+# GTK cobre Nemo, Evince, EOG e os apps proprios. VLC/Qt e LibreOffice usam
+# stacks proprias; sem abrir janela, da para provar que o skel e o /etc/xdg
+# entregam o tema e a paleta, e que o CSS do libadwaita passa no parser do
+# GTK4 (um erro de sintaxe ali derrubaria o CSS inteiro do app).
+
+SKEL=overlay/includes.chroot/etc/skel
+XDG=overlay/includes.chroot/etc/xdg
+LIBCSS="$SKEL/.config/gtk-4.0/gtk.css"
+
+for f in \
+	"$SKEL/.config/gtk-3.0/settings.ini" \
+	"$SKEL/.config/gtk-4.0/settings.ini" \
+	"$LIBCSS" \
+	"$SKEL/.xsessionrc"
+do
+	if [ -s "$f" ]; then
+		printf 'ok    %s\n' "$f"
+	else
+		erro "$f" "ausente: usuario novo fica sem tema nos apps de toolkit"
+	fi
+done
+
+for settings in "$SKEL/.config/gtk-3.0/settings.ini" "$SKEL/.config/gtk-4.0/settings.ini"; do
+	[ -s "$settings" ] || continue
+	for chave in 'gtk-theme-name=Roseus' 'gtk-icon-theme-name=Roseus' 'gtk-application-prefer-dark-theme=1'; do
+		if grep -qxF "$chave" "$settings"; then
+			printf 'ok    %s: %s\n' "$settings" "$chave"
+		else
+			erro "$settings" "falta '$chave'"
+		fi
+	done
+done
+
+# libadwaita ignora gtk-theme-name: o skel entrega as named colors, sem
+# seletores, para nao sobrescrever o layout proprio de cada app.
+if [ -s "$LIBCSS" ]; then
+	for cor in e978a0 f2a0bd 24262a; do
+		if grep -qi "#$cor" "$LIBCSS"; then
+			printf 'ok    libadwaita gtk.css usa #%s\n' "$cor"
+		else
+			erro "$LIBCSS" "nao usa #$cor da paleta"
+		fi
+	done
+	if grep -qiE '#(ff6a2b|f25a18|ff8a57)' "$LIBCSS"; then
+		erro "$LIBCSS" "ainda usa o laranja legado"
+	fi
+
+	if parse_out=$(python3 - "$LIBCSS" <<'PY'
+import sys
+
+try:
+    import gi
+
+    gi.require_version("Gtk", "4.0")
+    from gi.repository import Gtk
+except Exception as exc:  # GTK4 ausente no host do verify
+    print("SKIP %s" % exc)
+    sys.exit(0)
+
+erros = []
+
+
+def on_error(provider, section, error):
+    erros.append(str(error))
+
+
+provider = Gtk.CssProvider()
+provider.connect("parsing-error", on_error)
+with open(sys.argv[1], encoding="utf-8") as fh:
+    provider.load_from_data(fh.read())
+if erros:
+    print("; ".join(erros))
+    sys.exit(1)
+PY
+); then
+		case "$parse_out" in
+			SKIP*) printf 'aviso: GTK4 ausente; pulei o parse do gtk.css do libadwaita\n' ;;
+			*) printf 'ok    libadwaita gtk.css parseia no GTK4 sem erro\n' ;;
+		esac
+	else
+		erro "$LIBCSS" "GTK4 rejeitou o CSS: $parse_out"
+	fi
+fi
+
+# Qt5/VLC e Qt6: qt5ct/qt6ct leem o conf do sistema e a paleta de 21 cores.
+for qtdir in qt5ct qt6ct; do
+	conf="$XDG/$qtdir/$qtdir.conf"
+	scheme="$XDG/$qtdir/colors/Roseus.conf"
+	for f in "$conf" "$scheme"; do
+		if [ -s "$f" ]; then
+			printf 'ok    %s\n' "$f"
+		else
+			erro "$f" "ausente: apps Qt caem no Fusion cinza"
+		fi
+	done
+	[ -s "$conf" ] || continue
+	for chave in 'style=Fusion' 'custom_palette=true' \
+		"color_scheme_path=/etc/xdg/$qtdir/colors/Roseus.conf"; do
+		if grep -qxF "$chave" "$conf"; then
+			printf 'ok    %s: %s\n' "$conf" "$chave"
+		else
+			erro "$conf" "falta '$chave'"
+		fi
+	done
+	[ -s "$scheme" ] || continue
+	for cor in e978a0 24262a 5aa9ff; do
+		if grep -qi "#ff$cor" "$scheme"; then
+			printf 'ok    %s usa #%s\n' "$scheme" "$cor"
+		else
+			erro "$scheme" "nao usa #$cor da paleta"
+		fi
+	done
+	if grep -qiE '#ff(ff6a2b|f25a18|ff8a57)' "$scheme"; then
+		erro "$scheme" "ainda usa o laranja legado"
+	fi
+	if python3 - "$scheme" <<'PY'
+import sys
+
+for linha in open(sys.argv[1], encoding="utf-8"):
+    if linha.startswith(("active_colors=", "disabled_colors=", "inactive_colors=")):
+        nome, valores = linha.rstrip().split("=", 1)
+        if len(valores.split(",")) != 21:
+            print("%s com %d cores" % (nome, len(valores.split(","))))
+            sys.exit(1)
+PY
+	then
+		printf 'ok    %s: 21 cores por estado\n' "$scheme"
+	else
+		erro "$scheme" "lista de cores fora do formato QPalette (21)"
+	fi
+done
+
+# xsessionrc e o ponto unico que exporta o toolkit para a sessao.
+for chave in 'export QT_QPA_PLATFORMTHEME=qt5ct' 'export SAL_USE_VCLPLUGIN=gtk3'; do
+	if grep -qxF "$chave" "$SKEL/.xsessionrc" 2>/dev/null; then
+		printf 'ok    .xsessionrc: %s\n' "$chave"
+	else
+		erro "$SKEL/.xsessionrc" "falta '$chave'"
+	fi
+done
+
+# Os pacotes que fazem as configs valerem precisam estar no metapacote.
+PKGS=resources/metapackages/roseus-desktop/packages
+for pacote in qt5ct qt6ct; do
+	if grep -qxF "$pacote" "$PKGS" 2>/dev/null; then
+		printf 'ok    metapacote inclui %s\n' "$pacote"
+	else
+		erro "$PKGS" "falta $pacote: o conf do Qt fica sem efeito"
+	fi
+done
 
 if [ "$fail" -ne 0 ]; then
 	printf 'FALHA tema Roseus tem problemas (veja acima)\n'

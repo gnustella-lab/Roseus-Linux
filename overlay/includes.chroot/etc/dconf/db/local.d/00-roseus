@@ -1,10 +1,10 @@
 [org/cinnamon/desktop/background]
-picture-uri='file:///usr/share/backgrounds/roseus/roseus-wallpaper.png'
+picture-uri='file:///usr/share/backgrounds/roseus/roseus-seda.png'
 picture-options='zoom'
-primary-color='#1a0f16'
+primary-color='#35132d'
 
 [org/cinnamon/desktop/screensaver]
-picture-uri='file:///usr/share/backgrounds/roseus/roseus-wallpaper.png'
+picture-uri='file:///usr/share/backgrounds/roseus/roseus-seda.png'
 picture-options='zoom'
 
 [org/cinnamon/desktop/applications/calculator]
@@ -20,12 +20,28 @@ exec='flectar-mail'
 [org/cinnamon/theme]
 name='Roseus'
 
-[org/gnome/desktop/interface]
+[org/cinnamon/desktop/interface]
 gtk-theme='Roseus'
 icon-theme='Roseus'
-font-name='Cantarell 10'
-document-font-name='Cantarell 10'
-monospace-font-name='Fira Code 10'
+font-name='Inter 10'
+
+[org/gnome/desktop/interface]
+color-scheme='prefer-dark'
+gtk-theme='Roseus'
+icon-theme='Roseus'
+font-name='Inter 10'
+document-font-name='Inter 10'
+monospace-font-name='JetBrains Mono 10'
+
+# Perfil padrão do GNOME Terminal no Debian 13.
+[org/gnome/terminal/legacy/profiles:/:b1dcc9dd-5262-4d8d-a863-c897e6d979b9]
+use-theme-colors=false
+foreground-color='#f2f3f5'
+background-color='#1b1d21'
+cursor-colors-set=true
+cursor-background-color='#e978a0'
+cursor-foreground-color='#101114'
+palette=['#1b1d21','#ff7586','#62d6a2','#f3c47d','#78aeff','#e978a0','#61d2db','#d7d9df','#818794','#ffa0ac','#89e9bf','#fada9d','#a2c8ff','#ffc4d6','#9be8f1','#f4f1f3']
 
 # Janela do tema Roseus: o metacity-theme-3.xml define a decoracao. Manter o
 # nome igual ao do index.theme evita o caso em que o cinnamon usa um tema de
@@ -35,5 +51,19 @@ monospace-font-name='Fira Code 10'
 theme='Roseus'
 button-layout=':minimize,maximize,close'
 
+[org/cinnamon/desktop/wm/preferences]
+theme='Roseus'
+button-layout=':minimize,maximize,close'
+num-workspaces=2
+
 [org/cinnamon]
+# Dois painéis: dock inferior (1) e pill superior (2). O pill tem só o sino
+# no centro; os atalhos de espaço de trabalho seguem no wm, sem depender do
+# applet workspace-switcher.
+panels-enabled=['1:0:bottom', '2:0:top']
+panels-height=['1:56', '2:27']
+# Sino no topo centro (pill de 27px), no lugar do workspace-switcher. Uma unica
+# instancia: a de baixo foi removida para nao duplicar notificacoes.
+panel-zone-icon-sizes='[{"panelId":1,"left":34,"center":34,"right":22},{"panelId":2,"left":16,"center":18,"right":16}]'
+enabled-applets=['panel1:left:0:menu@cinnamon.org', 'panel1:center:0:grouped-window-list@cinnamon.org', 'panel1:right:0:systray@cinnamon.org', 'panel1:right:1:xapp-status@cinnamon.org', 'panel1:right:2:printers@cinnamon.org', 'panel1:right:3:removable-drives@cinnamon.org', 'panel1:right:4:keyboard@cinnamon.org', 'panel1:right:5:network@cinnamon.org', 'panel1:right:6:sound@cinnamon.org', 'panel1:right:7:power@cinnamon.org', 'panel1:right:8:calendar@cinnamon.org', 'panel2:center:0:notifications@cinnamon.org']
 favorite-apps=['org.roseus.Welcome.desktop', 'com.flectar.mail.desktop', 'org.roseus.Calculator.desktop', 'helium.desktop', 'org.gnome.Terminal.desktop', 'nemo.desktop', 'org.gnome.Software.desktop', 'cinnamon-settings.desktop', 'org.roseus.Monitor.desktop', 'org.gnome.DiskUtility.desktop']

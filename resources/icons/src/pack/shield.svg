@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="Segurança">
+  <title>Segurança</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2=".3" y2="1">
+      <stop offset="0" stop-color="#5CD3A0"/>
+      <stop offset=".55" stop-color="#168A62"/>
+      <stop offset="1" stop-color="#0A4433"/>
+    </linearGradient>
+    <linearGradient id="guard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#EAE2D6"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".18"/>
+      <stop offset=".55" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="96" height="96" rx="22" fill="url(#bg)"/>
+  <rect x="1.2" y="1.2" width="93.6" height="93.6" rx="21" fill="none" stroke="url(#rim)" stroke-width="2"/>
+  <path d="M49.5 19 71 26.5v19.6c0 15-9.5 24.6-21.5 32-12-7.4-21.5-17-21.5-32V26.5Z" fill="#03382A" opacity=".38"/>
+  <path d="M48 17 70 25v20c0 15-9.5 24.5-22 32-12.5-7.5-22-17-22-32V25Z" fill="url(#guard)"/>
+  <path d="M48 23 64.5 29v15.6c0 11.8-7 19.8-16.5 26.1-9.5-6.3-16.5-14.3-16.5-26.1V29Z" fill="none" stroke="#D6C8BA" stroke-width="1.4" opacity=".8"/>
+  <path d="M38 47.5l7 7.2 14-15" fill="none" stroke="#F06A9B" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

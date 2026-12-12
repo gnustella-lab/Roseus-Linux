@@ -34,6 +34,8 @@ use adw::prelude::*;
 use gtk::{gio, glib};
 use sysinfo::Disks;
 
+mod theme;
+
 /// Profundidade máxima da árvore mostrada na lista.
 const PROFUNDIDADE: usize = 4;
 /// Quantos itens a lista mostra ao fim.
@@ -139,6 +141,8 @@ fn varrer(
 }
 
 fn construir_ui(app: &adw::Application) {
+    theme::install();
+
     let janela = adw::ApplicationWindow::builder()
         .application(app)
         .title("Uso de Disco")
@@ -147,6 +151,8 @@ fn construir_ui(app: &adw::Application) {
         .build();
 
     let cabecalho = adw::HeaderBar::new();
+    let titulo = adw::WindowTitle::new("Uso de Disco", "Roseus Linux");
+    cabecalho.set_title_widget(Some(&titulo));
 
     // Discos: leitura barata, pode ser sincrona.
     let grupo_discos = adw::PreferencesGroup::builder().title("Discos").build();
@@ -215,6 +221,7 @@ fn construir_ui(app: &adw::Application) {
             gib(total),
             pct
         )));
+        rotulo.add_css_class("disk-line");
         rotulo.set_xalign(0.0);
         caixa_discos.append(&rotulo);
     }

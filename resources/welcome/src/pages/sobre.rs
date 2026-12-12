@@ -1,109 +1,112 @@
-// Página Sobre: marca, versão, links e licença. Os links abrem no navegador
-// padrão pelo gtk::UriLauncher (nada de subprocesso com shell).
+// Página Sobre: marca, versão real do pacote, links do projeto e licença.
+// Os links abrem no navegador padrão pelo GtkUriLauncher, sem shell.
 use gtk::prelude::*;
 use libadwaita as adw;
 use libadwaita::prelude::*;
-use gtk::gio;
 
-use super::{action_row, group, scrollable, Ctx};
+use crate::system;
+
+use super::{
+    action_row, emblem, group, open_uri, page_body, pill, scrollable, wordmark, Ctx,
+};
 
 const URL_SITE: &str = "https://roseus.stella404.tech/";
 const URL_REPO: &str = "https://github.com/gnustella-lab/Linux-Roseus";
 const URL_ISSUES: &str = "https://github.com/gnustella-lab/Linux-Roseus/issues";
 
 pub fn build(ctx: &Ctx) -> gtk::Widget {
-    let body = gtk::Box::new(gtk::Orientation::Vertical, 20);
-    body.set_margin_top(28);
-    body.set_margin_bottom(32);
-    body.set_margin_start(24);
-    body.set_margin_end(24);
+    let body = page_body();
 
-    // --- marca -------------------------------------------------------------
-    let head = gtk::Box::new(gtk::Orientation::Horizontal, 18);
-    let logo = gtk::Image::from_pixbuf(Some(&super::brand_pixbuf(88)));
-    logo.set_pixel_size(88);
-    logo.set_valign(gtk::Align::Start);
-    head.append(&logo);
+    let head = gtk::Box::new(gtk::Orientation::Horizontal, 20);
+    head.append(&emblem());
 
-    let col = gtk::Box::new(gtk::Orientation::Vertical, 5);
-    let name = gtk::Label::new(Some("Roseus Linux"));
-    name.add_css_class("about-name");
-    name.set_xalign(0.0);
-    col.append(&name);
+    let column = gtk::Box::new(gtk::Orientation::Vertical, 5);
+    column.set_hexpand(true);
+    let name = wordmark("wordmark-about");
+    column.append(&name);
 
-    let tag = gtk::Label::new(Some(
-        "Debian trixie com Cinnamon, tema e aplicativos próprios.",
+    let tagline = gtk::Label::new(Some(&format!(
+        "{} v{} · edição {}",
+        system::DISTRO,
+        system::VERSION,
+        system::EDITION
+    )));
+    tagline.add_css_class("about-tag");
+    tagline.set_xalign(0.0);
+    tagline.set_wrap(true);
+    column.append(&tagline);
+
+    let description = gtk::Label::new(Some(
+        "Debian trixie com Cinnamon, tema e aplicativos próprios. Um sistema \
+         feito para funcionar em português do Brasil, com os dados do hardware \
+         à vista e sem pedir senha para olhar.",
     ));
-    tag.add_css_class("about-tag");
-    tag.set_xalign(0.0);
-    tag.set_wrap(true);
-    col.append(&tag);
+    description.add_css_class("dim");
+    description.set_xalign(0.0);
+    description.set_wrap(true);
+    description.set_max_width_chars(64);
+    column.append(&description);
 
-    let ver = ctx
-        .os
-        .as_ref()
-        .map(|o| o.pretty.clone())
-        .unwrap_or_else(|| format!("Roseus Linux {}", env!("CARGO_PKG_VERSION")));
-    let ver_l = gtk::Label::new(Some(&ver));
-    ver_l.add_css_class("dim");
-    ver_l.set_xalign(0.0);
-    ver_l.set_selectable(true);
-    col.append(&ver_l);
-
-    head.append(&col);
+    let pills = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    pills.set_margin_top(3);
+    pills.append(&pill(&format!("v{}", system::VERSION), ""));
+    pills.append(&pill("Debian 13 trixie", "muted"));
+    pills.append(&pill("Cinnamon", "muted"));
+    column.append(&pills);
+    head.append(&column);
     body.append(&head);
 
-    // --- links -------------------------------------------------------------
-    let links = group("Links", "");
-    for (title, sub, url, icon) in [
+    let links = group("Links", "Abre no navegador padrão desta sessão.");
+    for (title, subtitle, icon, url) in [
         (
             "Site da Roseus",
-            URL_SITE,
-            URL_SITE,
+            "roseus.stella404.tech",
             "web-browser-symbolic",
+            URL_SITE,
         ),
         (
             "Código-fonte",
             "github.com/gnustella-lab/Linux-Roseus",
-            URL_REPO,
             "insert-text-symbolic",
+            URL_REPO,
         ),
         (
             "Relatar um problema",
             "github.com/gnustella-lab/Linux-Roseus/issues",
-            URL_ISSUES,
             "dialog-warning-symbolic",
+            URL_ISSUES,
         ),
     ] {
-        let r = action_row(title, sub);
-        let btn = gtk::Button::from_icon_name(icon);
-        btn.add_css_class("flat");
-        btn.set_valign(gtk::Align::Center);
-        btn.set_tooltip_text(Some("Abrir no navegador"));
-        let ctx2 = ctx.clone();
+        let row = action_row(title, subtitle);
+        let image = gtk::Image::from_icon_name(icon);
+        image.set_pixel_size(16);
+        row.add_prefix(&image);
+
+        let open = gtk::Button::with_label("Abrir");
+        open.add_css_class("flat");
+        open.set_valign(gtk::Align::Center);
+        let ctx = ctx.clone();
         let url = url.to_string();
-        btn.connect_clicked(move |_| {
-            let launcher = gtk::UriLauncher::new(&url);
-            let win = ctx2.window.clone();
-            let ctx3 = ctx2.clone();
-            launcher.launch(Some(&win), gio::Cancellable::NONE, move |res| {
-                if let Err(e) = res {
-                    ctx3.toast(&format!("Não foi possível abrir o link: {e}"));
-                }
-            });
-        });
-        r.add_suffix(&btn);
-        links.add(&r);
+        open.connect_clicked(move |_| open_uri(&ctx, &url));
+        row.add_suffix(&open);
+        links.add(&row);
     }
     body.append(&links);
 
-    // --- detalhes ----------------------------------------------------------
-    let det = group("Detalhes técnicos", "");
-    det.add(&action_row(
-        "Pacote",
-        concat!("roseus-welcome ", env!("CARGO_PKG_VERSION"), " (amd64)"),
+    let details = group("Detalhes técnicos", "");
+    details.add(&action_row(
+        "Versão",
+        &format!("v{} · {}", system::VERSION, system::EDITION),
     ));
-    det.add(&action_row(
+    details.add(&action_row(
+        "Pacote",
+        concat!(
+            "roseus-welcome ",
+            env!("CARGO_PKG_VERSION"),
+            " (amd64)"
+        ),
+    ));
+    details.add(&action_row(
         "Em execução",
         &format!(
             "GTK {}.{}.{} · libadwaita {}.{}",
@@ -114,14 +117,40 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
             adw::minor_version()
         ),
     ));
-    // Valor fixo: o PRETTY_NAME já aparece no topo da página, então repeti-lo
-    // aqui só duplicaria a mesma string.
-    det.add(&action_row("Base", "Debian 13 trixie"));
-    det.add(&action_row("Licença", "MIT, o mesmo texto do arquivo LICENSE na raiz do projeto."));
-    body.append(&det);
+    if let Some(os) = &ctx.os {
+        details.add(&action_row("Sistema detectado", &os.pretty));
+        details.add(&action_row("Versão do sistema", &os.version_line()));
+        details.add(&action_row("Base", &os.base_line()));
+    } else {
+        details.add(&action_row("Sistema detectado", "os-release ilegível"));
+        details.add(&action_row("Base", "Debian 13 trixie"));
+    }
+    details.add(&action_row("Kernel", &ctx.machine.kernel));
+    details.add(&action_row(
+        "Licença",
+        "MIT, o mesmo texto do arquivo LICENSE na raiz do projeto.",
+    ));
+    body.append(&details);
 
-    // --- licença -----------------------------------------------------------
-    let lic = group("Licença", "");
+    body.append(&license_expander());
+
+    let thanks = gtk::Label::new(Some(
+        "Feita sobre o Debian. Obrigado a quem mantém o Debian, o GNOME, o \
+         Cinnamon, o Rust e o GTK.",
+    ));
+    thanks.add_css_class("footer");
+    thanks.set_xalign(0.0);
+    thanks.set_wrap(true);
+    thanks.set_margin_top(4);
+    body.append(&thanks);
+
+    scrollable(&body).upcast()
+}
+
+fn license_expander() -> gtk::Expander {
+    let expander = gtk::Expander::new(Some("Licença MIT"));
+    expander.set_expanded(false);
+
     let text = gtk::Label::new(Some(
         "Copyright (c) 2026 gnustella-lab\n\n\
          Permission is hereby granted, free of charge, to any person obtaining a copy \
@@ -140,23 +169,14 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
          OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE \
          SOFTWARE.",
     ));
-    text.add_css_class("dim");
+    text.add_css_class("license-text");
     text.set_xalign(0.0);
     text.set_wrap(true);
+    text.set_selectable(true);
     text.set_margin_top(8);
     text.set_margin_bottom(10);
-    text.set_margin_start(4);
-    text.set_margin_end(4);
-    lic.add(&text);
-    body.append(&lic);
-
-    let thanks = gtk::Label::new(Some(
-        "Feita sobre o Debian. Obrigado a quem mantém o Debian, o GNOME, o Cinnamon e o Rust.",
-    ));
-    thanks.add_css_class("footer");
-    thanks.set_xalign(0.0);
-    thanks.set_wrap(true);
-    body.append(&thanks);
-
-    scrollable(&body).upcast()
+    text.set_margin_start(10);
+    text.set_margin_end(10);
+    expander.set_child(Some(&text));
+    expander
 }

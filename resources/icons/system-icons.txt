@@ -1,0 +1,217 @@
+# Cor + glifo Fluent ou pack + SVG próprio, seguidos dos nomes do tema.
+blue apps gnome-panel-window-list gnome-panel-window-menu gnome-window-manager
+blue apps preferences-system-windows preferences-system-windows-actions gnome-applications gnome-other
+blue arrow_clockwise mintupdate mintupdate-release-upgrade system-software-update update-manager
+blue arrow_clockwise update-notifier
+blue bluetooth preferences-system-bluetooth-inactive cs-bluetooth
+blue book accessories-dictionary accessories-thesaurus gnome-books org.gnome.Books org.gnome.Dictionary
+blue camera accessories-camera gnome-screenshot org.gnome.Screenshot
+blue code preferences-web-browser-stylesheets
+blue desktop cinnamon-preferences-desktop-display gnome-display-properties gnome-monitor
+blue desktop preferences-desktop-display
+blue document folder-documents
+blue document_text application-msword application-vnd.ms-word application-vnd.oasis.opendocument.text
+blue document_text application-vnd.oasis.opendocument.text-rtl
+blue document_text application-vnd.oasis.opendocument.text-web
+blue document_text application-vnd.openxmlformats-officedocument.wordprocessingml.document
+blue document_text application-vnd.sun.xml.writer application-vnd.sun.xml.writer-rtl
+blue document_text application-vnd.wordperfect application-vnd.wordperfect-rtl document document-rtl
+blue document_text wordprocessing wordprocessing-rtl x-office-document x-office-document-rtl
+blue document_text x-office-document-template x-office-document-template-rtl
+blue hard_drive drive-harddisk gnome-dev-harddisk gnome-dev-harddisk-1394 gnome-dev-harddisk-usb
+blue hard_drive gtk-harddisk harddrive hdd_unmount yast_HD yast_idetude application-octet-stream
+blue hard_drive application-vnd.ms-access application-x-sqlite2 application-x-sqlite3 binary
+blue history cinnamon-preferences-system-time gnome-clocks gnome-panel-clock org.gnome.clocks
+blue history preferences-system-time system-config-date
+blue image gnome-settings-background preferences-desktop-wallpaper
+blue important gnome-panel-notification-area preferences-desktop-notification
+blue important preferences-desktop-notification-bell preferences-desktop-notifications
+blue important preferences-system-notifications
+blue info mintwelcome dialog-information gtk-dialog-info info messagebox_info
+blue keyboard_mouse org.xfce.settings.mouse
+blue number_symbol_square applications-mathematics
+blue person cs-online-accounts cs-user-accounts gnome-settings-accessibility-technologies
+blue person preferences-desktop-online-accounts preferences-desktop-user system-config-users user-info
+blue plug_connected applications-electronics
+blue search folder-saved-search gnome-do preferences-system-search system-search
+blue server cs-sources mintsources software-properties software-properties-mint
+blue settings nautilus-actions-config-tool cs-cat-admin cs-cat-prefs gnome-settings-default-applications
+blue settings org.xfce.settings.default-applications org.xfce.settings.preferred-applications
+blue settings preferences-desktop-default-applications preferences-desktop-tweaks
+blue sleep gnome-panel-suspend gnome-session-suspend system-suspend xfsm-suspend
+ink apps application-x-desktop application-x-executable application-x-gcstar exec
+ink delete user-trash application-x-trash
+ink desktop computer gnome-dev-computer
+ink document_text folder-templates accessories-clipboard gnome-subtitles internet-news-reader
+ink hard_drive cs-cat-hardware
+ink history folder-recent
+ink keyboard_mouse gnome-dev-mouse-ball gnome-dev-mouse-optical input-mouse mouse xfce4-mouse yast_mouse
+ink keyboard_mouse gnome-settings-keybindings keyboard preferences-desktop-keyboard-shortcuts
+ink lock_closed cs-login preferences-system-login system-lock-screen xfsm-lock
+ink number_symbol_square libreoffice3-math libreoffice34-math
+ink plug_connected cs-drivers
+ink plug_disconnected notification-network-ethernet-disconnected
+ink print cs-printer
+ink question_circle empty unknown
+ink server network-server chardevice
+ink settings gnome-system package_system application-x-gnome-theme-package application-x-theme
+ink text_font application-rtf application-rtf-rtl application-x-subrip text text-enriched
+ink text_font text-enriched-rtl text-markdown text-plain text-plain-rtl text-richtext text-richtext-rtl
+ink text_font text-x-changelog text-x-copying text-x-credits text-x-generic text-x-generic-rtl
+ink text_font text-x-generic-template text-x-generic-template-rtl text-x-gettext-translation
+ink text_font text-x-gettext-translation-template text-x-install text-x-preview
+ink wifi_off network-offline nm-no-connection nm-signal-00 notification-gsm-disconnected
+ink wifi_off notification-network-wireless-disconnected
+ink wrench applications-utilities gnome-util package_utilities redhat-accessories redhat-system_tools
+ink wrench xfce-utils
+leaf arrow_download gnome-apt mintinstall system-software-installer system-software-package-manager
+leaf battery_3 gnome-power-manager gnome-power-statistics org.gnome.PowerStats preferences-system-power
+leaf battery_3 preferences-system-power-management
+leaf book applications-education-school authors text-x-authors text-x-bibtex text-x-readme
+leaf bookmark user-bookmarks
+leaf document_text package_office redhat-office xfce-office
+leaf games input-gaming
+leaf grid libreoffice3-calc libreoffice34-calc application-vnd.ms-excel
+leaf grid application-vnd.oasis.opendocument.chart application-vnd.oasis.opendocument.spreadsheet
+leaf grid application-vnd.openxmlformats-officedocument.spreadsheetml.sheet application-vnd.sun.xml.calc
+leaf grid application-x-gnumeric office-spreadsheet text-csv text-spreadsheet x-office-spreadsheet
+leaf grid x-office-spreadsheet-template
+leaf mail mail-mark-notjunk
+leaf people_team folder-publicshare
+leaf plug_connected nm-device-wired notification-network-ethernet-connected notification-network-wired
+leaf wifi_1 notification-gsm-connected notification-network-wireless notification-wifi-enabled
+pack archive gnome-mime-application-x-deb application-vnd.debian.binary-package
+pack archive application-vnd.flatpak.ref application-x-java-archive package package-x-generic
+pack browser firefox firefox-3.0 firefox-3.5 firefox-4.0 firefox-aurora firefox-default
+pack browser firefox-developer-icon firefox-esr firefox-gtk3 firefox-icon firefox-nightly
+pack browser firefox-nightly-icon firefox-original firefox-trunk firefox3 internet-web-browser
+pack browser org.gnome.Epiphany web-browser
+pack calculator org.gnome.Calculator preferences-kcalc-constants
+pack disk application-x-cd-image drive-cdrom drive-optical media-cdr media-cdrom media-cdrom-audio
+pack disk media-cdrw media-dvd media-dvdrw media-optical media-optical-cd-video media-optical-copy
+pack disk media-optical-dvd-video media-optical-video
+pack filer Thunar athena file-manager kfm nautilus org.xfce.filemanager org.xfce.thunar
+pack filer redhat-filemanager thunar xfce-filemanager gnome-commander text-directory
+pack mail internet-mail thunderbird thunderbird-old thunderbird-old2 thunderbird-trunk
+pack monitor cs-screen display video-display xfce4-display gnome-system-monitor org.gnome.SystemMonitor
+pack monitor utilities-system-monitor
+pack network gtk-network network-workgroup gnome-dev-ethernet network-wired
+pack pdf application-pdf
+pack photos gnome-photos multimedia-photo-manager multimedia-photo-viewer org.gnome.Photos pix xviewer
+pack printer cups kjobviewer printer-remote printer1 printmgr stock_printers xfce-printer yast_printer
+pack scanner scanner
+pack settings gnome-control-center gnome-settings gtk-preferences kcontrol org.xfce.settings.manager
+pack settings preferences-management-service redhat-preferences system-settings xfce4-settings
+pack terminal Terminal gnome-eterm gnome-xterm terminal terminal-tango
+pack video folder-videos celluloid mpv-icon-8bit-64x64 multimedia-video-player video-editor
+pack write accessories-text-editor libreoffice libreoffice3-writer libreoffice34-writer text-editor xed
+plum arrow_up mintupload
+plum folder_open folder-open
+plum music_note_2 folder-music library-music
+plum paint_brush gnome-settings-theme preferences-theme cs-cat-appearance gnome-graphics
+plum paint_brush package_graphics redhat-graphics xfce-graphics application-illustrator
+plum paint_brush application-vnd.oasis.opendocument.drawing application-vnd.oasis.opendocument.graphics
+plum paint_brush application-vnd.sun.xml.draw application-x-blender model office-illustration
+plum paint_brush x-office-drawing x-office-drawing-template
+plum pen input-tablet
+plum people_team preferences-system-sharing
+plum puzzle_piece preferences-plugin preferences-plugins
+plum server libreoffice3-base libreoffice34-base
+plum shield preferences-system-privacy preferences-web-browser-cookies system-config-authentication
+plum text_font accessories-character-map gnome-character-map gnome-settings-font org.gnome.font-viewer
+plum text_font preferences-desktop-font applications-font font-x-generic
+plum warning dialog-warning gtk-dialog-warning important messagebox_warning
+plum weather_moon gnome-panel-hibernate gnome-session-hibernate system-hibernate
+plum weather_moon system-suspend-hibernate xfsm-hibernate
+plum wrench gnome-tweak-tool mintdrivers org.gnome.tweaks
+rose apps_list audio-x-mp3-playlist audio-x-mp3-playlist-rtl audio-x-mpegurl audio-x-mpegurl-rtl
+rose apps_list audio-x-playlist audio-x-playlist-rtl audio-x-scpls audio-x-scpls-rtl
+rose arrow_exit system-log-out xfsm-logout
+rose color cinnamon-preferences-color gnome-color-manager preferences-color preferences-desktop-color
+rose folder folder gtk-directory inode-directory stock_folder
+rose hand_right folder-drag-accept
+rose headphones audio-headphones
+rose mic audio-input-microphone gnome-stock-mic input-audio-microphone stock_mic
+rose music_note_2 gnome-music multimedia-audio-player gnome-multimedia multimedia_section
+rose music_note_2 preferences-desktop-multimedia redhat-sound_video xfce-multimedia audio-mpeg
+rose music_note_2 audio-x-generic
+rose paint_brush accessories-painting gnome-paint
+rose people_team office-contact vcard x-office-address-book
+rose speaker_1 gnome-settings-sound preferences-desktop-sound preferences-system-sound
+rose speaker_2 audio-speakers audio-equaliser audio-equalizer gnome-mixer gnome-volume-control
+rose speaker_2 system-remixer
+ruby arrow_download folder-download
+ruby calendar vcalendar x-office-calendar
+ruby camera camera camera-photo camera_unmount
+ruby delete user-trash-full accessories-system-cleaner computerjanitor
+ruby desktop libreoffice3-impress libreoffice34-impress
+ruby dismiss_circle gtk-cancel
+ruby document_text application-vnd.cups-pdf-banner
+ruby error_circle gnome-abrt mintreport system-error aptdaemon-error dialog-error error gtk-dialog-error
+ruby error_circle messagebox_critical
+ruby games gnome-joystick package_games redhat-games xfce-games
+ruby important mail-mark-important
+ruby mail_prohibited mail-mark-junk mail_spam stock_spam
+ruby mic accessories-podcast audio-recorder gnome-sound-recorder org.gnome.SoundRecorder
+ruby music_note_2 package_multimedia
+ruby pen libreoffice3-draw libreoffice34-draw
+ruby power system-shutdown xfsm-shutdown
+ruby puzzle_piece gnome-nibbles gnome-quadrapassel gnome-robots gnome-tali gnome-tetravex
+ruby puzzle_piece org.gnome.Nibbles org.gnome.Quadrapassel org.gnome.Robots org.gnome.Tali
+ruby puzzle_piece org.gnome.Tetravex org.gnome.quadrapassel org.gnome.tetravex applications-puzzles
+ruby shield cs-firewall application-certificate application-pgp application-pgp-encrypted
+ruby shield application-pgp-signature application-x-pem-key application-x-pkcs12
+ruby square_multiple application-vnd.ms-powerpoint
+ruby square_multiple application-vnd.ms-powerpoint.presentation.macroEnabled.12
+ruby square_multiple application-vnd.openxmlformats-officedocument.presentationml.presentation
+ruby square_multiple application-vnd.openxmlformats-officedocument.presentationml.slideshow
+ruby square_multiple x-office-presentation x-office-presentation-rtl x-office-presentation-template
+ruby square_multiple x-office-presentation-template-rtl
+ruby star xapp-user-favorites
+ruby stop gtk-stop process-stop stock_stop stop
+ruby video application-vnd.rn-realmedia application-x-flash-video application-x-matroska
+ruby video application-x-shockwave-flash media-video video-x-generic
+ruby wifi_off network-error
+sky apps_list org.xfce.panel.directorymenu
+sky arrow_download application-x-bittorrent application-x-partial-download
+sky battery_5 preferences-system-brightness-lock
+sky bookmark gnome-todo org.gnome.Todo
+sky cloud folder-remote
+sky desktop desktop gnome-fs-desktop org.xfce.panel.showdesktop org.xfce.xfdesktop user-desktop
+sky document accessories-document-viewer gnome-documents gnome-pdf libreoffice3 libreoffice3-main
+sky document libreoffice3-startcenter libreoffice34 libreoffice34-main org.gnome.Documents xreader
+sky globe gnome-globe redhat-internet stock_internet xfce-internet application-atom+xml
+sky globe application-rss+xml internet-feed www nm-device-wwan
+sky image image image-x-3ds image-x-compressed-xcf image-x-generic image-x-svg+xml image-x-xcf
+sky info help-info
+sky phone internet-telephony
+sky plug_connected org.xfce.gigolo
+sky question_circle gnome-help system-help dialog-question gtk-dialog-question
+sky sleep gnome-break-timer preferences-desktop-screensaver
+sky weather_moon gnome-weather org.gnome.Weather org.gnome.Weather.Application
+sky wifi_1 package_network
+leaf wifi_1 nm-signal-100
+ruby wifi_1 nm-signal-25
+plum wifi_1 nm-signal-50
+blue wifi_1 nm-signal-75
+teal arrow_clockwise image-loading system-reboot xfsm-reboot
+teal arrow_sync accessories-media-converter preferences-system-performance mail-send-receive
+teal arrow_sync stock_mail-send-receive
+teal code applications-haskell applications-java applications-monodevelopment applications-ocaml
+teal code applications-php applications-python applications-ruby gnome-devel package_development
+teal code redhat-programming xfce-devel application-javascript application-json application-sql
+teal code application-x-class-file application-x-java application-x-javascript application-x-m4
+teal code application-x-object application-x-php application-x-python-bytecode application-x-ruby
+teal code application-x-shellscript application-xml html shellscript text-css text-html text-htmlh
+teal code text-x-c++ text-x-c++src text-x-chdr text-x-cmake text-x-csharp text-x-csrc text-x-go
+teal code text-x-java text-x-java-source text-x-kotlin text-x-makefile text-x-meson text-x-patch
+teal code text-x-python text-x-python3 text-x-sass text-x-script text-x-scss text-x-source text-x-sql
+teal code text-x-ssa text-x-tex text-x-vala text-xml
+teal globe cs-language cs-region locale preferences-desktop-locale
+teal grid preferences-system-hotcorners
+teal home folder_home gnome-fs-home user-home
+teal image folder-pictures
+teal shield network-vpn
+teal usb_stick drive-removable-media-usb media-flash
+teal wifi_1 gnome-dev-wavelan network-wireless nm-device-wireless gnome-nettool
+teal wifi_1 preferences-system-network-sharing

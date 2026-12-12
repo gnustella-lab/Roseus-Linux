@@ -44,7 +44,7 @@ RUN apt-get update \
 		build-essential \
 		libgtk-4-dev \
 		libadwaita-1-dev \
-		librsvg2-bin \
+		fonts-inter librsvg2-bin \
 	&& rm -rf /var/lib/apt/lists/*
 
 WORKDIR /build

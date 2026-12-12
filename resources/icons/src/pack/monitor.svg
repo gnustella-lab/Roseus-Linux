@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="Monitor do sistema">
+  <title>Monitor do sistema</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2=".3" y2="1">
+      <stop offset="0" stop-color="#3A4C62"/>
+      <stop offset=".55" stop-color="#18232F"/>
+      <stop offset="1" stop-color="#080D13"/>
+    </linearGradient>
+    <linearGradient id="frame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DCE4EF"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".18"/>
+      <stop offset=".55" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="96" height="96" rx="22" fill="url(#bg)"/>
+  <rect x="1.2" y="1.2" width="93.6" height="93.6" rx="21" fill="none" stroke="url(#rim)" stroke-width="2"/>
+  <rect x="23" y="28.5" width="53" height="35" rx="7" fill="#020508" opacity=".45"/>
+  <rect x="21.5" y="26.5" width="53" height="35" rx="7" fill="url(#frame)"/>
+  <rect x="25.5" y="30.5" width="45" height="27" rx="4" fill="#0D1620"/>
+  <path d="M36 46h5l2.5-7 3.2 12 2.4-5h4.2l2.2 4 2.8-9 2.2 4.5h5.5" fill="none" stroke="#F06A9B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="43" y="61.5" width="10" height="5" fill="#E6EDF6"/>
+  <rect x="34.5" y="66.5" width="27" height="4" rx="2" fill="#E6EDF6"/>
+</svg>

@@ -61,10 +61,9 @@ fonts-noto-color-emoji
 fonts-liberation2
 fonts-dejavu-core
 fonts-firacode
-# O tema Roseus e o dconf apontam a UI para Cantarell 10. Sem o pacote, o
-# fontconfig cai no Noto Sans e a metrica do desktop muda (menus mais largos,
-# altura de linha diferente). O Cinnamon nao depende de fonts-cantarell, entao
-# ele tem de estar aqui explicitamente.
+fonts-inter
+fonts-jetbrains-mono
+# Cantarell ainda é usada pelo instalador.
 fonts-cantarell
 locales
 console-setup
@@ -88,6 +87,11 @@ gnome-software-plugin-flatpak
 gnome-software-plugin-fwupd
 gparted
 synaptic
+# Toolkit dos apps padrao: qt5ct pinta VLC/Qt5 com a paleta Roseus e o qt6ct
+# registra a mesma chave para os apps Qt6. O LibreOffice usa o VCL gtk3
+# (libreoffice-gtk3) e segue o tema Roseus via SAL_USE_VCLPLUGIN.
+qt5ct
+qt6ct
 roseus-calculator
 flectar-mail
 # O app de boas-vindas da distro. Entra em Depends como os outros dois apps

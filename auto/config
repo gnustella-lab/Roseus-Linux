@@ -47,6 +47,9 @@ for d in includes.chroot includes.binary package-lists hooks archives packages.c
 	cp -a "overlay/$d/." "config/$d/"
 done
 
+# Última camada sobre Mint-Y e Fluent, só na cópia que vai para a imagem.
+python3 resources/icons/launchers.py config/includes.chroot/usr/share/icons/Roseus
+
 find config -type f -name '*.in' | while IFS= read -r f; do
 	sed -e "s/@VERSION@/$VERSION/g" -e "s/@CODENAME@/$CODENAME/g" "$f" > "${f%.in}"
 	rm -f "$f"

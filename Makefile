@@ -74,6 +74,10 @@ metapackages:
 calculator:
 	./scripts/build-calculator-deb.sh
 
+.PHONY: disk
+disk:
+	./scripts/build-disk-deb.sh
+
 flectar:
 	./scripts/fetch-flectar-mail.sh
 
@@ -101,7 +105,8 @@ test:
 # a chave GPG e e manual por decisao (scripts/repo-publish.sh, fora do make).
 # Aqui so roda a verificacao, gera os .deb e confere que tudo que o CI vai
 # empacotar existe. Sem rede, sem GPG, sem lb build.
-release-check: verify welcome metapackages
+release-check: welcome calculator monitor disk metapackages
+	$(MAKE) verify
 	@set -eu; fail=0; \
 	need() { \
 		if [ -s "$$1" ]; then printf 'ok    %s\n' "$$1"; \
@@ -153,7 +158,9 @@ release-check: verify welcome metapackages
 		if [ "$$n" -ge 1 ]; then printf 'ok    %s/%s_*.deb (%d arquivo(s))\n' "$$base" "$$1" "$$n"; \
 		else printf 'FALHA %s/%s_*.deb (ausente)\n' "$$base" "$$1"; fail=1; fi; \
 	}; \
-	deb_any roseus-calculator; \
+	deb_ok roseus-calculator amd64 "1:$$ver"; \
+	deb_ok roseus-monitor amd64 "$$ver"; \
+	deb_ok roseus-disk amd64 "$$ver"; \
 	deb_any flectar-mail; \
 	for list in overlay/package-lists/*.list.chroot; do need "$$list"; done; \
 	need overlay/archives/roseus.key; \

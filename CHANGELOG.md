@@ -4,6 +4,16 @@ Todas as mudanças relevantes desta distribuição. O formato segue
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.4.0] - 2026-12-12
+
+### Roseus Linux 0.4.0 — Centifolia
+
+- Boas-vindas reescrito em Rust com navegação renovada, informações do sistema e acesso à instalação na sessão live.
+- Calculadora nativa com expressões, funções científicas, histórico e memória. O novo motor usa ponto flutuante de 64 bits; não substitui a precisão arbitrária e todos os modos especializados da edição anterior.
+- Monitor do Sistema refeito com gráficos de CPU e memória, rede, discos e busca de processos.
+- Tema grafite e rosa, papel de parede Seda, novos ícones e central de notificações no topo do Cinnamon.
+- Os quatro aplicativos Rust são compilados a partir deste repositório no GitHub Actions, com versões fixadas nos arquivos Cargo.lock.
+
 ## [0.3.4] - 2026-12-08
 
 Segundo utilitário em Rust, e o CI passa a compilar os três apps próprios.

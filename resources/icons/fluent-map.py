@@ -42,9 +42,10 @@ PLACES = {
     "start-here": "star",
     "gnome-fs-home": "home",
     "gnome-fs-desktop": "desktop",
-    "nemo": "folder",
+    # nemo/system-file-manager saem do Fluent: o gerenciador de arquivos tem
+    # desenho proprio no pack (resources/icons/src/pack/filer.svg). Mapear aqui
+    # de novo sobrescreveria esse icone com a pasta generica.
     "nautilus": "folder",
-    "system-file-manager": "folder",
     "file-manager": "folder",
     "athena": "folder",
     "thunar": "folder",

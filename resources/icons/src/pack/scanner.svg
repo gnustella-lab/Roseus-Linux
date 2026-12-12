@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="Digitalizador">
+  <title>Digitalizador</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2=".3" y2="1">
+      <stop offset="0" stop-color="#C2C9D4"/>
+      <stop offset=".55" stop-color="#7C8797"/>
+      <stop offset="1" stop-color="#48505D"/>
+    </linearGradient>
+    <linearGradient id="lid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E9EFF7"/>
+      <stop offset="1" stop-color="#B4C0D1"/>
+    </linearGradient>
+    <linearGradient id="base" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DCE4EE"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".18"/>
+      <stop offset=".55" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="96" height="96" rx="22" fill="url(#bg)"/>
+  <rect x="1.2" y="1.2" width="93.6" height="93.6" rx="21" fill="none" stroke="url(#rim)" stroke-width="2"/>
+  <path d="M25 47 32 28h32l7 19Z" fill="#1E252E" opacity=".35"/>
+  <path d="M23 45 31 27h34l8 18Z" fill="url(#lid)"/>
+  <path d="M31.5 30.5h33" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity=".7"/>
+  <path d="M23 45h50" stroke="#3E4857" stroke-width="2.2" stroke-linecap="round" opacity=".35"/>
+  <rect x="33" y="35.5" width="30" height="10.5" rx="1.5" fill="#1E252E" opacity=".22"/>
+  <rect x="32" y="34.5" width="30" height="10.5" rx="1.5" fill="#FFFFFF"/>
+  <path d="M35.5 38h18M35.5 41.6h11" stroke="#CBD3DE" stroke-width="1.8" stroke-linecap="round"/>
+  <rect x="18" y="44" width="60" height="21" rx="5" fill="url(#base)"/>
+  <rect x="25" y="48.5" width="46" height="7" rx="3.5" fill="#F06A9B" opacity=".18"/>
+  <rect x="25" y="50" width="46" height="3.5" rx="1.75" fill="#F06A9B"/>
+  <rect x="25" y="57.5" width="46" height="2" rx="1" fill="#BCC6D4"/>
+  <circle cx="24.5" cy="61.5" r="1.7" fill="#F06A9B"/>
+  <rect x="25" y="65" width="9" height="3" rx="1.5" fill="#DDE4ED"/>
+  <rect x="62" y="65" width="9" height="3" rx="1.5" fill="#DDE4ED"/>
+</svg>

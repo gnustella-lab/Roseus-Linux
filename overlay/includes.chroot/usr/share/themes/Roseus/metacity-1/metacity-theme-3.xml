@@ -11,42 +11,45 @@
   <author>Roseus Linux</author>
   <copyright>MIT</copyright>
   <date>2026</date>
-  <description>Tema escuro da Roseus: barra de titulo ameixa, borda rosa em foco, cantos de 8px.</description>
+  <description>Tema escuro da Roseus: barra de titulo grafite, borda clara em foco, cantos de 16px e titlebar de 30px (spec de janelas).</description>
 </info>
 
-<constant name="C_wm_bg" value="#1a0f16" />
-<constant name="C_wm_bg_unfocused" value="#1a0f16" />
-<constant name="C_wm_border" value="#8e2f5a" />
-<constant name="C_wm_border_unfocused" value="#3a1d2d" />
-<constant name="C_wm_highlight" value="#8e2f5a" />
+<constant name="C_wm_bg" value="#101114" />
+<constant name="C_wm_bg_unfocused" value="#101114" />
+<constant name="C_wm_titlebar" value="#222429" />
+<constant name="C_wm_titlebar_unfocused" value="#101114" />
+<constant name="C_wm_titlebar_edge" value="#1b1d21" />
+<constant name="C_wm_border" value="#5d4a54" />
+<constant name="C_wm_border_unfocused" value="#1b1d21" />
+<constant name="C_wm_highlight" value="#443a40" />
 
-<constant name="C_title_focused" value="#f7f0f2" />
-<constant name="C_title_unfocused" value="#c4a0b2" />
+<constant name="C_title_focused" value="#f4f1f3" />
+<constant name="C_title_unfocused" value="#9aa0aa" />
 
-<constant name="C_button_close_bg_focused" value="#8e2f5a" />
-<constant name="C_button_close_bg_hover" value="#a23f69" />
-<constant name="C_button_close_bg_active" value="#712749" />
-<constant name="C_icon_close_bg" value="#f7f0f2" />
+<constant name="C_button_close_bg_focused" value="#a83e63" />
+<constant name="C_button_close_bg_hover" value="#b8456e" />
+<constant name="C_button_close_bg_active" value="#8e3454" />
+<constant name="C_icon_close_bg" value="#f4f1f3" />
 
-<constant name="C_button_bg_hover" value="#3a1d2d" />
-<constant name="C_button_bg_active" value="#8e2f5a" />
+<constant name="C_button_bg_hover" value="#1b1d21" />
+<constant name="C_button_bg_active" value="#a83e63" />
 
-<constant name="C_icon_bg_focused" value="#f7f0f2" />
-<constant name="C_icon_bg_unfocused" value="#c4a0b2" />
-<constant name="C_icon_bg_hover" value="#ffc4d6" />
-<constant name="C_icon_bg_active" value="#f7f0f2" />
+<constant name="C_icon_bg_focused" value="#f4f1f3" />
+<constant name="C_icon_bg_unfocused" value="#9aa0aa" />
+<constant name="C_icon_bg_hover" value="#f2a0ba" />
+<constant name="C_icon_bg_active" value="#f4f1f3" />
 
-<frame_geometry name="normal" title_scale="medium" rounded_top_left="8" rounded_top_right="8">
+<frame_geometry name="normal" title_scale="medium" rounded_top_left="16" rounded_top_right="16" rounded_bottom_left="16" rounded_bottom_right="16">
 	<distance name="left_width" value="1" />
 	<distance name="right_width" value="1" />
 	<distance name="bottom_height" value="1" />
 	<distance name="left_titlebar_edge" value="0" />
 	<distance name="right_titlebar_edge" value="0" />
-	<distance name="title_vertical_pad" value="0" />
-	<border name="title_border" left="12" right="8" top="4" bottom="4" />
+	<distance name="title_vertical_pad" value="4" />
+	<border name="title_border" left="12" right="10" top="4" bottom="4" />
 	<border name="button_border" left="0" right="0" top="0" bottom="0" />
-	<distance name="button_width" value="34" />
-	<distance name="button_height" value="30" />
+	<distance name="button_width" value="26" />
+	<distance name="button_height" value="26" />
 </frame_geometry>
 
 <frame_geometry name="maximized" parent="normal" rounded_top_left="false" rounded_top_right="false" rounded_bottom_left="false" rounded_bottom_right="false">
@@ -67,22 +70,22 @@
 	<distance name="bottom_height" value="1" />
 </frame_geometry>
 
-<frame_geometry name="utility" title_scale="small" rounded_top_left="false" rounded_top_right="false" rounded_bottom_left="false" rounded_bottom_right="false">
-	<distance name="left_width" value="2" />
-	<distance name="right_width" value="2" />
-	<distance name="bottom_height" value="2" />
+<frame_geometry name="utility" title_scale="small" rounded_top_left="12" rounded_top_right="12" rounded_bottom_left="12" rounded_bottom_right="12">
+	<distance name="left_width" value="1" />
+	<distance name="right_width" value="1" />
+	<distance name="bottom_height" value="1" />
 	<distance name="left_titlebar_edge" value="3" />
 	<distance name="right_titlebar_edge" value="3" />
-	<distance name="title_vertical_pad" value="0" />
+	<distance name="title_vertical_pad" value="2" />
 	<border name="title_border" left="2" right="2" top="4" bottom="3" />
 	<border name="button_border" left="0" right="0" top="2" bottom="2" />
 	<aspect_ratio name="button" value="1" />
 </frame_geometry>
 
 <frame_geometry name="border" has_title="false">
-	<distance name="left_width" value="2" />
-	<distance name="right_width" value="2" />
-	<distance name="bottom_height" value="2" />
+	<distance name="left_width" value="1" />
+	<distance name="right_width" value="1" />
+	<distance name="bottom_height" value="1" />
 	<distance name="button_width" value="0" />
 	<distance name="button_height" value="0" />
 	<distance name="title_vertical_pad" value="4" />
@@ -90,7 +93,7 @@
 	<border name="button_border" left="0" right="0" top="0" bottom="0" />
 </frame_geometry>
 
-<frame_geometry name="attached" title_scale="medium" hide_buttons="true" rounded_top_left="6" rounded_top_right="6" rounded_bottom_left="6" rounded_bottom_right="6" parent="normal">
+<frame_geometry name="attached" title_scale="medium" hide_buttons="true" rounded_top_left="12" rounded_top_right="12" rounded_bottom_left="12" rounded_bottom_right="12" parent="normal">
 </frame_geometry>
 
 <draw_ops name="entire_background_focused">
@@ -102,21 +105,25 @@
 </draw_ops>
 
 <draw_ops name="rounded_border_focused">
-	<line color="C_wm_border" x1="9" y1="0" x2="width-10" y2="0" />
-	<line color="C_wm_border" x1="0" y1="height-1" x2="width-1" y2="height-1" />
-	<line color="C_wm_border" x1="0" y1="9" x2="0" y2="height-2" />
-	<line color="C_wm_border" x1="width-1" y1="9" x2="width-1" y2="height-2" />
-	<arc color="C_wm_border" x="0" y="0" width="18" height="18" start_angle="270" extent_angle="90" />
-	<arc color="C_wm_border" x="width-19" y="0" width="18" height="18" start_angle="0" extent_angle="90" />
+	<line color="C_wm_border" x1="16" y1="0" x2="width-17" y2="0" />
+	<line color="C_wm_border" x1="16" y1="height-1" x2="width-17" y2="height-1" />
+	<line color="C_wm_border" x1="0" y1="16" x2="0" y2="height-17" />
+	<line color="C_wm_border" x1="width-1" y1="16" x2="width-1" y2="height-17" />
+	<arc color="C_wm_border" x="0" y="0" width="32" height="32" start_angle="270" extent_angle="90" />
+	<arc color="C_wm_border" x="width-33" y="0" width="32" height="32" start_angle="0" extent_angle="90" />
+	<arc color="C_wm_border" x="0" y="height-33" width="32" height="32" start_angle="180" extent_angle="90" />
+	<arc color="C_wm_border" x="width-33" y="height-33" width="32" height="32" start_angle="90" extent_angle="-90" />
 </draw_ops>
 
 <draw_ops name="rounded_border_unfocused">
-	<line color="C_wm_border_unfocused" x1="9" y1="0" x2="width-10" y2="0" />
-	<line color="C_wm_border_unfocused" x1="0" y1="height-1" x2="width-1" y2="height-1" />
-	<line color="C_wm_border_unfocused" x1="0" y1="9" x2="0" y2="height-2" />
-	<line color="C_wm_border_unfocused" x1="width-1" y1="9" x2="width-1" y2="height-2" />
-	<arc color="C_wm_border_unfocused" x="0" y="0" width="18" height="18" start_angle="270" extent_angle="90" />
-	<arc color="C_wm_border_unfocused" x="width-19" y="0" width="18" height="18" start_angle="0" extent_angle="90" />
+	<line color="C_wm_border_unfocused" x1="16" y1="0" x2="width-17" y2="0" />
+	<line color="C_wm_border_unfocused" x1="16" y1="height-1" x2="width-17" y2="height-1" />
+	<line color="C_wm_border_unfocused" x1="0" y1="16" x2="0" y2="height-17" />
+	<line color="C_wm_border_unfocused" x1="width-1" y1="16" x2="width-1" y2="height-17" />
+	<arc color="C_wm_border_unfocused" x="0" y="0" width="32" height="32" start_angle="270" extent_angle="90" />
+	<arc color="C_wm_border_unfocused" x="width-33" y="0" width="32" height="32" start_angle="0" extent_angle="90" />
+	<arc color="C_wm_border_unfocused" x="0" y="height-33" width="32" height="32" start_angle="180" extent_angle="90" />
+	<arc color="C_wm_border_unfocused" x="width-33" y="height-33" width="32" height="32" start_angle="90" extent_angle="-90" />
 </draw_ops>
 
 <draw_ops name="border_tiled_left_focused">
@@ -135,12 +142,16 @@
 	<line x1="0" y1="0" x2="0" y2="height" color="C_wm_border_unfocused" />
 </draw_ops>
 
+<!-- Titlebar de 30px em SURFACE (foco) e PLUM_DARK (sem foco), com 1px de
+     separacao PLUM na base, como o win-bar da spec de janelas. -->
 <draw_ops name="titlebar_fill_focused">
-	<rectangle color="C_wm_bg" x="0" y="0" width="width" height="height" filled="true" />
+	<rectangle color="C_wm_titlebar" x="0" y="0" width="width" height="height" filled="true" />
+	<line color="C_wm_titlebar_edge" x1="0" y1="height-1" x2="width-1" y2="height-1" />
 </draw_ops>
 
 <draw_ops name="titlebar_fill_unfocused">
-	<rectangle color="C_wm_bg_unfocused" x="0" y="0" width="width" height="height" filled="true" />
+	<rectangle color="C_wm_titlebar_unfocused" x="0" y="0" width="width" height="height" filled="true" />
+	<line color="C_wm_titlebar_edge" x1="0" y1="height-1" x2="width-1" y2="height-1" />
 </draw_ops>
 
 <draw_ops name="hilight">
@@ -148,9 +159,9 @@
 </draw_ops>
 
 <draw_ops name="rounded_hilight">
-	<line x1="9" y1="0" x2="width-10" y2="0" color="C_wm_highlight" />
-	<arc color="C_wm_highlight" x="0" y="0" width="18" height="18" start_angle="270" extent_angle="90" />
-	<arc color="C_wm_highlight" x="width-19" y="0" width="18" height="18" start_angle="0" extent_angle="90" />
+	<line x1="16" y1="0" x2="width-17" y2="0" color="C_wm_highlight" />
+	<arc color="C_wm_highlight" x="0" y="0" width="32" height="32" start_angle="270" extent_angle="90" />
+	<arc color="C_wm_highlight" x="width-33" y="0" width="32" height="32" start_angle="0" extent_angle="90" />
 </draw_ops>
 
 <draw_ops name="rounded_titlebar_focused">

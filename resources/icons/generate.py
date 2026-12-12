@@ -35,17 +35,24 @@ O que o script faz
 3. Recorta o conjunto: apps curados (Cinnamon, Nemo, configuracoes, apps da
    distro) em 16-256; contextos de UI em todos os tamanhos que a base tem.
    O que faltar e' herdado de `Adwaita,hicolor` via index.theme.
-4. Desenha do zero, em SVG vetorial (viewBox 0 0 48 48), os icones da distro:
+4. Desenha do zero, em SVG vetorial (viewBox 0 0 96 96), os icones de app no
+   estilo do pack Roseus (campo em gradiente + glifo): Nemo, terminal, fotos,
+   video, texto, configuracoes e software. Sao SVG puro em apps/scalable, sem
+   rasterizacao, e os PNGs da base com o mesmo nome nao sao copiados (o GTK
+   prefere o PNG de tamanho fixo ao scalable; sem isso o icone novo nunca
+   apareceria). Os aliases (gnome-terminal, eog, vlc...) viram symlink para o
+   SVG canonico, no mesmo diretorio.
+5. Desenha do zero, em SVG vetorial (viewBox 0 0 48 48), os icones da distro:
    org.roseus.Welcome, org.roseus.Calculator, org.roseus.Monitor,
    com.flectar.mail, helium, roseus-logo, distributor-logo, start-here, folder,
    user-home, computer, network-workgroup. A rosa geometrica e' a mesma forma de
    scripts/gen-assets.py (draw_rose_filled: r = R*escala*|cos(5*theta/2)|,
    quatro camadas encolhendo 22% e indo de ROSE_DEEP a ROSE_LIGHT).
    Os SVG-fonte ficam versionados em resources/icons/src/.
-5. Rasteriza os icones proprios com `rsvg-convert` (se existir) para os
+6. Rasteriza os icones proprios com `rsvg-convert` (se existir) para os
    tamanhos fixos, para que menus antigos que so' olham PNG tambem os vejam;
    sem rsvg-convert o script avisa e deixa so' o scalable (o GTK escala).
-6. Escreve index.theme com Inherits=Adwaita,hicolor e a lista de diretorios
+7. Escreve index.theme com Inherits=Adwaita,hicolor e a lista de diretorios
    que realmente existe (gtk-update-icon-cache -f -t nao pode reclamar de
    diretorio faltando).
 
@@ -468,6 +475,36 @@ ALIASES = {
     "celluloid": "mpv",
 }
 
+# Icones de app dos programas que a distro instala, no desenho do pack Roseus
+# (assets/icons/apps do pack: campo 96x96 com gradiente e glifo). O desenho e
+# proprio: o pack nao declara licenca de redistribuicao (specs/credits.md), so'
+# serviu de referencia visual. As fontes ficam versionadas em src/pack/ e sao
+# copiadas cruas — sem raster: apps/scalable cobre todos os tamanhos.
+# (fonte em src/pack, nome canonico, aliases que o menu/dock pede)
+PACK_APP_ICONS = [
+    ("filer", "nemo", ["system-file-manager"]),
+    ("terminal", "org.gnome.Terminal", [
+        "gnome-terminal", "utilities-terminal", "terminal", "Terminal",
+        "terminal-tango", "gnome-xterm", "gnome-eterm",
+    ]),
+    ("photos", "org.gnome.eog", ["eog"]),
+    ("video", "vlc", ["mpv", "celluloid", "mpv-icon-8bit-64x64"]),
+    ("write", "libreoffice-writer", [
+        "libreoffice-startcenter", "libreoffice3-writer", "libreoffice34-writer",
+    ]),
+    ("settings", "cinnamon-settings", [
+        "preferences-desktop", "gnome-settings", "gnome-control-center",
+        "gtk-preferences", "kcontrol", "xfce4-settings",
+        "org.xfce.settings.manager", "redhat-preferences",
+    ]),
+    ("software", "org.gnome.Software", ["gnome-software"]),
+]
+PACK_APP_NAMES = {
+    nome
+    for _, canonico, aliases in PACK_APP_ICONS
+    for nome in (canonico, *aliases)
+}
+
 OWN_ICONS = [
     # (arquivo, contexto, construtor)
     ("org.roseus.Welcome", "apps", icon_welcome),
@@ -550,7 +587,8 @@ def main(argv: list[str] | None = None) -> int:
     out.mkdir(parents=True)
     src_dir.mkdir(parents=True, exist_ok=True)
 
-    stats = {"copy": 0, "recolor": 0, "link": 0, "svg": 0, "own": 0, "raster": 0}
+    stats = {"copy": 0, "recolor": 0, "link": 0, "svg": 0, "own": 0,
+             "raster": 0, "pack": 0}
     dirs_by_ctx: dict[str, list[str]] = {}
 
     for ctx, sizes in SIZES.items():
@@ -574,6 +612,8 @@ def main(argv: list[str] | None = None) -> int:
                 for entry in sorted(src.iterdir()):
                     if ctx == "apps" and not _curated(entry.name):
                         continue
+                    if _pack_overridden(entry.name):
+                        continue
                     if entry.is_symlink():
                         if copy_symlink(entry, dst / entry.name):
                             stats["link"] += 1
@@ -593,6 +633,8 @@ def main(argv: list[str] | None = None) -> int:
             for entry in sorted((base_ctx / "symbolic").iterdir()):
                 if ctx == "apps" and not _curated(entry.name):
                     continue
+                if _pack_overridden(entry.name):
+                    continue
                 if entry.is_symlink():
                     if copy_symlink(entry, dst / entry.name):
                         stats["link"] += 1
@@ -607,6 +649,8 @@ def main(argv: list[str] | None = None) -> int:
                 dst = out / ctx / "scalable"
                 dst.mkdir(parents=True, exist_ok=True)
                 for entry in sorted(sc.iterdir()):
+                    if _pack_overridden(entry.name):
+                        continue
                     if entry.is_file() and entry.suffix.lower() == ".svg":
                         shutil.copyfile(entry, dst / entry.name)
                         stats["svg"] += 1
@@ -644,6 +688,26 @@ def main(argv: list[str] | None = None) -> int:
                         stats["raster"] += 1
             else:
                 print("aviso: rsvg-convert ausente; icones proprios so' em scalable", file=sys.stderr)
+
+    # icones de app no desenho do pack: SVG puro em apps/scalable, sem raster.
+    # O canonico e' copiado; os aliases sao symlink relativo para ele, entao o
+    # menu/dock acha o mesmo desenho pelo nome que cada .desktop pede.
+    pack_dir = src_dir / "pack"
+    apps_scalable = out / "apps" / "scalable"
+    apps_scalable.mkdir(parents=True, exist_ok=True)
+    for fonte, canonico, aliases in PACK_APP_ICONS:
+        origem = pack_dir / ("%s.svg" % fonte)
+        if not origem.is_file():
+            print("erro: fonte do pack ausente: %s" % origem, file=sys.stderr)
+            return 3
+        text = origem.read_text(encoding="utf-8")
+        (apps_scalable / ("%s.svg" % canonico)).write_text(text, encoding="utf-8")
+        for alias in aliases:
+            link = apps_scalable / ("%s.svg" % alias)
+            if link.exists() or link.is_symlink():
+                link.unlink()
+            os.symlink("%s.svg" % canonico, link)
+        stats["pack"] += 1
 
     # aliases: symlink para um icone que existe, em todos os tamanhos em que ele existe
     for alias, target in ALIASES.items():
@@ -695,12 +759,23 @@ def main(argv: list[str] | None = None) -> int:
         os.utime(path, (SOURCE_DATE_EPOCH, SOURCE_DATE_EPOCH), follow_symlinks=False)
     os.utime(out, (SOURCE_DATE_EPOCH, SOURCE_DATE_EPOCH))
 
+    # o cache lista nome e mtime de cada arquivo. Os PNGs da base que os icones
+    # do pack substituem nao existem mais, entao um cache velho faria o GTK
+    # procurar justamente o arquivo removido e o icone sumiria ate' no menu.
+    if shutil.which("gtk-update-icon-cache"):
+        subprocess.run(["gtk-update-icon-cache", "-f", "-t", str(out)],
+                       check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if (out / "icon-theme.cache").exists():
+            os.utime(out / "icon-theme.cache", (SOURCE_DATE_EPOCH, SOURCE_DATE_EPOCH))
+        os.utime(out, (SOURCE_DATE_EPOCH, SOURCE_DATE_EPOCH))
+
     total = sum(1 for p in out.rglob("*") if p.is_file() and not p.is_symlink())
     if not args.quiet:
         print("Roseus: %d arquivos, %d copiados, %d recoloridos, %d symlinks, %d svg da base, "
-              "%d proprios (%d PNG rasterizados), %d symlinks quebrados removidos" % (
+              "%d proprios (%d PNG rasterizados), %d no estilo do pack, "
+              "%d symlinks quebrados removidos" % (
                   total, stats["copy"], stats["recolor"], stats["link"], stats["svg"],
-                  stats["own"], stats["raster"], stats["broken"]))
+                  stats["own"], stats["raster"], stats["pack"], stats["broken"]))
         print("saida: %s" % out)
         print("fontes: %s" % src_dir)
     return 0
@@ -708,6 +783,16 @@ def main(argv: list[str] | None = None) -> int:
 
 def _curated(name: str) -> bool:
     return name.lower().startswith(APP_PREFIXES)
+
+
+def _pack_overridden(filename: str) -> bool:
+    """Nome coberto por um icone de app do pack (o PNG da base nao e' copiado).
+
+    O GTK escolhe o PNG de tamanho fixo antes do SVG em scalable; se o PNG da
+    base continuasse na arvore, o icone do pack so' apareceria onde a base nao
+    tem aquele nome.
+    """
+    return Path(filename).stem in PACK_APP_NAMES
 
 
 def _dir_sort_key(path: str) -> tuple[int, int, int]:

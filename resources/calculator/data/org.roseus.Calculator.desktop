@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Roseus Calculator
+Name[pt_BR]=Calculadora Roseus
+GenericName=Calculator
+GenericName[pt_BR]=Calculadora
+Comment=Calcule expressões e consulte o histórico
+Icon=org.roseus.Calculator
+Exec=roseus-calculator
+Terminal=false
+Categories=Utility;Calculator;GTK;
+Keywords=calculator;math;calculadora;matemática;científica;
+StartupNotify=true

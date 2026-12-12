@@ -4,9 +4,12 @@
 from __future__ import annotations
 
 import math
+import random
+import subprocess
+from io import BytesIO
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 BRANDING = ROOT / "overlay/includes.chroot/usr/share/calamares/branding/roseus"
@@ -28,8 +31,8 @@ ROSE_LIGHT = (255, 196, 214)
 CREAM = (247, 240, 242)
 MUTED = (196, 160, 178)
 
-FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-FONT_REGULAR = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+FONT_BOLD = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
+FONT_REGULAR = "/usr/share/fonts/opentype/inter/Inter-Regular.otf"
 
 
 def font(path: str, size: int) -> ImageFont.FreeTypeFont:
@@ -109,65 +112,149 @@ def spaced_text(
         x += draw.textlength(char, font=fnt) + spacing
 
 
-def make_wallpaper(size: tuple[int, int] = (1920, 1080)) -> Image.Image:
+# Wallpaper --roseus: o fundo do desktop de specs/shell.md §2.
+# Cada constante abaixo e uma camada de assets/css/shell.css, na ordem do CSS;
+# posicoes e tamanhos ficam em fracao do tamanho, como os % do CSS.
+WALL_LINEAR = (  # linear-gradient(130deg, ...)
+    (0.00, (0xFF, 0x3A, 0x3A)),
+    (0.28, (0xE4, 0x14, 0x58)),
+    (0.66, (0x4A, 0x0B, 0x9C)),
+    (1.00, (0xFF, 0x2F, 0x45)),
+)
+WALL_RADIALS = (  # radial-gradient(rx ry at cx cy, cor, transparente no stop)
+    ((0.00, 0.44), (0.52, 0.92), (0xFF, 0x30, 0x40), 0.62),
+    ((1.00, 0.02), (0.50, 0.86), (0x0A, 0x86, 0xFF), 0.60),
+    ((0.31, 1.03), (0.54, 0.62), (0x72, 0x08, 0xC9), 0.66),
+    ((1.02, 0.98), (0.48, 0.78), (0xFF, 0x3B, 0x2F), 0.60),
+)
+# .wall::before: radial-gradient(115% 95% at 50% 42%, transparent 48%, rgba(0,0,0,.26))
+WALL_VIGNETTE = ((0.50, 0.42), (1.15, 0.95), 0.48, 0.26)
+# .wall::after: ruido fractal de 180px repetido, opacity .11, mix-blend-mode overlay
+WALL_NOISE_TILE = 180
+WALL_NOISE_SIGMA = 14
+WALL_NOISE_OPACITY = 0.11
+
+
+def _wall_lut(steps: int = 1024) -> list[tuple[float, float, float]]:
+    """Rampa do gradiente linear amostrada uma vez por geracao."""
+    lut = []
+    for i in range(steps + 1):
+        t = i / steps
+        if t <= WALL_LINEAR[0][0]:
+            lut.append(tuple(float(c) for c in WALL_LINEAR[0][1]))
+            continue
+        for (p0, c0), (p1, c1) in zip(WALL_LINEAR, WALL_LINEAR[1:]):
+            if t <= p1:
+                k = (t - p0) / (p1 - p0)
+                lut.append(tuple(c0[j] + (c1[j] - c0[j]) * k for j in range(3)))
+                break
+        else:
+            lut.append(tuple(float(c) for c in WALL_LINEAR[-1][1]))
+    return lut
+
+
+def _wall_field(size: tuple[int, int], step: int = 4) -> Image.Image:
+    """Linear + radiais calculados em 1/step e ampliados com bicubic.
+
+    Sao gradientes suaves, entao 1/4 da resolucao elimina 15/16 do custo por
+    pixel sem diferenca visivel em 8 bits.
+    """
     width, height = size
-    img = gradient(size, PLUM_DARK, PLUM)
-    glow(img, (int(width * 0.74), int(height * 0.5)), int(height * 0.58), (96, 32, 66), 150)
+    sw, sh = max(32, width // step), max(18, height // step)
+    lut = _wall_lut()
+    last = len(lut) - 1
+    angle = math.radians(130)
+    dx, dy = math.sin(angle), -math.cos(angle)
+    length = abs(width * dx) + abs(height * dy)
+    layers = [
+        (cx * width, cy * height, rx * width, ry * height, color, stop)
+        for (cx, cy), (rx, ry), color, stop in WALL_RADIALS
+    ]
+    rows = bytearray()
+    for y in range(sh):
+        py = (y + 0.5) / sh * height
+        for x in range(sw):
+            px = (x + 0.5) / sw * width
+            t = 0.5 + ((px - width / 2) * dx + (py - height / 2) * dy) / length
+            r, g, b = lut[min(last, max(0, round(t * last)))]
+            # de baixo para cima: a primeira radial do CSS e a que fica por cima
+            for cx, cy, rx, ry, color, stop in reversed(layers):
+                d = math.sqrt(((px - cx) / rx) ** 2 + ((py - cy) / ry) ** 2)
+                if d < stop:
+                    a = 1.0 - d / stop
+                    r += (color[0] - r) * a
+                    g += (color[1] - g) * a
+                    b += (color[2] - b) * a
+            rows += bytes((round(r), round(g), round(b)))
+    return Image.frombytes("RGB", (sw, sh), bytes(rows))
 
-    layer = Image.new("RGBA", size, (0, 0, 0, 0))
-    draw = ImageDraw.Draw(layer)
 
-    for x in range(0, width, 64):
-        for y in range(0, height, 64):
-            draw.point((x, y), fill=(255, 255, 255, 14))
+def _wall_vignette(size: tuple[int, int], step: int = 4) -> Image.Image:
+    width, height = size
+    sw, sh = max(32, width // step), max(18, height // step)
+    (cu, cv), (ru, rv), inner, strength = WALL_VIGNETTE
+    cx, cy, rx, ry = cu * width, cv * height, ru * width, rv * height
+    span = max(1e-6, 1.0 - inner)
+    rows = bytearray()
+    for y in range(sh):
+        py = (y + 0.5) / sh * height
+        for x in range(sw):
+            px = (x + 0.5) / sw * width
+            d = math.sqrt(((px - cx) / rx) ** 2 + ((py - cy) / ry) ** 2)
+            a = 0.0 if d <= inner else min(strength, (d - inner) / span * strength)
+            rows.append(round(a * 255))
+    return Image.frombytes("L", (sw, sh), bytes(rows))
 
-    cx, cy = int(width * 0.74), int(height * 0.5)
-    for r in range(int(height * 0.3), int(height * 0.56), 44):
-        draw.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(255, 255, 255, 16), width=1)
 
-    draw_rose(draw, cx, cy, height * 0.36)
+def _wall_noise(size: tuple[int, int], seed: int = 0x5EED) -> Image.Image:
+    """Grao deterministico no tile de 180px que o CSS repete."""
+    tile = WALL_NOISE_TILE
+    rng = random.Random(seed)
+    values = bytes(
+        min(255, max(0, round(128 + rng.gauss(0, WALL_NOISE_SIGMA)))) for _ in range(tile * tile)
+    )
+    grain = Image.frombytes("L", (tile, tile), values)
+    noise = Image.new("L", size)
+    for y in range(0, size[1], tile):
+        for x in range(0, size[0], tile):
+            noise.paste(grain, (x, y))
+    return noise
 
-    margin = int(width * 0.078)
-    title_font = font(FONT_BOLD, int(height * 0.155))
-    eyebrow_font = font(FONT_BOLD, int(height * 0.028))
-    tagline_font = font(FONT_REGULAR, int(height * 0.043))
-    small_font = font(FONT_REGULAR, int(height * 0.024))
 
-    spaced_text(draw, (margin, height * 0.3), "ROSEUS LINUX", eyebrow_font, ROSE + (255,), spacing=int(height * 0.012))
-    draw.text((margin, height * 0.35), "Roseus", font=title_font, fill=CREAM + (255,))
-    draw.text((margin, height * 0.55), "Linux para quem constrói.", font=tagline_font, fill=MUTED + (255,))
-    draw.line([(margin, height * 0.68), (margin + width * 0.1, height * 0.68)], fill=ROSE + (255,), width=3)
-    draw.text((margin, height * 0.71), "Debian trixie · Cinnamon · desenvolvimento", font=small_font, fill=ROSE_LIGHT + (255,))
+def make_wallpaper(size: tuple[int, int] = (1920, 1080)) -> Image.Image:
+    img = _wall_field(size).resize(size, Image.BICUBIC)
 
-    return Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB")
+    mask = _wall_vignette(size).resize(size, Image.BICUBIC)
+    img.paste(Image.new("RGB", size, (0, 0, 0)), (0, 0), mask)
+
+    grain = _wall_noise(size).convert("RGB")
+    return Image.blend(img, ImageChops.overlay(img, grain), WALL_NOISE_OPACITY)
 
 
 def make_welcome(size: tuple[int, int] = (800, 450)) -> Image.Image:
     width, height = size
-    img = gradient(size, PLUM_DARK, PLUM)
-    glow(img, (int(width * 0.76), int(height * 0.5)), int(height * 0.6), (96, 32, 66), 150)
-
-    layer = Image.new("RGBA", size, (0, 0, 0, 0))
-    draw = ImageDraw.Draw(layer)
-    cx, cy = int(width * 0.76), int(height * 0.5)
-    draw_rose(draw, cx, cy, height * 0.33)
-
-    margin = int(width * 0.07)
-    draw.text((margin, height * 0.31), "Roseus", font=font(FONT_BOLD, int(height * 0.16)), fill=CREAM + (255,))
-    draw.text((margin, height * 0.53), "Linux para quem constrói.", font=font(FONT_REGULAR, int(height * 0.045)), fill=MUTED + (255,))
-    draw.text((margin, height * 0.64), "Debian trixie · Cinnamon", font=font(FONT_REGULAR, int(height * 0.032)), fill=ROSE_LIGHT + (255,))
-
-    return Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB")
+    img = gradient(size, (14, 14, 16), (32, 32, 38))
+    draw = ImageDraw.Draw(img)
+    mark = make_mark(round(height * 0.44))
+    img.paste(mark, (round(width * 0.72), (height - mark.height) // 2), mark)
+    margin = round(width * 0.07)
+    y = round(height * 0.31)
+    title = font(FONT_BOLD, round(height * 0.16))
+    draw.text((margin, y), 'r', font=title, fill='#e978a0')
+    offset = draw.textlength('roseus', font=title) - draw.textlength('oseus', font=title)
+    draw.text((margin + offset, y), 'oseus', font=title, fill='#fbf8f2')
+    draw.text((margin, height * 0.54), 'Seu computador, tranquilo de novo.',
+              font=font(FONT_REGULAR, round(height * 0.045)), fill='#f7f3ed')
+    draw.text((margin, height * 0.64), 'Debian trixie · Cinnamon',
+              font=font(FONT_REGULAR, round(height * 0.032)), fill='#f4a9c6')
+    return img
 
 
 def make_mark(size: int) -> Image.Image:
-    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(img)
-    pad = max(2, size // 32)
-    draw.ellipse([pad, pad, size - pad, size - pad], fill=PLUM_DARK + (255,))
-    draw.ellipse([pad, pad, size - pad, size - pad], outline=ROSE_DEEP + (255,), width=max(1, size // 40))
-    draw_rose_filled(draw, size / 2, size / 2, size * 0.36)
-    return img
+    png = subprocess.check_output([
+        'rsvg-convert', '--width', str(size), str(ROOT / 'roseus-mark.svg'),
+    ])
+    return Image.open(BytesIO(png)).convert('RGBA')
 
 
 def main() -> None:
@@ -178,7 +265,7 @@ def main() -> None:
     wallpaper.save(BACKGROUNDS / "roseus-wallpaper.png", optimize=True)
     wallpaper.save(BRANDING / "wallpaper.png", optimize=True)
 
-    # A mesma arte do desktop, nas resolucoes que o GRUB e o syslinux esperam,
+    # Arte de boot nas resolucoes que o GRUB e o syslinux esperam,
     # e uma copia em /boot/grub para o GRUB do sistema instalado.
     make_wallpaper((800, 600)).save(GRUB_PC / "splash.png", optimize=True)
     make_wallpaper((640, 480)).save(SYSLINUX_COMMON / "splash.png", optimize=True)

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="Documentos PDF">
+  <title>Documentos PDF</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2=".3" y2="1">
+      <stop offset="0" stop-color="#F98B7F"/>
+      <stop offset=".55" stop-color="#C23A31"/>
+      <stop offset="1" stop-color="#75140F"/>
+    </linearGradient>
+    <linearGradient id="sheet" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F2E7E1"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".18"/>
+      <stop offset=".55" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="96" height="96" rx="22" fill="url(#bg)"/>
+  <rect x="1.2" y="1.2" width="93.6" height="93.6" rx="21" fill="none" stroke="url(#rim)" stroke-width="2"/>
+  <path d="M27 18h27l13 13v49a4 4 0 0 1-4 4H27a4 4 0 0 1-4-4V22a4 4 0 0 1 4-4Z" fill="#4B0B08" opacity=".35" transform="translate(1.5 2)"/>
+  <path d="M26 16h27l13 13v49a4 4 0 0 1-4 4H26a4 4 0 0 1-4-4V20a4 4 0 0 1 4-4Z" fill="url(#sheet)"/>
+  <path d="M53 16v9a4 4 0 0 0 4 4h9Z" fill="#E2D2CB"/>
+  <path d="M31.5 42h29M31.5 48.5h19" stroke="#D3C2BC" stroke-width="2.6" stroke-linecap="round"/>
+  <rect x="30" y="59" width="34" height="14" rx="3.5" fill="#F06A9B"/>
+  <text x="47" y="69.6" font-family="DejaVu Sans, Verdana, sans-serif" font-size="9.2" font-weight="700" letter-spacing=".7" fill="#FFFFFF" text-anchor="middle">PDF</text>
+</svg>

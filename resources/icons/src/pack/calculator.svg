@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="Calculadora">
+  <title>Calculadora</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2=".3" y2="1">
+      <stop offset="0" stop-color="#5A6070"/>
+      <stop offset=".55" stop-color="#2B303B"/>
+      <stop offset="1" stop-color="#14171D"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E6EBF3"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".18"/>
+      <stop offset=".55" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="96" height="96" rx="22" fill="url(#bg)"/>
+  <rect x="1.2" y="1.2" width="93.6" height="93.6" rx="21" fill="none" stroke="url(#rim)" stroke-width="2"/>
+  <rect x="31" y="21.5" width="40" height="60" rx="8" fill="#05070A" opacity=".32"/>
+  <rect x="28" y="18" width="40" height="60" rx="8" fill="url(#body)"/>
+  <rect x="33" y="23" width="30" height="12" rx="3" fill="#1C2029"/>
+  <rect x="55.5" y="27" width="5" height="2.4" rx="1.2" fill="#F06A9B"/>
+  <g fill="#C6CDD9">
+    <rect x="31" y="41.5" width="9" height="8.5" rx="2"/>
+    <rect x="43.5" y="41.5" width="9" height="8.5" rx="2"/>
+    <rect x="56" y="41.5" width="9" height="8.5" rx="2"/>
+    <rect x="31" y="52.5" width="9" height="8.5" rx="2"/>
+    <rect x="43.5" y="52.5" width="9" height="8.5" rx="2"/>
+    <rect x="56" y="52.5" width="9" height="8.5" rx="2"/>
+    <rect x="31" y="63.5" width="9" height="8.5" rx="2"/>
+    <rect x="43.5" y="63.5" width="9" height="8.5" rx="2"/>
+  </g>
+  <rect x="56" y="63.5" width="9" height="8.5" rx="2" fill="#F06A9B"/>
+  <circle cx="58.6" cy="66.1" r="1" fill="#FFFFFF" opacity=".55"/>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="Texto">
+  <title>Texto</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2=".2" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E7E9EF"/>
+    </linearGradient>
+    <linearGradient id="thumb" x1="0" y1="0" x2=".3" y2="1">
+      <stop offset="0" stop-color="#FFB0C6"/>
+      <stop offset="1" stop-color="#C2537C"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".18"/>
+      <stop offset=".55" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="96" height="96" rx="22" fill="url(#bg)"/>
+  <rect x="1.2" y="1.2" width="93.6" height="93.6" rx="21" fill="none" stroke="#D5D8E0" stroke-width="2"/>
+  <rect x="23" y="23.5" width="50" height="7.5" rx="3.75" fill="#3C4049"/>
+  <rect x="23" y="40" width="27" height="28" rx="4" fill="url(#thumb)"/>
+  <circle cx="31.5" cy="48" r="3.3" fill="#FFF2C9"/>
+  <path d="M23 61c6-4 11-2 16 1 4 2 8 1 11-1v7H23Z" fill="#8E2F5A" opacity=".45"/>
+  <g fill="#B7BDC8">
+    <rect x="56" y="41.5" width="17" height="3.2" rx="1.6"/>
+    <rect x="56" y="49.5" width="17" height="3.2" rx="1.6"/>
+    <rect x="56" y="57.5" width="11" height="3.2" rx="1.6"/>
+  </g>
+</svg>

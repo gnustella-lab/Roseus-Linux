@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="Vídeos">
+  <title>Vídeos</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2=".3" y2="1">
+      <stop offset="0" stop-color="#9B84FF"/>
+      <stop offset=".55" stop-color="#6A4FE6"/>
+      <stop offset="1" stop-color="#4A2FB8"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#EFE9F7"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".18"/>
+      <stop offset=".55" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="96" height="96" rx="22" fill="url(#bg)"/>
+  <rect x="1.2" y="1.2" width="93.6" height="93.6" rx="21" fill="none" stroke="url(#rim)" stroke-width="2"/>
+  <rect x="22" y="30" width="52" height="38" rx="7" fill="#2F1F78" opacity=".35" transform="translate(1.5 2)"/>
+  <rect x="22" y="30" width="52" height="38" rx="7" fill="url(#screen)"/>
+  <path d="M42.6 40.6 58 49l-15.4 8.4Z" fill="#E978A0" stroke="#E978A0" stroke-width="3" stroke-linejoin="round"/>
+</svg>

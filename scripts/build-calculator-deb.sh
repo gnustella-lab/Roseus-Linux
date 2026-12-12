@@ -1,99 +1,51 @@
 #!/usr/bin/env bash
-# Gera o .deb do Roseus Calculator e o coloca em overlay/packages.chroot/,
-# de onde o live-build o instala no chroot da imagem.
-#
-# O código-fonte do aplicativo é um repositório separado. Aponte para ele com
-# ROSEUS_CALCULATOR_SRC (padrão: ../gnome-calculator, irmão deste repositório).
-#
-#   ./scripts/build-calculator-deb.sh
-#   ROSEUS_CALCULATOR_SRC=/caminho/para/roseus-calculator ./scripts/build-calculator-deb.sh
+# A calculadora usa a mesma pilha GTK do Boas-vindas no Debian 13.
 set -euo pipefail
-
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "$ROOT"
-
-APP_SRC="${ROSEUS_CALCULATOR_SRC:-$ROOT/../gnome-calculator}"
-APP_SRC="$(cd "$APP_SRC" && pwd)"
-
-DEST="$ROOT/overlay/packages.chroot"
-
-if [ ! -f "$APP_SRC/rust/Cargo.toml" ]; then
-	echo "erro: fonte do Roseus Calculator nao encontrada em:" >&2
-	echo "  $APP_SRC" >&2
-	echo "defina ROSES_CALCULATOR_SRC para o diretorio correto." >&2
-	exit 1
+cd "$(dirname "$0")/.."
+root=$PWD
+version=$(cat VERSION)
+app=roseus-calculator
+id=org.roseus.Calculator
+src=resources/calculator
+dest=${BUILD_CALCULATOR_DEST:-$root/overlay/packages.chroot}
+export CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-2}
+export SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-1577836800}
+# Reutiliza a compilação GTK4 do Boas-vindas no runner.
+if [ "${GITHUB_ACTIONS:-}" = true ]; then
+    export CARGO_TARGET_DIR="$root/resources/welcome/target"
 fi
-
-if ! command -v cargo >/dev/null 2>&1; then
-	echo "erro: cargo nao encontrado no PATH." >&2
-	exit 1
+export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-$root/$src/target}
+cargo test --manifest-path "$src/Cargo.toml" --release --locked
+cargo build --manifest-path "$src/Cargo.toml" --release --locked
+bin="$CARGO_TARGET_DIR/release/$app"
+actual=$("$bin" --version | awk '{print $NF}')
+if [ "$actual" != "$version" ]; then
+    echo "Versão da calculadora: $actual, esperada: $version" >&2
+    exit 1
 fi
-
-mkdir -p "$DEST"
-
-# A versao do PACOTE sai do VERSION da distro, com epoch: o repo APT publicou
-# roseus-calculator_51.1.0 no passado, e "0.3.2" sozinho ordena abaixo de
-# "51.1.0" para o dpkg — sem o epoch, o apt veria downgrade e recusaria. O
-# numero de exibicao no app (env! CARGO_PKG_VERSION) sai do Cargo.toml do app.
-VER="$(cat "$ROOT/VERSION")"
-
-# O numero que o app MOSTRA (dialogo "Sobre") vem de
-# env!("CARGO_PKG_VERSION") no Cargo.toml do repositorio do calculator. Se ele
-# divergir do VERSION, o pacote sai com a versao da distro e a janela diz
-# outra — a classe de erro que so aparece quando o usuario abre o Sobre.
-# A sincronizacao tem de vir ANTES do cargo build: o binario carrega a
-# versao do Cargo.toml no momento em que e compilado. Sincronizar depois
-# (como este script fazia) produziu o .deb 1:0.3.4 com binario 0.3.3.
-CALC_TOML="$APP_SRC/rust/Cargo.toml"
-CALC_LOCK="$APP_SRC/rust/Cargo.lock"
-if [ -f "$CALC_TOML" ]; then
-	atual="$(sed -n 's/^version = "\(.*\)"$/\1/p' "$CALC_TOML" | head -1)"
-	if [ "$atual" != "$VER" ]; then
-		echo "==> sincronizando a versao do app: $atual -> $VER"
-		sed -i "0,/^version = \"$atual\"$/s//version = \"$VER\"/" "$CALC_TOML"
-		[ -f "$CALC_LOCK" ] && sed -i "0,/^version = \"$atual\"$/s//version = \"$VER\"/" "$CALC_LOCK"
-	fi
-fi
-
-echo "==> compilando o Roseus Calculator (release)"
-# O app depende de GTK4/libadwaita/GtkSourceView. Em hosts sem os headers
-# instalados, aponte PKG_CONFIG_PATH/CPATH/LIBRARY_PATH para um sysroot antes
-# de rodar este script.
-cargo build --release --manifest-path "$APP_SRC/rust/Cargo.toml" \
-	--target-dir "$APP_SRC/rust/target"
-
-if [ ! -x "$APP_SRC/tools/mkdeb.py" ] && [ ! -f "$APP_SRC/tools/mkdeb.py" ]; then
-	echo "erro: $APP_SRC/tools/mkdeb.py nao existe." >&2
-	exit 1
-fi
-
-echo "==> empacotando .deb"
-rm -f "$DEST"/roseus-calculator_*.deb
-python3 "$APP_SRC/tools/mkdeb.py" --out "$DEST" --version "1:${VER}"
-
-# Prova de versao legivel por fora do binario.
-#
-# O binario e compilado com `strip = true` (perfil release do Cargo.toml do
-# app), e o linker descarta a string de `env!("CARGO_PKG_VERSION")`: nao da
-# para saber a versao do app inspecionando o ELF. Isso ja produziu um .deb
-# rotulado 1:0.3.4 carregando o binario de 0.3.3 — o control dizia uma coisa e
-# o codigo era outra, e nada no build percebia.
-#
-# Este arquivo viaja dentro do .deb ao lado do binario, com a versao que o
-# app REALMENTE compilou. O CI e o verify o leem.
-DEB_SAIDA="$(ls -1 "$DEST"/roseus-calculator_*.deb | head -1)"
-APP_VER="$(sed -n 's/^version = "\(.*\)"$/\1/p' "$CALC_TOML" | head -1)"
-
-# injeta o arquivo no .deb reconstruindo-o
-STAGE2="$(mktemp -d)"
-trap 'rm -rf "$STAGE2"' EXIT
-dpkg-deb -R "$DEB_SAIDA" "$STAGE2/pkg"
-mkdir -p "$STAGE2/pkg/usr/share/roseus-calculator"
-printf '%s\n' "$APP_VER" > "$STAGE2/pkg/usr/share/roseus-calculator/version"
-rm -f "$DEB_SAIDA"
-dpkg-deb --root-owner-group -Zxz --build "$STAGE2/pkg" "$DEB_SAIDA" >/dev/null
-echo "versao embutida em usr/share/roseus-calculator/version: $APP_VER"
-
-echo
-echo "pacote pronto em $DEST:"
-ls -1 "$DEST"/roseus-calculator_*.deb
+[ "$("$bin" --solve '2+3*4')" = 14 ]
+stage=$(mktemp -d)
+trap 'rm -rf "$stage"' EXIT
+mkdir -p "$dest" "$stage/DEBIAN" "$stage/usr/share/$app"
+install -Dm755 "$bin" "$stage/usr/bin/$app"
+ln -s "$app" "$stage/usr/bin/gnome-calculator"
+ln -s "$app" "$stage/usr/bin/gcalccmd"
+install -Dm644 "$src/data/$id.desktop" "$stage/usr/share/applications/$id.desktop"
+install -Dm644 resources/icons/src/pack/calculator.svg "$stage/usr/share/icons/hicolor/scalable/apps/$id.svg"
+printf '%s\n' "$actual" >"$stage/usr/share/$app/version"
+cat >"$stage/DEBIAN/control" <<EOF
+Package: $app
+Version: 1:$version
+Section: math
+Priority: optional
+Architecture: amd64
+Maintainer: Roseus Project <gnustella-lab@users.noreply.github.com>
+Depends: libc6 (>= 2.34), libglib2.0-0t64 (>= 2.80), libgtk-4-1 (>= 4.10), libadwaita-1-0 (>= 1.4)
+Conflicts: gnome-calculator
+Replaces: gnome-calculator
+Provides: gnome-calculator
+Description: Calculadora científica Roseus
+ Cálculos em Rust com histórico, memória e interface GTK4.
+EOF
+rm -f "$dest"/roseus-calculator_*.deb
+dpkg-deb --root-owner-group --build "$stage" "$dest/${app}_1:${version}_amd64.deb"

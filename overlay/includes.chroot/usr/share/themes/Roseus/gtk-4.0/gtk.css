@@ -1,101 +1,106 @@
 /* Roseus — tema GTK4.
  *
- * Paleta oficial em CONTRACT.md. Raio 6px. Tema escuro.
- * Todo seletor aqui usa cor literal da paleta (o Adwaita do GTK4 nao le
- * @define-color do tema), mas as named colors tambem sao definidas para que
+ * Paleta oficial: tokens/tokens.css (Roseus Design Pack), aparencia escura.
+ * Raio 6px. Todo seletor aqui usa cor literal da paleta (o Adwaita do GTK4 nao
+ * le @define-color do tema), mas as named colors tambem sao definidas para que
  * apps libadwaita e widgets que consultam @theme_bg_color fiquem coerentes.
  */
 
 /* ---------- named colors (libadwaita / widgets que consultam) ---------- */
-@define-color theme_fg_color #f7f0f2;
-@define-color theme_text_color #f7f0f2;
-@define-color theme_bg_color #281520;
-@define-color theme_base_color #24131d;
-@define-color theme_selected_bg_color #8e2f5a;
-@define-color theme_selected_fg_color #f7f0f2;
-@define-color insensitive_bg_color #2d1724;
-@define-color insensitive_fg_color #9d7b8d;
-@define-color insensitive_base_color #291521;
-@define-color theme_unfocused_fg_color #9d7b8d;
-@define-color theme_unfocused_text_color #f7f0f2;
-@define-color theme_unfocused_bg_color #281520;
-@define-color theme_unfocused_base_color #24131d;
-@define-color theme_unfocused_selected_bg_color #8e2f5a;
-@define-color theme_unfocused_selected_fg_color #f7f0f2;
-@define-color unfocused_insensitive_color #9d7b8d;
-@define-color borders #110a0e;
-@define-color unfocused_borders #110a0e;
-@define-color warning_color #f0915b;
-@define-color error_color #e65273;
-@define-color success_color #8cb196;
-@define-color content_view_bg #24131d;
-@define-color text_view_bg #140b10;
+@define-color theme_fg_color #f2f3f5;
+@define-color theme_text_color #f2f3f5;
+@define-color theme_bg_color #24262a;
+@define-color theme_base_color #212327;
+@define-color theme_selected_bg_color #3b3e45;
+@define-color theme_selected_fg_color #f2f3f5;
+@define-color insensitive_bg_color #292b2f;
+@define-color insensitive_fg_color #8c8e94;
+@define-color insensitive_base_color #27292d;
+@define-color theme_unfocused_fg_color #8c8e94;
+@define-color theme_unfocused_text_color #f2f3f5;
+@define-color theme_unfocused_bg_color #24262a;
+@define-color theme_unfocused_base_color #212327;
+@define-color theme_unfocused_selected_bg_color #3b3e45;
+@define-color theme_unfocused_selected_fg_color #f2f3f5;
+@define-color unfocused_insensitive_color #8c8e94;
+@define-color borders #191b1d;
+@define-color unfocused_borders #191b1d;
+@define-color warning_color #fbc663;
+@define-color error_color #fa827b;
+@define-color success_color #6dd488;
+@define-color content_view_bg #212327;
+@define-color text_view_bg #191a1e;
 
-/* accent do libadwaita 1.5+ */
-@define-color accent_color #ffc4d6;
-@define-color accent_bg_color #8e2f5a;
-@define-color accent_fg_color #f7f0f2;
-@define-color window_bg_color #281520;
-@define-color window_fg_color #f7f0f2;
-@define-color view_bg_color #24131d;
-@define-color view_fg_color #f7f0f2;
-@define-color headerbar_bg_color #1a0f16;
-@define-color headerbar_fg_color #f7f0f2;
-@define-color headerbar_border_color #110a0e;
-@define-color headerbar_backdrop_color #1a0f16;
-@define-color headerbar_shade_color #110a0e;
-@define-color card_bg_color #2e1824;
-@define-color card_fg_color #f7f0f2;
-@define-color card_shade_color #110a0e;
-@define-color dialog_bg_color #3a1d2d;
-@define-color dialog_fg_color #f7f0f2;
-@define-color popover_bg_color #3a1d2d;
-@define-color popover_fg_color #f7f0f2;
-@define-color sidebar_bg_color #1a0f16;
-@define-color sidebar_fg_color #f7f0f2;
-@define-color sidebar_backdrop_color #1a0f16;
-@define-color sidebar_shade_color #110a0e;
-@define-color destructive_color #e65273;
-@define-color destructive_bg_color #7f2144;
-@define-color destructive_fg_color #f7f0f2;
-@define-color success_bg_color #8cb196;
-@define-color success_fg_color #1a0f16;
-@define-color warning_bg_color #f0915b;
-@define-color warning_fg_color #1a0f16;
-@define-color error_bg_color #7f2144;
-@define-color error_fg_color #f7f0f2;
+/* accent do libadwaita 1.5+: o rosa da distro, com tinta para o texto. */
+@define-color accent_color #f2a0bd;
+@define-color accent_bg_color #e978a0;
+@define-color accent_fg_color #0e0e10;
+@define-color roseus_rose #e978a0;
+@define-color roseus_rose_soft #f2a0bd;
+@define-color roseus_rose_strong #bd6383;
+@define-color roseus_blue #0a84ff;
+@define-color roseus_blue_soft #5aa9ff;
+@define-color window_bg_color #24262a;
+@define-color window_fg_color #f2f3f5;
+@define-color view_bg_color #212327;
+@define-color view_fg_color #f2f3f5;
+@define-color headerbar_bg_color #232428;
+@define-color headerbar_fg_color #f2f3f5;
+@define-color headerbar_border_color #191b1d;
+@define-color headerbar_backdrop_color #232428;
+@define-color headerbar_shade_color #191b1d;
+@define-color card_bg_color #34363b;
+@define-color card_fg_color #f2f3f5;
+@define-color card_shade_color #191b1d;
+@define-color dialog_bg_color #383a40;
+@define-color dialog_fg_color #f2f3f5;
+@define-color popover_bg_color #383a40;
+@define-color popover_fg_color #f2f3f5;
+@define-color sidebar_bg_color #1f2125;
+@define-color sidebar_fg_color #f2f3f5;
+@define-color sidebar_backdrop_color #1f2125;
+@define-color sidebar_shade_color #191b1d;
+@define-color destructive_color #fa827b;
+@define-color destructive_bg_color #7a2723;
+@define-color destructive_fg_color #f2f3f5;
+@define-color success_bg_color #1f6131;
+@define-color success_fg_color #f2f3f5;
+@define-color warning_bg_color #7a5819;
+@define-color warning_fg_color #f2f3f5;
+@define-color error_bg_color #7a2723;
+@define-color error_fg_color #f2f3f5;
 @define-color shade_color alpha(#000000, 0.36);
 @define-color scrollbar_outline_color alpha(#000000, 0.5);
 
 /* ---------- janela ---------- */
 window,
 .background {
-  color: #f7f0f2;
-  background-color: #281520;
+  color: #f2f3f5;
+  background-color: #24262a;
 }
 
 window:backdrop,
 .background:backdrop {
-  color: #9d7b8d;
-  background-color: #281520;
+  color: #8c8e94;
+  background-color: #24262a;
 }
 
 /* ---------- headerbar ---------- */
 headerbar,
 .titlebar {
-  color: #f7f0f2;
-  background-color: #1a0f16;
-  background-image: linear-gradient(to bottom, #261620, #1a0f16);
-  border-bottom: 1px solid #110a0e;
-  box-shadow: inset 0 -1px alpha(#e978a0, 0.14);
+  color: #f2f3f5;
+  background-color: #232428;
+  background-image: linear-gradient(to bottom, #2b2c31, #232428);
+  border-bottom: 1px solid #191b1d;
+  box-shadow: inset 0 1px alpha(#f2f3f5, 0.05);
   border-radius: 6px 6px 0 0;
 }
 
 headerbar:backdrop,
 .titlebar:backdrop {
-  color: #c4a0b2;
+  color: #9a9ca3;
   background-image: none;
-  background-color: #1a0f16;
+  background-color: #232428;
 }
 
 window.maximized headerbar,
@@ -115,41 +120,41 @@ headerbar windowcontrols button {
 
 /* ---------- botoes ---------- */
 button {
-  color: #f7f0f2;
-  background-color: #2e1824;
-  background-image: linear-gradient(to bottom, #341b28, #2e1824);
-  border: 1px solid #563748;
+  color: #f2f3f5;
+  background-color: #34363b;
+  background-image: linear-gradient(to bottom, #383a40, #34363b);
+  border: 1px solid #383a3d;
   border-radius: 6px;
-  box-shadow: inset 0 1px alpha(#ffc4d6, 0.06),
+  box-shadow: inset 0 1px alpha(#f2f3f5, 0.06),
               0 1px 2px alpha(#000000, 0.25);
-  text-shadow: 0 -1px alpha(#1a0f16, 0.8);
+  text-shadow: none;
 }
 
 button:hover {
-  color: #f7f0f2;
-  background-image: linear-gradient(to bottom, #472034, #3a1b2b);
-  border-color: #8e2f5a;
+  color: #f2f3f5;
+  background-image: linear-gradient(to bottom, #2c2e33, #282a2e);
+  border-color: #47494c;
 }
 
 button:active,
 button:checked {
-  color: #ffc4d6;
+  color: #f2f3f5;
   background-image: none;
-  background-color: #74274a;
-  border-color: #8e2f5a;
-  box-shadow: inset 0 1px 2px alpha(#1a0f16, 0.9);
+  background-color: #303238;
+  border-color: #47494c;
+  box-shadow: inset 0 1px 2px alpha(#0e0e10, 0.55);
 }
 
 button:active:hover,
 button:checked:hover {
-  background-color: #8e2f5a;
+  background-color: #3b3e45;
 }
 
 button:disabled {
-  color: #9d7b8d;
+  color: #8c8e94;
   background-image: none;
-  background-color: #2d1724;
-  border-color: #110a0e;
+  background-color: #292b2f;
+  border-color: #191b1d;
   box-shadow: none;
   text-shadow: none;
 }
@@ -175,36 +180,37 @@ button.flat:hover {
 
 button.flat:active,
 button.flat:checked {
-  background-color: alpha(#8e2f5a, 0.55);
+  background-color: alpha(#3b3e45, 0.55);
   border-color: alpha(#e978a0, 0.45);
 }
 
 button.suggested-action {
-  color: #f7f0f2;
-  background-image: linear-gradient(to bottom, #a8376a, #8e2f5a);
-  border-color: #74274a;
-  text-shadow: 0 -1px alpha(#1a0f16, 0.7);
+  color: #0e0e10;
+  background-image: linear-gradient(to bottom, #e978a0, #f2a0bd);
+  border-color: #bd6383;
+  text-shadow: none;
 }
 
 button.suggested-action:hover {
-  background-image: linear-gradient(to bottom, #e978a0, #a8376a);
-  color: #1a0f16;
+  background-image: linear-gradient(to bottom, #f2a0bd, #f2a0bd);
+  color: #0e0e10;
 }
 
 button.suggested-action:active {
   background-image: none;
-  background-color: #74274a;
-  color: #f7f0f2;
+  background-color: #bd6383;
+  color: #0e0e10;
 }
 
 button.destructive-action {
-  color: #f7f0f2;
-  background-image: linear-gradient(to bottom, #a33254, #7f2144);
-  border-color: #390f1f;
+  color: #f2f3f5;
+  background-image: linear-gradient(to bottom, #a74742, #7a2723);
+  border-color: #371210;
 }
 
 button.destructive-action:hover {
-  background-image: linear-gradient(to bottom, #e65273, #a33254);
+  background-image: none;
+  background-color: #a74742;
 }
 
 button.circular {
@@ -216,16 +222,21 @@ entry,
 spinbutton,
 textview > text,
 textview {
-  color: #f7f0f2;
-  background-color: #24131d;
-  border: 1px solid #563748;
+  color: #f2f3f5;
+  background-color: #303238;
+  border: 1px solid #383a3d;
   border-radius: 6px;
   caret-color: #e978a0;
 }
 
+textview > text,
+textview {
+  background-color: #212327;
+}
+
 entry:hover,
 spinbutton:hover {
-  border-color: #745465;
+  border-color: #47494c;
 }
 
 entry:focus,
@@ -241,42 +252,42 @@ textview:focus-within {
 entry:disabled,
 spinbutton:disabled,
 textview:disabled > text {
-  color: #9d7b8d;
-  background-color: #291521;
-  border-color: #110a0e;
+  color: #8c8e94;
+  background-color: #27292d;
+  border-color: #191b1d;
 }
 
 entry.error,
 spinbutton.error {
-  color: #e65273;
-  border-color: #7f2144;
+  color: #fa827b;
+  border-color: #7a2723;
 }
 
 entry.warning,
 spinbutton.warning {
-  color: #f0915b;
-  border-color: #734524;
+  color: #fbc663;
+  border-color: #7a5819;
 }
 
 entry > text > selection,
 textview > text > selection,
 label > selection,
 selection {
-  color: #f7f0f2;
-  background-color: #8e2f5a;
+  color: #f2f3f5;
+  background-color: #3b3e45;
 }
 
 entry > text > selection:focus-within,
 textview > text > selection:focus-within {
-  color: #f7f0f2;
-  background-color: #8e2f5a;
+  color: #f2f3f5;
+  background-color: #3b3e45;
 }
 
 /* placeholder */
 entry > text > placeholder,
 entry placeholder,
 textview > text > placeholder {
-  color: #c4a0b2;
+  color: #9a9ca3;
   opacity: 1;
 }
 
@@ -285,12 +296,12 @@ check,
 radio {
   min-width: 14px;
   min-height: 14px;
-  color: #f7f0f2;
-  background-color: #24131d;
+  color: #f2f3f5;
+  background-color: #303238;
   background-image: none;
-  border: 1px solid #745465;
+  border: 1px solid #47494c;
   border-radius: 6px;
-  box-shadow: inset 0 1px alpha(#e978a0, 0.08);
+  box-shadow: inset 0 1px alpha(#f2f3f5, 0.06);
   -gtk-icon-source: none;
 }
 
@@ -308,9 +319,9 @@ check:checked,
 check:indeterminate,
 radio:checked,
 radio:indeterminate {
-  color: #f7f0f2;
-  background-image: linear-gradient(to bottom, #a8376a, #8e2f5a);
-  border-color: #61203d;
+  color: #0e0e10;
+  background-image: linear-gradient(to bottom, #f2a0bd, #e978a0);
+  border-color: #bd6383;
   box-shadow: none;
 }
 
@@ -318,31 +329,32 @@ check:checked:hover,
 check:indeterminate:hover,
 radio:checked:hover,
 radio:indeterminate:hover {
-  background-image: linear-gradient(to bottom, #e978a0, #a8376a);
-  color: #1a0f16;
+  background-image: linear-gradient(to bottom, #f2a0bd, #e978a0);
+  color: #0e0e10;
 }
 
 check:checked:active,
 radio:checked:active {
   background-image: none;
-  background-color: #74274a;
-  color: #f7f0f2;
+  background-color: #e978a0;
+  color: #0e0e10;
+  box-shadow: inset 0 1px 2px alpha(#0e0e10, 0.35);
 }
 
 check:disabled,
 radio:disabled {
   background-image: none;
-  background-color: #2d1724;
-  border-color: #110a0e;
-  color: #9d7b8d;
+  background-color: #292b2f;
+  border-color: #191b1d;
+  color: #8c8e94;
 }
 
 check:checked:disabled,
 radio:checked:disabled {
   background-image: none;
-  background-color: #2d1724;
-  border-color: #110a0e;
-  color: #9d7b8d;
+  background-color: #292b2f;
+  border-color: #191b1d;
+  color: #8c8e94;
 }
 
 check:focus-visible,
@@ -402,118 +414,118 @@ radio:checked:disabled {
 
 /* ---------- switch ---------- */
 switch {
-  color: #c4a0b2;
-  background-color: #23141e;
-  border: 1px solid #563748;
+  color: #9a9ca3;
+  background-color: #303238;
+  border: 1px solid #383a3d;
   border-radius: 9999px;
   box-shadow: none;
 }
 
 switch:hover {
-  border-color: #8e2f5a;
+  border-color: #47494c;
 }
 
 switch:checked {
-  color: #f7f0f2;
-  background-image: linear-gradient(to bottom, #a8376a, #8e2f5a);
-  border-color: #61203d;
+  color: #0e0e10;
+  background-image: linear-gradient(to bottom, #f2a0bd, #e978a0);
+  border-color: #bd6383;
 }
 
 switch:checked:hover {
   background-image: none;
-  background-color: #a8376a;
+  background-color: #f2a0bd;
 }
 
 switch:disabled {
   background-image: none;
-  background-color: #2d1724;
-  border-color: #110a0e;
-  color: #9d7b8d;
+  background-color: #292b2f;
+  border-color: #191b1d;
+  color: #8c8e94;
 }
 
 switch > slider {
   min-width: 18px;
   min-height: 18px;
   margin: 2px;
-  background-color: #f7f0f2;
+  background-color: #f2f3f5;
   background-image: none;
-  border: 1px solid alpha(#1a0f16, 0.55);
+  border: 1px solid alpha(#232428, 0.55);
   border-radius: 9999px;
   box-shadow: 0 1px 2px alpha(#000000, 0.45);
 }
 
 switch:checked > slider {
-  background-color: #1a0f16;
-  border-color: alpha(#1a0f16, 0.7);
+  background-color: #0e0e10;
+  border-color: #0e0e10;
 }
 
 switch:disabled > slider {
-  background-color: #9d7b8d;
+  background-color: #8c8e94;
 }
 
 /* ---------- scale / slider ---------- */
 scale {
-  color: #f7f0f2;
+  color: #f2f3f5;
 }
 
 scale > trough {
   min-height: 6px;
   min-width: 6px;
-  border: 1px solid #110a0e;
+  border: 1px solid #191b1d;
   border-radius: 6px;
-  background-color: #23141e;
+  background-color: #303238;
 }
 
 scale > trough > highlight {
   border-radius: 6px;
-  background-image: linear-gradient(to right, #8e2f5a, #e978a0);
+  background-image: linear-gradient(to right, #e978a0, #f2a0bd);
 }
 
 scale > trough > slider {
   min-width: 16px;
   min-height: 16px;
   margin: -6px;
-  background-image: linear-gradient(to bottom, #e978a0, #8e2f5a);
-  background-color: #8e2f5a;
-  border: 2px solid #f7f0f2;
+  background-image: linear-gradient(to bottom, #f2a0bd, #e978a0);
+  background-color: #e978a0;
+  border: 2px solid #f2f3f5;
   border-radius: 9999px;
   box-shadow: 0 1px 3px alpha(#000000, 0.5);
 }
 
 scale > trough > slider:hover {
-  background-image: linear-gradient(to bottom, #ffc4d6, #e978a0);
-  border-color: #ffc4d6;
+  background-image: linear-gradient(to bottom, #f2a0bd, #e978a0);
+  border-color: #f2a0bd;
 }
 
 scale > trough > slider:active {
   background-image: none;
-  background-color: #74274a;
+  background-color: #bd6383;
 }
 
 scale > trough > slider:disabled {
   background-image: none;
-  background-color: #2d1724;
-  border-color: #9d7b8d;
+  background-color: #292b2f;
+  border-color: #8c8e94;
   box-shadow: none;
 }
 
 scale > trough:disabled > highlight {
   background-image: none;
-  background-color: #2d1724;
+  background-color: #292b2f;
 }
 
 scale > marks,
 scale > value {
-  color: #c4a0b2;
+  color: #9a9ca3;
 }
 
 scale:disabled {
-  color: #9d7b8d;
+  color: #8c8e94;
 }
 
 /* ---------- scrollbar ---------- */
 scrollbar {
-  background-color: #281520;
+  background-color: #24262a;
   border: none;
 }
 
@@ -525,22 +537,22 @@ scrollbar > range > trough > slider {
   min-width: 8px;
   min-height: 8px;
   margin: 2px;
-  background-color: #745465;
+  background-color: #47494c;
   border: none;
   border-radius: 9999px;
   box-shadow: none;
 }
 
 scrollbar > range > trough > slider:hover {
-  background-color: #e978a0;
+  background-color: #f2a0bd;
 }
 
 scrollbar > range > trough > slider:active {
-  background-color: #a8376a;
+  background-color: #e978a0;
 }
 
 scrollbar > range > trough > slider:disabled {
-  background-color: alpha(#c4a0b2, 0.35);
+  background-color: alpha(#9a9ca3, 0.35);
 }
 
 /* ---------- listas / linhas ---------- */
@@ -551,8 +563,8 @@ listbox,
 columnview,
 gridview,
 treeview.view {
-  color: #f7f0f2;
-  background-color: #24131d;
+  color: #f2f3f5;
+  background-color: #212327;
 }
 
 listview > row,
@@ -560,7 +572,7 @@ list > row,
 listbox > row,
 columnview > row,
 row {
-  color: #f7f0f2;
+  color: #f2f3f5;
   border-radius: 6px;
 }
 
@@ -577,20 +589,20 @@ list > row:selected,
 listbox > row:selected,
 columnview > row:selected,
 row:selected {
-  color: #f7f0f2;
-  background-color: #8e2f5a;
+  color: #f2f3f5;
+  background-color: #3b3e45;
   border-radius: 6px;
 }
 
 listview > row:selected:hover,
 list > row:selected:hover,
 row:selected:hover {
-  background-color: #a8376a;
+  background-color: #4d5057;
 }
 
 listview > row:disabled,
 row:disabled {
-  color: #9d7b8d;
+  color: #8c8e94;
 }
 
 listview > row:focus-visible,
@@ -602,8 +614,8 @@ gridview > child:focus-visible {
 
 gridview > child:selected,
 flowbox > flowboxchild:selected {
-  background-color: #8e2f5a;
-  color: #f7f0f2;
+  background-color: #3b3e45;
+  color: #f2f3f5;
   border-radius: 6px;
 }
 
@@ -611,34 +623,34 @@ flowbox > flowboxchild:selected {
 .sidebar,
 .sidebar-pane,
 navigation-sidebar {
-  color: #f7f0f2;
-  background-color: #1a0f16;
-  border-color: #110a0e;
+  color: #f2f3f5;
+  background-color: #1f2125;
+  border-color: #191b1d;
 }
 
 .sidebar row:selected,
 navigation-sidebar row:selected {
-  background-color: #8e2f5a;
-  color: #f7f0f2;
+  background-color: #3b3e45;
+  color: #f2f3f5;
 }
 
 /* ---------- cartoes, frames, separadores ---------- */
 card,
 .card {
-  color: #f7f0f2;
-  background-color: #2e1824;
-  border: 1px solid #563748;
+  color: #f2f3f5;
+  background-color: #34363b;
+  border: 1px solid #383a3d;
   border-radius: 6px;
 }
 
 frame > border,
 .frame {
-  border: 1px solid #563748;
+  border: 1px solid #383a3d;
   border-radius: 6px;
 }
 
 separator {
-  background-color: #110a0e;
+  background-color: #191b1d;
   min-width: 1px;
   min-height: 1px;
 }
@@ -647,172 +659,173 @@ separator {
 popover > contents,
 popover.background > contents,
 popover.menu > contents {
-  color: #f7f0f2;
-  background-color: #3a1d2d;
-  border: 1px solid #563748;
+  color: #f2f3f5;
+  background-color: #383a40;
+  border: 1px solid #383a3d;
   border-radius: 6px;
   box-shadow: 0 4px 14px alpha(#000000, 0.5);
 }
 
 popover > arrow {
-  background-color: #3a1d2d;
-  border-color: #563748;
+  background-color: #383a40;
+  border-color: #383a3d;
 }
 
 popover.menu modelbutton:hover,
 popover modelbutton:hover,
 modelbutton:hover {
-  color: #f7f0f2;
-  background-color: #8e2f5a;
+  color: #f2f3f5;
+  background-color: #3b3e45;
   border-radius: 6px;
 }
 
 modelbutton:disabled {
-  color: #9d7b8d;
+  color: #8c8e94;
 }
 
 menubar {
-  color: #f7f0f2;
-  background-color: #281520;
+  color: #f2f3f5;
+  background-color: #24262a;
   box-shadow: inset 0 -1px alpha(#000000, 0.35);
 }
 
 menubar > item {
-  color: #f7f0f2;
+  color: #f2f3f5;
   border-radius: 6px;
 }
 
 menubar > item:hover {
-  color: #ffc4d6;
+  color: #f2a0bd;
   background-color: alpha(#e978a0, 0.14);
 }
 
 menubar > item:selected {
-  color: #ffc4d6;
+  color: #f2a0bd;
   box-shadow: inset 0 -3px #e978a0;
 }
 
 menu,
 .menu {
-  color: #f7f0f2;
-  background-color: #3a1d2d;
-  border: 1px solid #563748;
+  color: #f2f3f5;
+  background-color: #383a40;
+  border: 1px solid #383a3d;
   border-radius: 6px;
 }
 
 menu > item:hover,
 .menu > menuitem:hover {
-  color: #f7f0f2;
-  background-color: #8e2f5a;
+  color: #f2f3f5;
+  background-color: #3b3e45;
 }
 
+/* Tooltip invertido, como no pack: fundo claro e texto em tinta. */
 tooltip,
 tooltip.background {
-  color: #f7f0f2;
-  background-color: #22141d;
-  border: 1px solid #563748;
+  color: #0e0e10;
+  background-color: #f2f3f5;
+  border: 1px solid #383a3d;
   border-radius: 6px;
   box-shadow: 0 2px 8px alpha(#000000, 0.55);
 }
 
 tooltip label {
-  color: #f7f0f2;
+  color: #0e0e10;
 }
 
 /* ---------- abas ---------- */
 notebook > header {
-  background-color: #1a0f16;
-  border-color: #110a0e;
+  background-color: #232428;
+  border-color: #191b1d;
 }
 
 notebook > header > tabs > tab {
-  color: #c4a0b2;
+  color: #9a9ca3;
   border-radius: 6px 6px 0 0;
 }
 
 notebook > header > tabs > tab:hover {
-  color: #ffc4d6;
+  color: #f2a0bd;
   background-color: alpha(#e978a0, 0.10);
 }
 
 notebook > header > tabs > tab:checked {
-  color: #f7f0f2;
-  background-color: #281520;
-  border-color: #563748;
-  border-bottom-color: #281520;
+  color: #f2f3f5;
+  background-color: #24262a;
+  border-color: #383a3d;
+  border-bottom-color: #24262a;
 }
 
 notebook > stack {
-  background-color: #281520;
+  background-color: #24262a;
 }
 
 /* ---------- progresso / levelbar ---------- */
 progressbar > trough {
   min-height: 6px;
-  border: 1px solid #110a0e;
+  border: 1px solid #191b1d;
   border-radius: 6px;
-  background-color: #23141e;
+  background-color: #303238;
 }
 
 progressbar > trough > progress {
   min-height: 6px;
   border-radius: 6px;
-  background-image: linear-gradient(to right, #8e2f5a, #e978a0);
+  background-image: linear-gradient(to right, #e978a0, #f2a0bd);
 }
 
 levelbar > trough > block.filled,
 levelbar > trough > block.high,
 levelbar > trough > block.full {
-  background-color: #8e2f5a;
-  border-color: #61203d;
+  background-color: #e978a0;
+  border-color: #bd6383;
   border-radius: 6px;
 }
 
 levelbar > trough > block.low {
-  background-color: #f0915b;
-  border-color: #734524;
+  background-color: #fbc663;
+  border-color: #7a5819;
 }
 
 levelbar > trough > block.empty {
-  background-color: #2d1724;
-  border-color: #110a0e;
+  background-color: #292b2f;
+  border-color: #191b1d;
   border-radius: 6px;
 }
 
 /* ---------- misc ---------- */
 .dim-label {
-  color: #c4a0b2;
+  color: #9a9ca3;
   opacity: 1;
 }
 
 link,
 *:link {
-  color: #e978a0;
+  color: #5aa9ff;
 }
 
 *:link:hover {
-  color: #ffc4d6;
+  color: #5aa9ff;
 }
 
 infobar.info > revealer > box {
-  background-color: #74274a;
-  color: #f7f0f2;
+  background-color: #0d3764;
+  color: #f2f3f5;
 }
 
 infobar.warning > revealer > box {
-  background-color: #734524;
-  color: #f7f0f2;
+  background-color: #7a5819;
+  color: #f2f3f5;
 }
 
 infobar.error > revealer > box {
-  background-color: #7f2144;
-  color: #f7f0f2;
+  background-color: #7a2723;
+  color: #f2f3f5;
 }
 
 .osd {
-  color: #f7f0f2;
-  background-color: alpha(#1a0f16, 0.9);
-  border: 1px solid #563748;
+  color: #f2f3f5;
+  background-color: alpha(#232428, 0.9);
+  border: 1px solid #383a3d;
   border-radius: 6px;
 }
 

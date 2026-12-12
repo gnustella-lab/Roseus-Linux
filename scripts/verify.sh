@@ -244,6 +244,7 @@ for f in \
 	overlay/includes.chroot/usr/share/calamares/branding/roseus/logo.png \
 	overlay/includes.chroot/usr/share/calamares/branding/roseus/productIcon.png \
 	overlay/includes.chroot/usr/share/calamares/branding/roseus/welcome.png \
+	overlay/includes.chroot/usr/share/backgrounds/roseus/roseus-seda.png \
 	overlay/includes.chroot/usr/share/backgrounds/roseus/roseus-wallpaper.png \
 	overlay/bootloaders/grub-pc/splash.png \
 	overlay/bootloaders/syslinux_common/splash.png \

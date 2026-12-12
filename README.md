@@ -6,7 +6,7 @@ Uma distribuição Linux baseada no Debian trixie, com Cinnamon e uma toolchain 
 desenvolvimento pronta para usar. O objetivo é simples: instalar, abrir o terminal e
 programar sem passar uma tarde configurando ambiente.
 
-**Versão:** 0.3.0 (Centifolia) · **Base:** Debian 13 trixie · **Arquitetura:** amd64
+**Versão:** 0.4.0 (Centifolia) · **Base:** Debian 13 trixie · **Arquitetura:** amd64
 
 ## Rust em primeiro lugar
 
@@ -14,12 +14,19 @@ A Roseus prioriza Rust onde há escolha. Não é uma promessa de reescrever o
 desktop: é uma preferência declarada que decide o que entra na imagem e em que
 linguagem os apps da distro são escritos.
 
-- **Toolchain pronta na imagem:** `rustc` e `cargo` vêm instalados, junto de
-  GCC/Clang/LLVM, para quem quer comparar ou portar código.
-- **Aplicativos próprios em Rust:** o Roseus Calculator é escrito em Rust
-  (workspace com `gcalc-core`, `roseus-calculator` e `gcalccmd`), e o
-  `roseus-welcome` — o app de boas-vindas da 0.3.0 — também é Rust com GTK4 e
-  libadwaita (`resources/welcome/`).
+- **Toolchain pronta na imagem:** `rustc` e `cargo` 1.85 vêm instalados, junto
+  de GCC/Clang/LLVM, para quem quer comparar ou portar código.
+- **Aplicativos próprios em Rust:** os três utilitários da distro —
+  `roseus-welcome`, `roseus-monitor` e `roseus-disk` — são Rust com GTK4 e
+  libadwaita, e a calculadora padrão (Roseus Calculator) também é Rust. A fonte
+  dos quatro vive neste repositório, em `resources/`.
+- **Build travado:** cada app declara `rust-version = "1.85"` e versiona o
+  `Cargo.lock`; os scripts compilam com `cargo build --release --locked`, sobre
+  gtk4 0.10.3 (feature `v4_10`) e libadwaita 0.8.1 (feature `v1_4`). É o que
+  evita que o build local e o da release resolvam árvores diferentes.
+- **Versão única:** `VERSION` é a fonte da verdade. Os `Cargo.toml` dos quatro
+  apps, os `.deb` e os metapacotes acompanham o mesmo número — não existe
+  versão paralela de aplicativo para dessincronizar.
 - **Escolha de apps de terceiros:** quando existe um cliente nativo em Rust que
   cobre o caso de uso, ele tem precedência sobre o equivalente em C++ ou
   Electron. É o motivo de o Flectar Mail ocupar o lugar do Thunderbird.
@@ -31,13 +38,21 @@ que a stack Rust entrega de forma mensurável.
 ## O que vem na imagem
 
 - Debian trixie com kernel 6.12, firmware não-livre e microcode (Intel/AMD).
-- Cinnamon + LightDM (slick-greeter) com identidade visual própria: o tema
-  `Roseus` (Cinnamon, GTK 3, GTK 4 e decoração de janela) e o icon theme
-  `Roseus`, ambos aplicados por dconf.
+- Cinnamon + LightDM (slick-greeter) com identidade visual própria: grafite
+  `#24262a` sobre tinta `#0e0e10`, rosa `#e978a0`, tipografia Inter e
+  JetBrains Mono e o wordmark `r` em rosa, sem ponto. O tema `Roseus`
+  (Cinnamon, GTK 3, GTK 4 e decoração de janela) e o icon theme `Roseus` são
+  aplicados por dconf.
 - **`roseus-welcome`**, app de boas-vindas em Rust/GTK4 que abre sozinho na
   sessão live: início, drivers detectados, atalhos, o que já vem instalado e
   links da distro. No sistema instalado ele fica no menu e nos favoritos, sem
   reabrir a cada login.
+- **`roseus-monitor`** no lugar do `gnome-system-monitor`: CPU por núcleo,
+  memória e swap, rede, discos e lista de processos com busca e encerrar.
+- **`roseus-disk`** no lugar do `baobab`: ocupação de cada disco montado e as
+  maiores pastas e arquivos da pasta escolhida, com varredura cancelável.
+- **Roseus Calculator** como calculadora padrão (substitui o gnome-calculator),
+  com a fonte em `resources/calculator/`.
 - **Flatpak com Flathub registrado no sistema** e `gnome-software` na imagem: a
   loja abre com o Flathub listado e instala aplicativos sem `apt`.
 - Calamares como instalador gráfico, com branding Roseus e slideshow das telas
@@ -46,11 +61,10 @@ que a stack Rust entrega de forma mensurável.
 - Flectar Mail como cliente de email padrão (`mailto:`), escrito em Rust com UI
   Slint e renderização de HTML própria (Blitz), sem WebView. No lugar do
   Thunderbird, que não faz parte da imagem.
-- Roseus Calculator como calculadora padrão (substitui o gnome-calculator).
 - Três metapacotes agregam as listas: `roseus-desktop`, `roseus-dev` e
   `roseus-installer`. São gerados por `scripts/build-metapackages.sh` a partir de
   `resources/metapackages/` e instalados pelo repositório local do live-build.
-- Toolchain: GCC/Clang/LLVM, Python, Node.js, Go, Rust, Java, CMake/Meson,
+- Toolchain: GCC/Clang/LLVM, Python, Node.js, Go, Rust 1.85, Java, CMake/Meson,
   Docker, Podman, Buildah, Skopeo, QEMU e libvirt.
 - Ferramentas de terminal: git, neovim, tmux, ripgrep, fd, fzf, btop, jq e afins.
 - Repositório APT próprio, assinado, em `https://roseus.stella404.tech/apt`.
@@ -88,7 +102,7 @@ gpg --show-keys --with-fingerprint /etc/apt/keyrings/roseus-archive-keyring.gpg
 ```
 .
 ├── auto/config              configura o live-build e aplica o overlay
-├── VERSION / CODENAME       versão e codinome da distro
+├── VERSION / CODENAME       versão e codinome da distro (fonte da verdade)
 ├── Makefile                 atalhos de build, verificação e teste
 ├── docker/Dockerfile        ambiente Debian trixie para build reproduzível
 ├── apt/
@@ -96,15 +110,20 @@ gpg --show-keys --with-fingerprint /etc/apt/keyrings/roseus-archive-keyring.gpg
 │   └── hooks/sign.sh        assina e acrescenta by-hash e Valid-Until
 ├── resources/
 │   ├── welcome/             fonte do roseus-welcome (workspace cargo, Rust/GTK4)
+│   ├── monitor/             fonte do roseus-monitor (workspace cargo, Rust/GTK4)
+│   ├── disk/                fonte do roseus-disk (workspace cargo, Rust/GTK4)
+│   ├── calculator/          fonte do Roseus Calculator (cargo, Rust/GTK4)
 │   └── metapackages/        listas que geram roseus-desktop/dev/installer
 ├── scripts/
 │   ├── build.sh             gera metapacotes e .debs, roda lb build, empacota o ISO
 │   ├── build-metapackages.sh  gera os três metapacotes (determinístico)
 │   ├── build-welcome-deb.sh   compila o roseus-welcome e gera o .deb
+│   ├── build-monitor-deb.sh   compila o roseus-monitor e gera o .deb
+│   ├── build-disk-deb.sh      compila o roseus-disk e gera o .deb
+│   ├── build-calculator-deb.sh  compila resources/calculator e gera o .deb
 │   ├── gen-slideshow.py     monta o slideshow do Calamares a partir das capturas
 │   ├── repo-publish.sh      publica e assina o repositório em docs/apt/
 │   ├── fetch-flectar-mail.sh  baixa o .deb do Flectar (release ou CI)
-│   ├── build-calculator-deb.sh  compila o Roseus Calculator e gera o .deb
 │   ├── make-zsync.sh        gera .zsync de um arquivo, se zsyncmake existir
 │   ├── docker-build.sh      build completo dentro de container
 │   ├── gen-assets.py        gera wallpaper, logos e imagens do Calamares
@@ -114,7 +133,8 @@ gpg --show-keys --with-fingerprint /etc/apt/keyrings/roseus-archive-keyring.gpg
 ├── overlay/
 │   ├── package-lists/       listas por domínio (as três primeiras delegam
 │   │                        aos metapacotes)
-│   ├── packages.chroot/     .deb locais: calculator, Flectar, welcome e metapacotes
+│   ├── packages.chroot/     .deb locais: welcome, monitor, disk, calculator,
+│   │                        Flectar e metapacotes
 │   ├── archives/            repositórios externos (Helium, Roseus)
 │   ├── hooks/normal/        hooks executados no chroot
 │   └── includes.chroot/     arquivos copiados para o rootfs
@@ -147,9 +167,9 @@ O caminho recomendado é container, porque `live-build` precisa rodar em Debian:
 Isso gera:
 
 ```
-dist/roseus-0.3.0-amd64.iso
-dist/roseus-0.3.0-amd64.iso.sha256
-dist/roseus-0.3.0-amd64.iso.zsync   (se zsyncmake estiver instalado)
+dist/roseus-0.4.0-amd64.iso
+dist/roseus-0.4.0-amd64.iso.sha256
+dist/roseus-0.4.0-amd64.iso.zsync   (se zsyncmake estiver instalado)
 ```
 
 No host é preciso ter Docker ou Podman. O script aceita `CONTAINER_ENGINE=podman`.
@@ -160,10 +180,15 @@ Build nativo em um Debian trixie:
 sudo apt install live-build debootstrap cpio apt-utils bzip2 file xorriso \
   squashfs-tools mtools dosfstools syslinux syslinux-common syslinux-utils \
   isolinux grub-common grub-pc-bin grub-efi-amd64-bin gnupg \
-  debian-archive-keyring ca-certificates rsync zsync
+  debian-archive-keyring ca-certificates rsync zsync \
+  cargo rustc pkg-config libgtk-4-dev libadwaita-1-dev
 make assets
 sudo ./scripts/build.sh
 ```
+
+O `rustc` do trixie é o 1.85, que é exatamente o piso declarado pelos apps: não
+é preciso rustup nem uma toolchain paralela. Para fixar uma toolchain do
+rustup, os scripts de welcome, monitor e disk aceitam `ROSEUS_<APP>_TOOLCHAIN`.
 
 ## Testar
 
@@ -187,9 +212,11 @@ em `/var/log/calamares.log`.
 | --- | --- |
 | `make assets` | Regenera wallpaper, logos e imagens do instalador |
 | `make welcome` | Compila o `roseus-welcome` e gera o `.deb` da imagem |
+| `make monitor` | Compila o `roseus-monitor` e gera o `.deb` da imagem |
+| `./scripts/build-disk-deb.sh` | Compila o `roseus-disk` e gera o `.deb` da imagem |
 | `make theme` | Roda os geradores de tema e ícones que existirem em `scripts/` |
 | `make metapackages` | Gera os três metapacotes em `overlay/packages.chroot/` |
-| `make calculator` | Compila o Roseus Calculator e gera o `.deb` da imagem |
+| `make calculator` | Compila `resources/calculator` e gera o `.deb` da imagem |
 | `make flectar` | Baixa o `.deb` do Flectar Mail (release ou artefato do CI) |
 | `make config` | Gera os metapacotes, roda `lb config` e aplica o overlay |
 | `make build` | Gera o ISO (precisa de root) |
@@ -198,10 +225,14 @@ em `/var/log/calamares.log`.
 | `make test` | Inicializa o ISO existente no QEMU |
 | `make clean` | Remove artefatos de build |
 
+Todos os builds de app usam `cargo build --release --locked`: o `Cargo.lock` é
+versionado, então a resolução de crates não muda entre máquinas.
+
 O `make release-check` é o último passo antes de taguear: ele confere que a
 seção `[VERSION]` existe no `CHANGELOG` (o workflow extrai as notas dela), que
-os quatro `.deb` estão na versão do `VERSION` e que as listas e chaves
-existem. Não usa rede, GPG nem `lb build`.
+o welcome e os metapacotes estão na versão do `VERSION`, que a calculadora e o
+Flectar estão presentes e que as listas e chaves existem. Não usa rede, GPG nem
+`lb build`.
 
 Publicar o repositório (fora do `make`, porque exige a chave GPG):
 
@@ -231,17 +262,22 @@ depende dele.
 - **Instalador:** `overlay/includes.chroot/etc/calamares/`.
 - **Tema e ícones:** o tema vive em
   `overlay/includes.chroot/usr/share/themes/Roseus/` e o icon theme em
-  `overlay/includes.chroot/usr/share/icons/Roseus/`. Ambos são gerados a partir
-  da paleta de `scripts/gen-assets.py`; trocar a cor da distro é editar a paleta
-  e regerar (veja [docs/CUSTOMIZING.md](docs/CUSTOMIZING.md)).
+  `overlay/includes.chroot/usr/share/icons/Roseus/`. Ambos derivam da paleta de
+  `scripts/gen-assets.py` — tinta, grafite e rosa. Trocar a cor da distro é
+  editar a paleta e regerar (veja [docs/CUSTOMIZING.md](docs/CUSTOMIZING.md)).
 - **Boas-vindas:** as páginas do `roseus-welcome` ficam em
   `resources/welcome/`. O autostart só existe no live; o Calamares o remove no
   sistema instalado.
-- **Marca:** edite `scripts/gen-assets.py` e `branding.desc.in`, depois `make assets`.
+- **Apps próprios:** o código de cada um fica em `resources/<app>/`; a UI fala
+  pt-BR e foi desenhada para funcionar a partir de 1024 × 600.
+- **Marca:** o wordmark é o `r` em rosa `#e978a0`, sem ponto, ao lado de
+  "Roseus Linux" em Inter. Edite `scripts/gen-assets.py` e `branding.desc.in`,
+  depois `make assets`.
 - **Versão:** altere `VERSION` e `CODENAME`; o build propaga para os-release,
-  Calamares e a versão dos metapacotes. Depois de bumpar, publique o repositório
-  **antes** de anunciar a release: o apt não rebaixa, então um repo atrasado
-  deixa o sistema instalado sem atualização e sem mensagem de erro.
+  Calamares, versão dos metapacotes e dos `.deb`, e os `Cargo.toml` dos apps
+  acompanham o mesmo número. Depois de bumpar, publique o repositório **antes**
+  de anunciar a release: o apt não rebaixa, então um repo atrasado deixa o
+  sistema instalado sem atualização e sem mensagem de erro.
 
 Detalhes em [docs/CUSTOMIZING.md](docs/CUSTOMIZING.md).
 

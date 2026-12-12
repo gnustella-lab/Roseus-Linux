@@ -1,251 +1,279 @@
-// Página Drivers: diagnóstico SOMENTE LEITURA.
+// Página Drivers: diagnóstico SOMENTE LEITURA e sem bloquear a interface.
 //
-// A coleta roda em thread separada porque `fwupdmgr get-devices` pode levar
-// alguns segundos; a UI abre na hora com um spinner. Nada aqui usa sudo,
-// pkexec ou polkit — as sugestões de instalação são texto, para o usuário
-// copiar, e o botão de firmware só abre o app de atualizações.
+// A varredura roda numa thread e envia um retrato por etapa (lspci, dkms,
+// fwupd); o spinner some quando o último chega. Nada aqui usa sudo, pkexec ou
+// polkit: as sugestões de instalação são texto para o usuário copiar.
+use std::cell::RefCell;
 use std::rc::Rc;
+use std::sync::mpsc::{self, Receiver, TryRecvError};
+use std::time::Duration;
 
+use gtk::glib;
 use gtk::prelude::*;
-use libadwaita::prelude::*;
 use libadwaita as adw;
-use gtk::gio;
+use libadwaita::prelude::*;
 
-use super::{action_row, copy_button, group, output_view, page_header, scrollable, Ctx};
+use crate::system::{self, DriverReport, Stage};
+
+use super::{
+    action_row, copy_button, group, notice, open_uri, output_view, page_body, page_header,
+    scrollable, Ctx,
+};
+
+const WAITING_PCI: &str = "Consultando lspci -k…";
+const WAITING_DKMS: &str = "Consultando o dkms…";
+const WAITING_FWUPD: &str = "Consultando o fwupd…";
+
+#[derive(Clone)]
+struct Ui {
+    ctx: Ctx,
+    loading: gtk::Box,
+    spinner: gtk::Spinner,
+    gpu: adw::ActionRow,
+    network: adw::ActionRow,
+    dkms: adw::ActionRow,
+    firmware: adw::ActionRow,
+    detail: gtk::Box,
+}
 
 pub fn build(ctx: &Ctx) -> gtk::Widget {
-    let body = gtk::Box::new(gtk::Orientation::Vertical, 20);
-    body.set_margin_top(28);
-    body.set_margin_bottom(32);
-    body.set_margin_start(24);
-    body.set_margin_end(24);
+    let body = page_body();
 
-    body.append(&page_header(
+    let header = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+    let titles = page_header(
+        "HARDWARE",
         "Drivers",
-        "Diagnóstico do hardware desta máquina, apenas leitura. Nada é instalado \
-         e nenhuma senha é pedida ao abrir esta página.",
-    ));
+        "O que a máquina tem e qual driver está em uso. A leitura roda em \
+         segundo plano, sem root e sem interromper a janela.",
+    );
+    titles.set_hexpand(true);
+    header.append(&titles);
 
-    // Aviso de escopo: o usuário precisa saber por que os botões de instalar
-    // não existem aqui.
+    let refresh = gtk::Button::from_icon_name("view-refresh-symbolic");
+    refresh.add_css_class("flat");
+    refresh.set_valign(gtk::Align::Center);
+    refresh.set_tooltip_text(Some("Ler o hardware novamente"));
+    header.append(&refresh);
+    body.append(&header);
+
     let banner = adw::Banner::new(
-        "Esta página só consulta. As sugestões abaixo são comandos para você \
-         executar no terminal, com a sua autorização.",
+        "Somente leitura: nada é instalado nesta página e nenhuma senha é pedida.",
     );
     banner.set_revealed(true);
     body.append(&banner);
 
-    // --- resumo ------------------------------------------------------------
-    let summary = group("Resumo", "Lê lspci -k, dkms status e fwupdmgr.");
+    let loading = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+    let spinner = gtk::Spinner::new();
+    spinner.start();
+    loading.append(&spinner);
+    let loading_label = gtk::Label::new(Some(
+        "Lendo vídeo, rede, módulos do kernel e firmware…",
+    ));
+    loading_label.add_css_class("dim");
+    loading.append(&loading_label);
+    body.append(&loading);
+
+    let summary = group(
+        "Resumo",
+        "Lê lspci -k, dkms status e fwupdmgr get-devices como o seu usuário.",
+    );
+    let gpu = action_row("Vídeo", WAITING_PCI);
+    let network = action_row("Rede", WAITING_PCI);
+    let dkms = action_row("Módulos de terceiros", WAITING_DKMS);
+    let firmware = action_row("Firmware", WAITING_FWUPD);
+    summary.add(&gpu);
+    summary.add(&network);
+    summary.add(&dkms);
+    summary.add(&firmware);
+
+    if system::which("gnome-software").is_some() {
+        let updates = gtk::Button::with_label("Atualizações");
+        updates.add_css_class("flat");
+        updates.set_valign(gtk::Align::Center);
+        updates.set_tooltip_text(Some("Abrir o app de atualizações (fwupd)"));
+        let ctx = ctx.clone();
+        updates.connect_clicked(move |_| {
+            open_uri(&ctx, "appstream://org.gnome.Software.desktop");
+        });
+        firmware.add_suffix(&updates);
+    }
     body.append(&summary);
 
     let detail = gtk::Box::new(gtk::Orientation::Vertical, 14);
     body.append(&detail);
 
-    // Spinner enquanto a coleta roda.
-    let loading = gtk::Box::new(gtk::Orientation::Horizontal, 10);
-    let spinner = gtk::Spinner::new();
-    spinner.start();
-    let lbl = gtk::Label::new(Some("Lendo o hardware…"));
-    lbl.add_css_class("dim");
-    loading.append(&spinner);
-    loading.append(&lbl);
-    body.append(&loading);
+    body.append(&notice(
+        "dialog-information-symbolic",
+        "Esta página não instala driver nem mexe em módulo do kernel. Os comandos \
+         sugeridos são para você revisar e executar no terminal; o sudo pede a \
+         senha na hora.",
+    ));
 
-    let (tx, rx) = std::sync::mpsc::channel::<crate::system::DriverReport>();
-    std::thread::spawn(move || {
-        let _ = tx.send(crate::system::driver_report());
+    let ui = Rc::new(Ui {
+        ctx: ctx.clone(),
+        loading,
+        spinner,
+        gpu,
+        network,
+        dkms,
+        firmware,
+        detail,
     });
 
-    let summary2 = summary.clone();
-    let detail2 = detail.clone();
-    let loading2 = loading.clone();
-    let ctx2 = ctx.clone();
-    let pending = std::rc::Rc::new(std::cell::RefCell::new(Some(rx)));
+    let pending: Rc<RefCell<Option<Receiver<DriverReport>>>> = Rc::new(RefCell::new(None));
 
-    gtk::glib::timeout_add_local(std::time::Duration::from_millis(120), move || {
-        let taken = pending.borrow_mut().take();
-        let Some(rx) = taken else {
-            return gtk::glib::ControlFlow::Break;
-        };
-        match rx.try_recv() {
-            Ok(report) => {
-                loading2.set_visible(false);
-                fill(&summary2, &detail2, &report, &ctx2);
-                gtk::glib::ControlFlow::Break
+    let start = {
+        let ui = ui.clone();
+        let pending = pending.clone();
+        Rc::new(move || {
+            reset(&ui);
+            let (sender, receiver) = mpsc::channel();
+            *pending.borrow_mut() = Some(receiver);
+            system::spawn_driver_scan(sender);
+        })
+    };
+
+    {
+        let start = start.clone();
+        refresh.connect_clicked(move |_| start());
+    }
+
+    start();
+
+    {
+        let ui = ui.clone();
+        let pending = pending.clone();
+        let _ = glib::timeout_add_local(Duration::from_millis(180), move || {
+            let event = {
+                let slot = pending.borrow();
+                let Some(receiver) = slot.as_ref() else {
+                    return glib::ControlFlow::Continue;
+                };
+                receiver.try_recv()
+            };
+
+            match event {
+                Ok(report) => {
+                    apply(&ui, &report);
+                    if report.stage == Stage::Ready {
+                        *pending.borrow_mut() = None;
+                    }
+                    glib::ControlFlow::Continue
+                }
+                Err(TryRecvError::Empty) => glib::ControlFlow::Continue,
+                Err(TryRecvError::Disconnected) => {
+                    *pending.borrow_mut() = None;
+                    ui.spinner.stop();
+                    ui.loading.set_visible(false);
+                    clear(&ui.detail);
+                    ui.detail.append(&notice(
+                        "dialog-warning-symbolic",
+                        "A leitura foi interrompida antes de terminar. Use o botão \
+                         de atualizar para tentar de novo.",
+                    ));
+                    glib::ControlFlow::Continue
+                }
             }
-            Err(std::sync::mpsc::TryRecvError::Empty) => {
-                // Devolve o receiver para a próxima rodada.
-                *pending.borrow_mut() = Some(rx);
-                gtk::glib::ControlFlow::Continue
-            }
-            Err(std::sync::mpsc::TryRecvError::Disconnected) => {
-                loading2.set_visible(false);
-                gtk::glib::ControlFlow::Break
-            }
-        }
-    });
+        });
+    }
 
     scrollable(&body).upcast()
 }
 
-fn fill(
-    summary: &adw::PreferencesGroup,
-    detail: &gtk::Box,
-    r: &crate::system::DriverReport,
-    ctx: &Ctx,
-) {
-    // Resumo: uma linha por subsistema.
-    let gpu = r
-        .devices
-        .iter()
-        .find(|d| {
-            let l = d.to_lowercase();
-            l.contains("vga") || l.contains("3d controller") || l.contains("display")
-        })
-        .cloned();
-    let net = r
-        .devices
-        .iter()
-        .find(|d| {
-            let l = d.to_lowercase();
-            l.contains("ethernet") || l.contains("network") || l.contains("wireless")
-        })
-        .cloned();
+fn reset(ui: &Ui) {
+    ui.spinner.start();
+    ui.loading.set_visible(true);
+    ui.gpu.set_subtitle(WAITING_PCI);
+    ui.network.set_subtitle(WAITING_PCI);
+    ui.dkms.set_subtitle(WAITING_DKMS);
+    ui.firmware.set_subtitle(WAITING_FWUPD);
+    clear(&ui.detail);
+}
 
-    match gpu {
-        Some(d) => {
-            let row = action_row("Vídeo", &d);
-            if r.nvidia {
-                // NVIDIA presente: o driver em uso decide se é o livre
-                // (nouveau) ou o proprietário, e a diferença importa.
-                let badge = gtk::Label::new(Some("NVIDIA"));
-                badge.add_css_class("pill");
-                row.add_suffix(&badge);
-            }
-            summary.add(&row);
+fn clear(container: &gtk::Box) {
+    while let Some(child) = container.first_child() {
+        container.remove(&child);
+    }
+}
+
+fn apply(ui: &Ui, report: &DriverReport) {
+    if report.pci.is_some() {
+        match report.gpu() {
+            Some(device) => ui.gpu.set_subtitle(&device.label()),
+            None => ui.gpu.set_subtitle(
+                "Nenhuma placa de vídeo PCI encontrada. A máquina pode ser virtual \
+                 ou o lspci pode ter falhado.",
+            ),
         }
-        None => summary.add(&action_row(
-            "Vídeo",
-            "Nenhuma placa de vídeo PCI encontrada. A máquina pode ser virtual, ou o lspci \
-             falhou.",
-        )),
-    }
-    match net {
-        Some(d) => summary.add(&action_row("Rede", &d)),
-        None => summary.add(&action_row(
-            "Rede",
-            "Nenhuma placa de rede PCI encontrada (Wi-Fi USB e modems não aparecem no lspci).",
-        )),
-    }
-
-    let dkms_txt = if r.dkms.ok() && !r.dkms.stdout.trim().is_empty() {
-        let n = r
-            .dkms
-            .stdout
-            .lines()
-            .filter(|l| !l.trim().is_empty())
-            .count();
-        if n == 1 {
-            "1 módulo gerenciado pelo DKMS".to_string()
-        } else {
-            format!("{n} módulos gerenciados pelo DKMS")
+        match report.network() {
+            Some(device) => ui.network.set_subtitle(&device.label()),
+            None => ui.network.set_subtitle(
+                "Nenhuma placa de rede PCI encontrada (Wi-Fi USB e modems não \
+                 aparecem no lspci).",
+            ),
         }
-    } else if r.dkms.ok() {
-        "nenhum módulo de terceiros instalado".to_string()
-    } else if r.dkms.missing {
-        "dkms não instalado".to_string()
-    } else {
-        "dkms não respondeu".to_string()
-    };
-    let dkms_row = action_row("Módulos de terceiros", &dkms_txt);
-
-    let fw_txt = if r.fwupd_available {
-        "fwupd disponível: o app Atualizações pode verificar firmware.".to_string()
-    } else if r.fwupd.is_none() {
-        "fwupd não instalado nesta imagem".to_string()
-    } else {
-        "fwupd presente, mas a consulta não retornou dispositivos.".to_string()
-    };
-    let fw_row = action_row("Firmware", &fw_txt);
-    if r.fwupd_available && crate::system::which("gnome-software").is_some() {
-        let b = gtk::Button::with_label("Abrir Atualizações");
-        b.add_css_class("flat");
-        b.set_valign(gtk::Align::Center);
-        let ctx = ctx.clone();
-        b.connect_clicked(move |_| {
-            let uri = gtk::UriLauncher::new("appstream://org.gnome.Software.desktop");
-            let win = ctx.window.clone();
-            let ctx2 = ctx.clone();
-            uri.launch(Some(&win), gio::Cancellable::NONE, move |res| {
-                if let Err(e) = res {
-                    ctx2.toast(&format!("Não foi possível abrir a loja: {e}"));
-                }
-            });
-        });
-        fw_row.add_suffix(&b);
     }
-    summary.add(&dkms_row);
-    summary.add(&fw_row);
 
-    // --- sugestões ---------------------------------------------------------
-    if !r.hints.is_empty() {
-        let sug = group("Sugestões", "Ações que dependem de decisão sua. Nada foi executado.");
-        for h in &r.hints {
-            let row = action_row("", h);
-            row.add_css_class("dim");
-            sug.add(&row);
+    if report.dkms.is_some() {
+        ui.dkms.set_subtitle(&report.dkms_summary());
+    }
+
+    if report.stage == Stage::Firmware || report.stage == Stage::Ready {
+        ui.firmware.set_subtitle(&report.firmware_summary());
+    }
+
+    if report.stage != Stage::Ready {
+        return;
+    }
+
+    ui.spinner.stop();
+    ui.loading.set_visible(false);
+    clear(&ui.detail);
+
+    if !report.hints.is_empty() {
+        let suggestions = gtk::Box::new(gtk::Orientation::Vertical, 8);
+        let title = gtk::Label::new(Some("Sugestões"));
+        title.add_css_class("section-title");
+        title.set_xalign(0.0);
+        suggestions.append(&title);
+        for hint in &report.hints {
+            suggestions.append(&notice("dialog-information-symbolic", hint));
         }
-        detail.append(&sug);
+        ui.detail.append(&suggestions);
     }
 
-    // --- saída crua --------------------------------------------------------
-    let raw = group(
-        "Diagnóstico completo",
-        "Saída exata dos comandos de consulta. Use os botões para copiar.",
-    );
-    let mut all = String::new();
-    all.push_str(&r.pci.render());
-    all.push_str("\n\n");
-    all.push_str(&r.dkms.render());
-    if let Some(f) = &r.fwupd {
-        all.push_str("\n\n");
-        // O fwupdmgr completo é enorme; o resumo por dispositivo já está no
-        // topo da página. Aqui guardamos as primeiras linhas.
-        let mut short = f.clone();
-        short.stdout = f
-            .stdout
-            .lines()
-            .take(40)
-            .collect::<Vec<_>>()
-            .join("\n");
-        if f.stdout.lines().count() > 40 {
-            short.stdout.push_str("\n… (saída truncada em 40 linhas)");
-        }
-        all.push_str(&short.render());
-    }
+    let diagnostic = report.diagnostic();
+    let section = gtk::Box::new(gtk::Orientation::Vertical, 8);
+    let title = gtk::Label::new(Some("Diagnóstico completo"));
+    title.add_css_class("section-title");
+    title.set_xalign(0.0);
+    section.append(&title);
 
-    let all_rc: Rc<str> = Rc::from(all.as_str());
-    let view = output_view(&all, 220);
-    let bar = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    let description = gtk::Label::new(Some(
+        "Saída exata dos comandos de consulta. O fwupdmgr aparece truncado em \
+         40 linhas; os detalhes por dispositivo estão no app Atualizações.",
+    ));
+    description.add_css_class("dim");
+    description.set_xalign(0.0);
+    description.set_wrap(true);
+    section.append(&description);
+
+    section.append(&output_view(&diagnostic, 190));
+
+    let bar = gtk::Box::new(gtk::Orientation::Horizontal, 8);
     bar.set_halign(gtk::Align::End);
-    bar.append(&copy_button(&ctx.toasts, all_rc.clone(), "Copiar tudo"));
-    let copy_pci = copy_button(
-        &ctx.toasts,
-        Rc::from(r.pci.render().as_str()),
-        "Copiar lspci -k",
-    );
-    bar.append(&copy_pci);
-    raw.add(&view);
-    raw.add(&bar);
-    detail.append(&raw);
-
-    // Nota de transparência: o que este app NUNCA faz.
-    let note = action_row(
-        "O que esta página não faz",
-        "Não instala driver nem mexe em módulo do kernel; nada roda como root. \
-         Para instalar, copie o comando e rode no terminal; o sudo pede a senha.",
-    );
-    note.add_css_class("dim");
-    detail.append(&note);
+    bar.append(&copy_button(
+        &ui.ctx,
+        Rc::from(diagnostic.as_str()),
+        "Copiar diagnóstico",
+    ));
+    if let Some(pci) = &report.pci {
+        bar.append(&copy_button(
+            &ui.ctx,
+            Rc::from(pci.render().as_str()),
+            "Copiar lspci -k",
+        ));
+    }
+    section.append(&bar);
+    ui.detail.append(&section);
 }

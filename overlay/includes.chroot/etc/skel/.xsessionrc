@@ -1,0 +1,7 @@
+# Roseus — toolkit dos apps padrao.
+# Lido por /etc/X11/Xsession (via lightdm) antes do cinnamon-session.
+# Qt5/VLC: o qt5ct aplica a paleta rosa (o qt6ct registra a mesma chave e le
+# /etc/xdg/qt6ct/qt6ct.conf nos apps Qt6). LibreOffice: VCL gtk3 segue o tema
+# Roseus escuro, em vez de cair no tema proprio claro.
+export QT_QPA_PLATFORMTHEME=qt5ct
+export SAL_USE_VCLPLUGIN=gtk3

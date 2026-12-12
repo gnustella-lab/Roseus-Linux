@@ -1,12 +1,12 @@
-// Páginas do app. Cada página é construída uma vez e empilhada num
-// gtk::Stack; a navegação da barra lateral só troca de página.
+// Estrutura comum das páginas. Cada página é construída uma vez e empilhada
+// num adw::ViewStack; a navegação responsiva do cabeçalho troca de página.
 use std::rc::Rc;
 
 use gtk::prelude::*;
 use libadwaita as adw;
 use libadwaita::prelude::*;
 
-use crate::system::OsRelease;
+use crate::system::{Machine, OsRelease};
 
 pub mod aplicativos;
 pub mod atalhos;
@@ -14,8 +14,8 @@ pub mod drivers;
 pub mod inicio;
 pub mod sobre;
 
-/// Ordem fixa das seções. O índice na barra lateral segue esta ordem (mais 1
-/// por causa da linha de marca no topo).
+/// Ordem fixa das seções. Os ids são contrato público: --page=<id>, os
+/// atalhos Alt+1..5 e os links internos dependem deles.
 pub const SECTIONS: &[(&str, &str, &str)] = &[
     ("inicio", "Início", "go-home-symbolic"),
     ("drivers", "Drivers", "video-display-symbolic"),
@@ -26,166 +26,190 @@ pub const SECTIONS: &[(&str, &str, &str)] = &[
 
 pub const PAGE_IDS: &[&str] = &["inicio", "drivers", "aplicativos", "atalhos", "sobre"];
 
+/// Aceita o id exato, com espaços acidentais ou maiúsculas; devolve o id
+/// canônico que o ViewStack usa.
+pub fn normalize_page(id: &str) -> Option<&'static str> {
+    let id = id.trim();
+    PAGE_IDS
+        .iter()
+        .copied()
+        .find(|page| page.eq_ignore_ascii_case(id))
+}
+
 #[derive(Clone)]
 pub struct Ctx {
     pub window: adw::ApplicationWindow,
-    pub stack: gtk::Stack,
-    pub nav: adw::NavigationPage,
-    pub sidebar: gtk::ListBox,
+    pub stack: adw::ViewStack,
     pub toasts: adw::ToastOverlay,
     pub os: Option<OsRelease>,
+    pub machine: Machine,
+    pub live: bool,
 }
 
 impl Ctx {
-    /// Troca a página e mantém a barra lateral em sincronia.
+    /// Troca a página. O ViewSwitcher e a barra inferior acompanham o stack.
     pub fn go(&self, id: &str) {
         if self.stack.child_by_name(id).is_none() {
             return;
         }
         self.stack.set_visible_child_name(id);
-        // A barra lateral tem uma linha de marca no índice 0.
-        if let Some(idx) = PAGE_IDS.iter().position(|p| *p == id) {
-            if let Some(row) = self.sidebar.row_at_index(idx as i32 + 1) {
-                self.sidebar.select_row(Some(&row));
-            }
-        }
-        for (pid, title, _) in SECTIONS {
-            if *pid == id {
-                self.nav.set_title(title);
-                break;
-            }
-        }
     }
 
-    pub fn toast(&self, msg: &str) {
-        let t = adw::Toast::new(msg);
-        t.set_timeout(5);
-        self.toasts.add_toast(t);
+    pub fn toast(&self, message: &str) {
+        let toast = adw::Toast::new(message);
+        toast.set_timeout(5);
+        self.toasts.add_toast(toast);
     }
-
 }
 
-/// Cabeçalho padrão das páginas: título grande, subtítulo e respiro.
-pub fn page_header(title: &str, subtitle: &str) -> gtk::Box {
-    let b = gtk::Box::new(gtk::Orientation::Vertical, 4);
-    let t = gtk::Label::new(Some(title));
-    t.add_css_class("page-title");
-    t.set_xalign(0.0);
-    t.set_wrap(true);
-    let s = gtk::Label::new(Some(subtitle));
-    s.add_css_class("page-subtitle");
-    s.set_xalign(0.0);
-    s.set_wrap(true);
-    b.append(&t);
-    b.append(&s);
-    b
+/// Corpo padrão de uma página: margens consistentes e espaçamento vertical.
+pub fn page_body() -> gtk::Box {
+    let body = gtk::Box::new(gtk::Orientation::Vertical, 18);
+    body.set_margin_top(28);
+    body.set_margin_bottom(34);
+    body.set_margin_start(28);
+    body.set_margin_end(28);
+    body
+}
+
+/// Cabeçalho padrão: etiqueta curta, título grande e subtítulo.
+pub fn page_header(eyebrow: &str, title: &str, subtitle: &str) -> gtk::Box {
+    let box_ = gtk::Box::new(gtk::Orientation::Vertical, 4);
+
+    if !eyebrow.is_empty() {
+        let label = gtk::Label::new(Some(eyebrow));
+        label.add_css_class("eyebrow");
+        label.set_xalign(0.0);
+        box_.append(&label);
+    }
+
+    let title_label = gtk::Label::new(Some(title));
+    title_label.add_css_class("page-title");
+    title_label.set_xalign(0.0);
+    title_label.set_wrap(true);
+    box_.append(&title_label);
+
+    if !subtitle.is_empty() {
+        let subtitle_label = gtk::Label::new(Some(subtitle));
+        subtitle_label.add_css_class("page-subtitle");
+        subtitle_label.set_xalign(0.0);
+        subtitle_label.set_wrap(true);
+        subtitle_label.set_max_width_chars(76);
+        box_.append(&subtitle_label);
+    }
+    box_
+}
+
+/// Wordmark: minúsculo, sem ponto, e só a inicial em rosa.
+pub fn wordmark_markup() -> &'static str {
+    "<span foreground=\"#e978a0\">r</span>oseus"
+}
+
+pub fn wordmark(class: &str) -> gtk::Label {
+    let label = gtk::Label::new(None);
+    label.set_markup(wordmark_markup());
+    label.add_css_class("wordmark");
+    label.add_css_class(class);
+    label.set_xalign(0.0);
+    label
+}
+
+/// Marca compacta para o cabeçalho: quadrado grafite com o r rosa.
+pub fn brand_mark() -> gtk::Box {
+    let box_ = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    box_.add_css_class("brand-mark");
+    box_.set_valign(gtk::Align::Center);
+
+    let letter = gtk::Label::new(Some("r"));
+    letter.add_css_class("brand-mark-letter");
+    letter.set_halign(gtk::Align::Center);
+    letter.set_valign(gtk::Align::Center);
+    letter.set_hexpand(true);
+    letter.set_vexpand(true);
+    box_.append(&letter);
+    box_
+}
+
+/// Emblema grande da marca, usado no hero e no Sobre.
+pub fn emblem() -> gtk::Box {
+    let box_ = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    box_.add_css_class("emblem");
+    box_.set_valign(gtk::Align::Start);
+
+    let letter = gtk::Label::new(Some("r"));
+    letter.add_css_class("emblem-letter");
+    letter.set_halign(gtk::Align::Center);
+    letter.set_valign(gtk::Align::Center);
+    letter.set_hexpand(true);
+    letter.set_vexpand(true);
+    box_.append(&letter);
+    box_
+}
+
+/// Pílula curta. A classe extra pode ser "ok", "warn" ou "muted".
+pub fn pill(text: &str, class: &str) -> gtk::Label {
+    let label = gtk::Label::new(Some(text));
+    label.add_css_class("pill");
+    if !class.is_empty() {
+        label.add_css_class(class);
+    }
+    label.set_valign(gtk::Align::Center);
+    label
 }
 
 /// Corpo rolável com clamp: nada de texto esticando em telas largas.
 pub fn scrollable(child: &impl IsA<gtk::Widget>) -> gtk::ScrolledWindow {
     let clamp = adw::Clamp::new();
-    clamp.set_maximum_size(760);
-    clamp.set_tightening_threshold(620);
+    clamp.set_maximum_size(900);
+    clamp.set_tightening_threshold(740);
     clamp.set_child(Some(child));
 
-    let sc = gtk::ScrolledWindow::new();
-    sc.set_hscrollbar_policy(gtk::PolicyType::Never);
-    sc.set_vexpand(true);
-    sc.set_child(Some(&clamp));
-    sc
+    let scrolled = gtk::ScrolledWindow::new();
+    scrolled.set_hscrollbar_policy(gtk::PolicyType::Never);
+    scrolled.set_vexpand(true);
+    scrolled.set_child(Some(&clamp));
+    scrolled
 }
 
-/// Ícone da marca em pixbuf, para usar em gtk::Image. Carrega do diretório de
-/// dados do pacote com queda para o tema de ícones e, por último, para um
-/// desenho vetorial mínimo — o app nunca fica sem logo.
-pub fn brand_pixbuf(size: i32) -> gdk_pixbuf::Pixbuf {
-    use gtk::gdk_pixbuf::Pixbuf;
-
-    let size = size.max(8);
-    let mut candidates: Vec<String> = Vec::new();
-    // XDG_DATA_DIRS primeiro: permite rodar de uma árvore extraída do .deb
-    // (teste, instalação não-padrão) sem depender de /usr/share.
-    let dirs = std::env::var("XDG_DATA_DIRS")
-        .unwrap_or_else(|_| "/usr/local/share:/usr/share".to_string());
-    for d in dirs.split(':').filter(|d| !d.is_empty()) {
-        for name in ["org.roseus.Welcome.svg", "roseus-logo.svg"] {
-            candidates.push(format!("{d}/icons/hicolor/scalable/apps/{name}"));
-            candidates.push(format!("{d}/icons/Roseus/scalable/apps/{name}"));
-        }
-    }
-    candidates.push("/usr/share/pixmaps/roseus-logo.svg".into());
-
-    for path in &candidates {
-        if let Ok(pb) = Pixbuf::from_file_at_scale(path, size, size, true) {
-            return pb;
-        }
-    }
-    // Reserva: rosa concêntrica na paleta, desenhada direto no buffer RGBA.
-    let w = size as usize;
-    let h = size as usize;
-    let stride = w * 4;
-    let mut buf = vec![0u8; stride * h];
-    let rings: [(f64, [f64; 3]); 4] = [
-        (0.46, [0x8e as f64, 0x2f as f64, 0x5a as f64]),
-        (0.34, [0xb4 as f64, 0x61 as f64, 0x83 as f64]),
-        (0.22, [0xd9 as f64, 0x92 as f64, 0xad as f64]),
-        (0.10, [0xff as f64, 0xc4 as f64, 0xd6 as f64]),
-    ];
-    let c = size as f64 / 2.0;
-    for y in 0..h {
-        for x in 0..w {
-            let dx = (x as f64 + 0.5) - c;
-            let dy = (y as f64 + 0.5) - c;
-            let d = (dx * dx + dy * dy).sqrt();
-            let off = y * stride + x * 4;
-            for (r_frac, rgb) in rings {
-                let r = size as f64 * r_frac;
-                let a = ((r - d) + 0.5).clamp(0.0, 1.0);
-                if a <= 0.0 {
-                    continue;
-                }
-                let prev_a = buf[off + 3] as f64 / 255.0;
-                let out_a = a + prev_a * (1.0 - a);
-                for (i, src) in rgb.iter().enumerate() {
-                    let dst = buf[off + i] as f64;
-                    buf[off + i] = ((src * a + dst * prev_a * (1.0 - a)) / out_a)
-                        .round()
-                        .clamp(0.0, 255.0) as u8;
-                }
-                buf[off + 3] = (out_a * 255.0).round().clamp(0.0, 255.0) as u8;
-            }
-        }
-    }
-    let bytes = gtk::glib::Bytes::from(&buf[..]);
-    Pixbuf::from_bytes(
-        &bytes,
-        gtk::gdk_pixbuf::Colorspace::Rgb,
-        true,
-        8,
-        size,
-        size,
-        stride as i32,
-    )
-}
-
-/// Cartão de preferências com título e descrição, usado nas 4 páginas.
+/// Grupo de preferências com título e descrição opcional.
 pub fn group(title: &str, description: &str) -> adw::PreferencesGroup {
-    let g = adw::PreferencesGroup::new();
-    g.set_title(title);
+    let group = adw::PreferencesGroup::new();
+    group.set_title(title);
     if !description.is_empty() {
-        g.set_description(Some(description));
+        group.set_description(Some(description));
     }
-    g
+    group
 }
 
-/// Linha de ação simples com título, subtítulo e um botão à direita.
+/// Linha de ação com título e subtítulo que quebra em vez de elidir.
 pub fn action_row(title: &str, subtitle: &str) -> adw::ActionRow {
     let row = adw::ActionRow::new();
     row.set_title(title);
     if !subtitle.is_empty() {
         row.set_subtitle(subtitle);
+        row.set_subtitle_lines(0);
     }
     row
+}
+
+/// Aviso informativo com ícone — para dicas e limites do diagnóstico.
+pub fn notice(icon: &str, text: &str) -> gtk::Box {
+    let box_ = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+    box_.add_css_class("notice");
+
+    let image = gtk::Image::from_icon_name(icon);
+    image.add_css_class("notice-icon");
+    image.set_pixel_size(16);
+    image.set_valign(gtk::Align::Start);
+    box_.append(&image);
+
+    let label = gtk::Label::new(Some(text));
+    label.add_css_class("notice-text");
+    label.set_xalign(0.0);
+    label.set_wrap(true);
+    label.set_hexpand(true);
+    box_.append(&label);
+    box_
 }
 
 /// Caixa de texto somente-leitura com a saída de um comando.
@@ -202,31 +226,80 @@ pub fn output_view(text: &str, min_height: i32) -> gtk::Frame {
     view.set_right_margin(10);
     view.buffer().set_text(text);
 
-    let sc = gtk::ScrolledWindow::new();
-    sc.set_child(Some(&view));
-    sc.set_min_content_height(min_height);
-    sc.set_max_content_height(360);
-    sc.set_policy(gtk::PolicyType::Automatic, gtk::PolicyType::Automatic);
+    let scrolled = gtk::ScrolledWindow::new();
+    scrolled.set_child(Some(&view));
+    scrolled.set_min_content_height(min_height);
+    scrolled.set_max_content_height(360);
+    scrolled.set_policy(gtk::PolicyType::Automatic, gtk::PolicyType::Automatic);
 
     let frame = gtk::Frame::new(None);
     frame.add_css_class("diag-frame");
-    frame.set_child(Some(&sc));
+    frame.set_child(Some(&scrolled));
     frame
 }
 
-/// Botão "copiar" que joga o texto no clipboard e avisa por toast.
-pub fn copy_button(anchor: &adw::ToastOverlay, text: Rc<str>, label: &str) -> gtk::Button {
-    let b = gtk::Button::with_label(label);
-    b.add_css_class("flat");
-    let _toasts = anchor.clone();
-    b.connect_clicked(move |btn| {
+/// Botão que copia um diagnóstico e avisa por toast.
+pub fn copy_button(ctx: &Ctx, text: Rc<str>, label: &str) -> gtk::Button {
+    let button = gtk::Button::with_label(label);
+    button.add_css_class("flat");
+    button.set_tooltip_text(Some("Copiar para a área de transferência"));
+
+    let ctx = ctx.clone();
+    button.connect_clicked(move |button| {
         if let Some(display) = gtk::gdk::Display::default() {
-            display.clipboard().set_text(&text);
+            display.clipboard().set_text(text.as_ref());
+            ctx.toast("Diagnóstico copiado para a área de transferência.");
+            button.set_label("Copiado");
+        } else {
+            ctx.toast("Não foi possível acessar a área de transferência.");
         }
-        btn.set_label("Copiado");
     });
-    b
+    button
 }
 
-// Reexport de utilidades que os módulos usam.
-pub use gtk::gdk_pixbuf;
+/// Abre um link no navegador padrão pelo GtkUriLauncher (sem shell).
+pub fn open_uri(ctx: &Ctx, url: &str) {
+    let launcher = gtk::UriLauncher::new(url);
+    let window = ctx.window.clone();
+    let ctx = ctx.clone();
+    launcher.launch(Some(&window), gtk::gio::Cancellable::NONE, move |result| {
+        if let Err(error) = result {
+            ctx.toast(&format!("Não foi possível abrir o link: {error}"));
+        }
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn page_ids_are_the_public_contract() {
+        assert_eq!(
+            PAGE_IDS,
+            &["inicio", "drivers", "aplicativos", "atalhos", "sobre"]
+        );
+        assert_eq!(SECTIONS.len(), PAGE_IDS.len());
+        for (index, (id, _, _)) in SECTIONS.iter().enumerate() {
+            assert_eq!(*id, PAGE_IDS[index]);
+        }
+    }
+
+    #[test]
+    fn normalize_page_accepts_case_and_spaces() {
+        assert_eq!(normalize_page("inicio"), Some("inicio"));
+        assert_eq!(normalize_page("  DRIVERS "), Some("drivers"));
+        assert_eq!(normalize_page("Sobre"), Some("sobre"));
+        assert_eq!(normalize_page("sistema"), None);
+        assert_eq!(normalize_page(""), None);
+    }
+
+    #[test]
+    fn wordmark_is_lowercase_rose_without_dot() {
+        let markup = wordmark_markup();
+        assert!(markup.starts_with("<span foreground=\"#e978a0\">r</span>"));
+        assert!(markup.ends_with("oseus"));
+        assert!(!markup.ends_with('.'));
+        assert!(!markup.contains("Roseus"));
+    }
+}

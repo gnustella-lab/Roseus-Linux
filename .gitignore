@@ -34,6 +34,7 @@
 # reconstruivel a partir de resources/<app>/ com scripts/build-<app>-deb.sh.
 # seriam centenas de MB de dependencias que o CI recompila em ~2 min.
 /resources/*/target/
+/overlay/packages.chroot/roseus-*_amd64.deb
 
 # Cache do Python dos geradores (tema, icones, slides).
 __pycache__/

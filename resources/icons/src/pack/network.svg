@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="Rede">
+  <title>Rede</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2=".3" y2="1">
+      <stop offset="0" stop-color="#46A8BE"/>
+      <stop offset=".55" stop-color="#11657A"/>
+      <stop offset="1" stop-color="#08323D"/>
+    </linearGradient>
+    <linearGradient id="node" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DDE7EA"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".18"/>
+      <stop offset=".55" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="96" height="96" rx="22" fill="url(#bg)"/>
+  <rect x="1.2" y="1.2" width="93.6" height="93.6" rx="21" fill="none" stroke="url(#rim)" stroke-width="2"/>
+  <g stroke="#EAF4F6" stroke-width="4" stroke-linecap="round" opacity=".75">
+    <path d="M48 28 32 63"/>
+    <path d="M48 28 64 63"/>
+    <path d="M32 63h32"/>
+  </g>
+  <circle cx="32" cy="63" r="9" fill="#04303B" opacity=".3"/>
+  <circle cx="64" cy="63" r="9" fill="#04303B" opacity=".3"/>
+  <circle cx="32" cy="63" r="8.5" fill="url(#node)"/>
+  <circle cx="64" cy="63" r="8.5" fill="url(#node)"/>
+  <circle cx="48" cy="28" r="9" fill="#F06A9B"/>
+  <circle cx="45.6" cy="25.6" r="2" fill="#FFFFFF" opacity=".5"/>
+</svg>

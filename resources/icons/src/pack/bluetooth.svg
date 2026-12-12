@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="Bluetooth">
+  <title>Bluetooth</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2=".3" y2="1">
+      <stop offset="0" stop-color="#6F86FF"/>
+      <stop offset=".55" stop-color="#3C41C4"/>
+      <stop offset="1" stop-color="#481D72"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".18"/>
+      <stop offset=".55" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="96" height="96" rx="22" fill="url(#bg)"/>
+  <rect x="1.2" y="1.2" width="93.6" height="93.6" rx="21" fill="none" stroke="url(#rim)" stroke-width="2"/>
+  <g transform="translate(1.2 2)" fill="none" stroke="#0B0E45" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".35">
+    <path d="M48 21v54"/>
+    <path d="M48 21l16 13-31 24"/>
+    <path d="M48 75l16-13-31-24"/>
+  </g>
+  <g fill="none" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M48 21l16 13-31 24" stroke="#FFFAF4"/>
+    <path d="M48 75l16-13-31-24" stroke="#FFFAF4"/>
+    <path d="M48 21v54" stroke="#F06A9B"/>
+  </g>
+</svg>

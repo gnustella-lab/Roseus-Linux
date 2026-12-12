@@ -5,7 +5,7 @@ strings:
     productName: Roseus Linux
     shortProductName: Roseus
     version: "@VERSION@"
-    shortVersion: "0.3"
+    shortVersion: "0.4"
     versionedName: "Roseus @VERSION@ (@CODENAME@)"
     shortVersionedName: "Roseus @VERSION@"
     bootloaderEntryName: Roseus
@@ -22,7 +22,7 @@ slideshow: "show.qml"
 slideshowAPI: 1
 
 style:
-    SidebarBackground: "#2b1b24"
-    SidebarText: "#f7f0f2"
-    SidebarTextCurrent: "#ffc4d6"
-    SidebarBackgroundCurrent: "#8e2f5a"
+    SidebarBackground: "#0e0e10"
+    SidebarText: "#f7f3ed"
+    SidebarTextCurrent: "#0e0e10"
+    SidebarBackgroundCurrent: "#ff6a2b"

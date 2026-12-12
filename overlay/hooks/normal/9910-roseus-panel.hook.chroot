@@ -1,0 +1,49 @@
+#!/bin/sh
+set -eu
+
+# Os applets usam JSON próprio, separado do dconf. Alterar só os valores
+# iniciais mantém as preferências editáveis em cada sessão.
+python3 - <<'PY'
+import json
+from pathlib import Path
+
+applets = Path('/usr/share/cinnamon/applets')
+defaults = {
+    # Menu nativo no design novo: icone de 34px (mesmo modulo do dock), alvos
+    # maiores, popup mais largo e busca por caminhos ligada.
+    'menu': {
+        'menu-custom': True,
+        'menu-icon': 'roseus',
+        'menu-label': '',
+        'menu-icon-size': 34,
+        'category-icon-size': 24,
+        'application-icon-size': 24,
+        'fav-icon-size': 36,
+        'popup-width': 640,
+        'popup-height': 560,
+        'search-filesystem': True,
+        'enable-animation': True,
+    },
+    # Sino sempre visivel, com contagem e menu/historico acessiveis mesmo
+    # quando nao ha notificacoes (showEmptyTray esconde o applet por padrao).
+    # Os atalhos do applet ficam explicitos para nao regredirem.
+    'notifications': {
+        'showEmptyTray': True,
+        'showNotificationCount': True,
+        'ignoreTransientNotifications': True,
+        'keyOpen': '<Super>n',
+        'keyClear': '<Shift><Super>c',
+    },
+    'grouped-window-list': {'pinned-apps': [
+        'nemo.desktop', 'helium.desktop', 'com.flectar.mail.desktop',
+        'org.gnome.Terminal.desktop', 'org.roseus.Calculator.desktop',
+        'org.gnome.Software.desktop', 'cinnamon-settings.desktop',
+    ]},
+}
+for applet, settings in defaults.items():
+    path = applets / (applet + '@cinnamon.org') / 'settings-schema.json'
+    schema = json.loads(path.read_text())
+    for key, value in settings.items():
+        schema[key]['default'] = value
+    path.write_text(json.dumps(schema, ensure_ascii=False, indent=2) + '\n')
+PY

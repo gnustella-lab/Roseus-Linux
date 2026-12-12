@@ -2,7 +2,7 @@
 """Gera o tema Cinnamon Roseus em overlay/includes.chroot/usr/share/themes/Roseus/.
 
 O tema nao e editado a mao: este script escreve o cinnamon.css e o
-metacity-theme-3.xml a partir da paleta oficial (a mesma de gen-assets.py) e
+metacity-theme-3.xml a partir da paleta do desktop e
 delega os SVGs/PNGs tridimensionais a resources/theme/gen-theme-assets.py.
 
 Deterministico: mesma paleta + mesmo codigo = bytes identicos. Nao usa data,
@@ -22,23 +22,25 @@ ROOT = Path(__file__).resolve().parent.parent
 THEME = ROOT / "overlay/includes.chroot/usr/share/themes/Roseus"
 ASSETS_SCRIPT = ROOT / "resources/theme/gen-theme-assets.py"
 
-# --- paleta oficial (deve bater com scripts/gen-assets.py) ------------------
-PLUM_DARK = "#1a0f16"
-PLUM = "#3a1d2d"
-ROSE_DEEP = "#8e2f5a"
+# --- tokens escuros: grafite com acento rosa (#e978a0) -----------
+# ROSE e o acento de marca; ROSE_DEEP e a versao escura usada como fundo de
+# selecao (CREAM sobre ele fica em 5.3:1). Nao ha laranja na paleta.
+PLUM_DARK = "#101114"
+PLUM = "#1b1d21"
+ROSE_DEEP = "#a83e63"
 ROSE = "#e978a0"
-ROSE_LIGHT = "#ffc4d6"
-CREAM = "#f7f0f2"
-MUTED = "#c4a0b2"
+ROSE_LIGHT = "#f2a0ba"
+CREAM = "#f4f1f3"
+MUTED = "#9aa0aa"
 
-# --- derivados por mistura (nada de oitava cor) ----------------------------
-SURFACE = "#26141f"        # mix(PLUM_DARK, PLUM, 0.38)  painel/popup
-SURFACE_ALT = "#2f1825"    # mix(PLUM_DARK, PLUM, 0.65)  submenu
-FIELD = "#341a28"          # mix(PLUM_DARK, PLUM, 0.80)  campo de texto
-BORDER = "#5d2540"         # mix(PLUM, ROSE_DEEP, 0.42)
-BORDER_STRONG = "#752a4c"  # mix(PLUM, ROSE_DEEP, 0.70)
-ACCENT_HOVER = "#a23f69"   # mix(ROSE_DEEP, ROSE, 0.22)
-ACCENT_ACTIVE = "#712749"  # mix(ROSE_DEEP, PLUM_DARK, 0.25)
+# --- superficies, bordas e estados ----------------------------
+SURFACE = "#222429"
+SURFACE_ALT = "#292c32"
+FIELD = "#2e3137"
+BORDER = "#443a40"
+BORDER_STRONG = "#5d4a54"
+ACCENT_HOVER = "#b8456e"
+ACCENT_ACTIVE = "#8e3454"
 
 INDEX_THEME = """\
 [Desktop Entry]
@@ -80,20 +82,20 @@ COLOR_TOKENS = {
 
 # Mesmas cores em "r, g, b" para os rgba() do CSS.
 RGB_TOKENS = {
-    "@PLUM_DARK_RGB@": "26, 15, 22",
-    "@PLUM_RGB@": "58, 29, 45",
-    "@ROSE_DEEP_RGB@": "142, 47, 90",
-    "@ROSE_RGB@": "233, 120, 160",
-    "@ROSE_LIGHT_RGB@": "255, 196, 214",
-    "@CREAM_RGB@": "247, 240, 242",
-    "@MUTED_RGB@": "196, 160, 178",
-    "@SURFACE_RGB@": "38, 20, 31",
-    "@SURFACE_ALT_RGB@": "47, 24, 37",
-    "@FIELD_RGB@": "52, 26, 40",
-    "@BORDER_RGB@": "93, 37, 64",
-    "@BORDER_STRONG_RGB@": "117, 42, 76",
-    "@ACCENT_HOVER_RGB@": "162, 63, 105",
-    "@ACCENT_ACTIVE_RGB@": "113, 39, 73",
+    "@PLUM_DARK_RGB@": ", ".join(map(str, bytes.fromhex(PLUM_DARK[1:]))),
+    "@PLUM_RGB@": ", ".join(map(str, bytes.fromhex(PLUM[1:]))),
+    "@ROSE_DEEP_RGB@": ", ".join(map(str, bytes.fromhex(ROSE_DEEP[1:]))),
+    "@ROSE_RGB@": ", ".join(map(str, bytes.fromhex(ROSE[1:]))),
+    "@ROSE_LIGHT_RGB@": ", ".join(map(str, bytes.fromhex(ROSE_LIGHT[1:]))),
+    "@CREAM_RGB@": ", ".join(map(str, bytes.fromhex(CREAM[1:]))),
+    "@MUTED_RGB@": ", ".join(map(str, bytes.fromhex(MUTED[1:]))),
+    "@SURFACE_RGB@": ", ".join(map(str, bytes.fromhex(SURFACE[1:]))),
+    "@SURFACE_ALT_RGB@": ", ".join(map(str, bytes.fromhex(SURFACE_ALT[1:]))),
+    "@FIELD_RGB@": ", ".join(map(str, bytes.fromhex(FIELD[1:]))),
+    "@BORDER_RGB@": ", ".join(map(str, bytes.fromhex(BORDER[1:]))),
+    "@BORDER_STRONG_RGB@": ", ".join(map(str, bytes.fromhex(BORDER_STRONG[1:]))),
+    "@ACCENT_HOVER_RGB@": ", ".join(map(str, bytes.fromhex(ACCENT_HOVER[1:]))),
+    "@ACCENT_ACTIVE_RGB@": ", ".join(map(str, bytes.fromhex(ACCENT_ACTIVE[1:]))),
 }
 
 
@@ -118,14 +120,17 @@ METACITY_XML = """\
   <author>Roseus Linux</author>
   <copyright>MIT</copyright>
   <date>2026</date>
-  <description>Tema escuro da Roseus: barra de titulo ameixa, borda rosa em foco, cantos de 8px.</description>
+  <description>Tema escuro da Roseus: barra de titulo grafite, borda clara em foco, cantos de 16px e titlebar de 30px (spec de janelas).</description>
 </info>
 
 <constant name="C_wm_bg" value="%(PLUM_DARK)s" />
 <constant name="C_wm_bg_unfocused" value="%(PLUM_DARK)s" />
-<constant name="C_wm_border" value="%(ROSE_DEEP)s" />
+<constant name="C_wm_titlebar" value="%(SURFACE)s" />
+<constant name="C_wm_titlebar_unfocused" value="%(PLUM_DARK)s" />
+<constant name="C_wm_titlebar_edge" value="%(PLUM)s" />
+<constant name="C_wm_border" value="%(BORDER_STRONG)s" />
 <constant name="C_wm_border_unfocused" value="%(PLUM)s" />
-<constant name="C_wm_highlight" value="%(ROSE_DEEP)s" />
+<constant name="C_wm_highlight" value="%(BORDER)s" />
 
 <constant name="C_title_focused" value="%(CREAM)s" />
 <constant name="C_title_unfocused" value="%(MUTED)s" />
@@ -143,17 +148,17 @@ METACITY_XML = """\
 <constant name="C_icon_bg_hover" value="%(ROSE_LIGHT)s" />
 <constant name="C_icon_bg_active" value="%(CREAM)s" />
 
-<frame_geometry name="normal" title_scale="medium" rounded_top_left="8" rounded_top_right="8">
+<frame_geometry name="normal" title_scale="medium" rounded_top_left="16" rounded_top_right="16" rounded_bottom_left="16" rounded_bottom_right="16">
 \t<distance name="left_width" value="1" />
 \t<distance name="right_width" value="1" />
 \t<distance name="bottom_height" value="1" />
 \t<distance name="left_titlebar_edge" value="0" />
 \t<distance name="right_titlebar_edge" value="0" />
-\t<distance name="title_vertical_pad" value="0" />
-\t<border name="title_border" left="12" right="8" top="4" bottom="4" />
+\t<distance name="title_vertical_pad" value="4" />
+\t<border name="title_border" left="12" right="10" top="4" bottom="4" />
 \t<border name="button_border" left="0" right="0" top="0" bottom="0" />
-\t<distance name="button_width" value="34" />
-\t<distance name="button_height" value="30" />
+\t<distance name="button_width" value="26" />
+\t<distance name="button_height" value="26" />
 </frame_geometry>
 
 <frame_geometry name="maximized" parent="normal" rounded_top_left="false" rounded_top_right="false" rounded_bottom_left="false" rounded_bottom_right="false">
@@ -174,22 +179,22 @@ METACITY_XML = """\
 \t<distance name="bottom_height" value="1" />
 </frame_geometry>
 
-<frame_geometry name="utility" title_scale="small" rounded_top_left="false" rounded_top_right="false" rounded_bottom_left="false" rounded_bottom_right="false">
-\t<distance name="left_width" value="2" />
-\t<distance name="right_width" value="2" />
-\t<distance name="bottom_height" value="2" />
+<frame_geometry name="utility" title_scale="small" rounded_top_left="12" rounded_top_right="12" rounded_bottom_left="12" rounded_bottom_right="12">
+\t<distance name="left_width" value="1" />
+\t<distance name="right_width" value="1" />
+\t<distance name="bottom_height" value="1" />
 \t<distance name="left_titlebar_edge" value="3" />
 \t<distance name="right_titlebar_edge" value="3" />
-\t<distance name="title_vertical_pad" value="0" />
+\t<distance name="title_vertical_pad" value="2" />
 \t<border name="title_border" left="2" right="2" top="4" bottom="3" />
 \t<border name="button_border" left="0" right="0" top="2" bottom="2" />
 \t<aspect_ratio name="button" value="1" />
 </frame_geometry>
 
 <frame_geometry name="border" has_title="false">
-\t<distance name="left_width" value="2" />
-\t<distance name="right_width" value="2" />
-\t<distance name="bottom_height" value="2" />
+\t<distance name="left_width" value="1" />
+\t<distance name="right_width" value="1" />
+\t<distance name="bottom_height" value="1" />
 \t<distance name="button_width" value="0" />
 \t<distance name="button_height" value="0" />
 \t<distance name="title_vertical_pad" value="4" />
@@ -197,7 +202,7 @@ METACITY_XML = """\
 \t<border name="button_border" left="0" right="0" top="0" bottom="0" />
 </frame_geometry>
 
-<frame_geometry name="attached" title_scale="medium" hide_buttons="true" rounded_top_left="6" rounded_top_right="6" rounded_bottom_left="6" rounded_bottom_right="6" parent="normal">
+<frame_geometry name="attached" title_scale="medium" hide_buttons="true" rounded_top_left="12" rounded_top_right="12" rounded_bottom_left="12" rounded_bottom_right="12" parent="normal">
 </frame_geometry>
 
 <draw_ops name="entire_background_focused">
@@ -209,21 +214,25 @@ METACITY_XML = """\
 </draw_ops>
 
 <draw_ops name="rounded_border_focused">
-\t<line color="C_wm_border" x1="9" y1="0" x2="width-10" y2="0" />
-\t<line color="C_wm_border" x1="0" y1="height-1" x2="width-1" y2="height-1" />
-\t<line color="C_wm_border" x1="0" y1="9" x2="0" y2="height-2" />
-\t<line color="C_wm_border" x1="width-1" y1="9" x2="width-1" y2="height-2" />
-\t<arc color="C_wm_border" x="0" y="0" width="18" height="18" start_angle="270" extent_angle="90" />
-\t<arc color="C_wm_border" x="width-19" y="0" width="18" height="18" start_angle="0" extent_angle="90" />
+\t<line color="C_wm_border" x1="16" y1="0" x2="width-17" y2="0" />
+\t<line color="C_wm_border" x1="16" y1="height-1" x2="width-17" y2="height-1" />
+\t<line color="C_wm_border" x1="0" y1="16" x2="0" y2="height-17" />
+\t<line color="C_wm_border" x1="width-1" y1="16" x2="width-1" y2="height-17" />
+\t<arc color="C_wm_border" x="0" y="0" width="32" height="32" start_angle="270" extent_angle="90" />
+\t<arc color="C_wm_border" x="width-33" y="0" width="32" height="32" start_angle="0" extent_angle="90" />
+\t<arc color="C_wm_border" x="0" y="height-33" width="32" height="32" start_angle="180" extent_angle="90" />
+\t<arc color="C_wm_border" x="width-33" y="height-33" width="32" height="32" start_angle="90" extent_angle="-90" />
 </draw_ops>
 
 <draw_ops name="rounded_border_unfocused">
-\t<line color="C_wm_border_unfocused" x1="9" y1="0" x2="width-10" y2="0" />
-\t<line color="C_wm_border_unfocused" x1="0" y1="height-1" x2="width-1" y2="height-1" />
-\t<line color="C_wm_border_unfocused" x1="0" y1="9" x2="0" y2="height-2" />
-\t<line color="C_wm_border_unfocused" x1="width-1" y1="9" x2="width-1" y2="height-2" />
-\t<arc color="C_wm_border_unfocused" x="0" y="0" width="18" height="18" start_angle="270" extent_angle="90" />
-\t<arc color="C_wm_border_unfocused" x="width-19" y="0" width="18" height="18" start_angle="0" extent_angle="90" />
+\t<line color="C_wm_border_unfocused" x1="16" y1="0" x2="width-17" y2="0" />
+\t<line color="C_wm_border_unfocused" x1="16" y1="height-1" x2="width-17" y2="height-1" />
+\t<line color="C_wm_border_unfocused" x1="0" y1="16" x2="0" y2="height-17" />
+\t<line color="C_wm_border_unfocused" x1="width-1" y1="16" x2="width-1" y2="height-17" />
+\t<arc color="C_wm_border_unfocused" x="0" y="0" width="32" height="32" start_angle="270" extent_angle="90" />
+\t<arc color="C_wm_border_unfocused" x="width-33" y="0" width="32" height="32" start_angle="0" extent_angle="90" />
+\t<arc color="C_wm_border_unfocused" x="0" y="height-33" width="32" height="32" start_angle="180" extent_angle="90" />
+\t<arc color="C_wm_border_unfocused" x="width-33" y="height-33" width="32" height="32" start_angle="90" extent_angle="-90" />
 </draw_ops>
 
 <draw_ops name="border_tiled_left_focused">
@@ -242,12 +251,16 @@ METACITY_XML = """\
 \t<line x1="0" y1="0" x2="0" y2="height" color="C_wm_border_unfocused" />
 </draw_ops>
 
+<!-- Titlebar de 30px em SURFACE (foco) e PLUM_DARK (sem foco), com 1px de
+     separacao PLUM na base, como o win-bar da spec de janelas. -->
 <draw_ops name="titlebar_fill_focused">
-\t<rectangle color="C_wm_bg" x="0" y="0" width="width" height="height" filled="true" />
+\t<rectangle color="C_wm_titlebar" x="0" y="0" width="width" height="height" filled="true" />
+\t<line color="C_wm_titlebar_edge" x1="0" y1="height-1" x2="width-1" y2="height-1" />
 </draw_ops>
 
 <draw_ops name="titlebar_fill_unfocused">
-\t<rectangle color="C_wm_bg_unfocused" x="0" y="0" width="width" height="height" filled="true" />
+\t<rectangle color="C_wm_titlebar_unfocused" x="0" y="0" width="width" height="height" filled="true" />
+\t<line color="C_wm_titlebar_edge" x1="0" y1="height-1" x2="width-1" y2="height-1" />
 </draw_ops>
 
 <draw_ops name="hilight">
@@ -255,9 +268,9 @@ METACITY_XML = """\
 </draw_ops>
 
 <draw_ops name="rounded_hilight">
-\t<line x1="9" y1="0" x2="width-10" y2="0" color="C_wm_highlight" />
-\t<arc color="C_wm_highlight" x="0" y="0" width="18" height="18" start_angle="270" extent_angle="90" />
-\t<arc color="C_wm_highlight" x="width-19" y="0" width="18" height="18" start_angle="0" extent_angle="90" />
+\t<line x1="16" y1="0" x2="width-17" y2="0" color="C_wm_highlight" />
+\t<arc color="C_wm_highlight" x="0" y="0" width="32" height="32" start_angle="270" extent_angle="90" />
+\t<arc color="C_wm_highlight" x="width-33" y="0" width="32" height="32" start_angle="0" extent_angle="90" />
 </draw_ops>
 
 <draw_ops name="rounded_titlebar_focused">

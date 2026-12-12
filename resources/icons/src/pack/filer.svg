@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="Arquivos">
+  <title>Arquivos</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2=".35" y2="1">
+      <stop offset="0" stop-color="#5AA9FF"/>
+      <stop offset=".55" stop-color="#0A84FF"/>
+      <stop offset="1" stop-color="#0A5FCC"/>
+    </linearGradient>
+    <linearGradient id="front" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E2EDFC"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".18"/>
+      <stop offset=".55" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="96" height="96" rx="22" fill="url(#bg)"/>
+  <rect x="1.2" y="1.2" width="93.6" height="93.6" rx="21" fill="none" stroke="url(#rim)" stroke-width="2"/>
+  <rect x="26.5" y="34.5" width="47" height="36" rx="6" fill="#0A3E8E" opacity=".22"/>
+  <rect x="24" y="32.5" width="48" height="37" rx="6" fill="#BFD8FF"/>
+  <path d="M26.5 33.2V30.5A3.5 3.5 0 0 1 30 27h12.2c1.3 0 2.5.7 3.2 1.8l3.4 4.4H26.5Z" fill="#FBEFD8"/>
+  <rect x="24" y="38" width="48" height="32" rx="6" fill="url(#front)"/>
+  <path d="M30.5 39.4h35" fill="none" stroke="#E978A0" stroke-width="2.4" stroke-linecap="round" opacity=".6"/>
+</svg>

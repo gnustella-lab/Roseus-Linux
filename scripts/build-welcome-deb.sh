@@ -105,6 +105,9 @@ if [ "$SKIP_BUILD" -eq 0 ]; then
 		cd "$SRC"
 		CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-2}" \
 			cargo ${TOOLCHAIN:+"$TOOLCHAIN"} build --release --locked
+		if [ "${GITHUB_ACTIONS:-}" = true ]; then
+			cargo ${TOOLCHAIN:+"$TOOLCHAIN"} test --release --locked
+		fi
 	)
 fi
 
@@ -284,3 +287,9 @@ ls -1 "$DEST/${PKG}"_*.deb
 echo
 echo "sha256:"
 (cd "$DEST" && sha256sum "$(basename "$DEB")")
+
+# O runner já carrega o cache GTK desta crate. A calculadora usa as mesmas
+# versões e features, e deve existir antes da checagem de pacotes da ISO.
+if [ "${GITHUB_ACTIONS:-}" = true ] && [ "$SKIP_BUILD" = 0 ]; then
+	"$ROOT/scripts/build-calculator-deb.sh"
+fi

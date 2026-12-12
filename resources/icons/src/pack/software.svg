@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="Software">
+  <title>Software</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2=".2" y2="1">
+      <stop offset="0" stop-color="#FFF9EC"/>
+      <stop offset="1" stop-color="#F1E2C9"/>
+    </linearGradient>
+    <linearGradient id="rose" x1="0" y1="0" x2=".4" y2="1">
+      <stop offset="0" stop-color="#FF9DBA"/>
+      <stop offset="1" stop-color="#C2537C"/>
+    </linearGradient>
+    <linearGradient id="amber" x1="0" y1="0" x2=".4" y2="1">
+      <stop offset="0" stop-color="#FFC24E"/>
+      <stop offset="1" stop-color="#F28C18"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2=".4" y2="1">
+      <stop offset="0" stop-color="#5AA9FF"/>
+      <stop offset="1" stop-color="#0A5FCC"/>
+    </linearGradient>
+    <linearGradient id="teal" x1="0" y1="0" x2=".4" y2="1">
+      <stop offset="0" stop-color="#55D9C9"/>
+      <stop offset="1" stop-color="#0B8A80"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".18"/>
+      <stop offset=".55" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="96" height="96" rx="22" fill="url(#bg)"/>
+  <rect x="1.2" y="1.2" width="93.6" height="93.6" rx="21" fill="none" stroke="url(#rim)" stroke-width="2"/>
+  <circle cx="36" cy="36" r="14" fill="url(#rose)"/>
+  <path d="M55 16h29v29A29 29 0 0 1 55 16Z" fill="url(#amber)"/>
+  <path d="M18 52h29v29A29 29 0 0 1 18 52Z" fill="url(#teal)"/>
+  <path d="M58 81h23V57A24 24 0 0 0 58 81Z" fill="url(#blue)"/>
+</svg>

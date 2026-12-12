@@ -11,35 +11,53 @@ Para build nativo, use Debian trixie com:
 sudo apt install live-build debootstrap cpio apt-utils bzip2 file xorriso \
   squashfs-tools mtools dosfstools syslinux syslinux-common syslinux-utils \
   isolinux grub-common grub-pc-bin grub-efi-amd64-bin gnupg \
-  debian-archive-keyring ca-certificates rsync wget
+  debian-archive-keyring ca-certificates rsync wget python3-pil fonts-inter \
+  librsvg2-bin cargo rustc pkg-config libgtk-4-dev libadwaita-1-dev
 ```
 
 ### Toolchain dos artefatos próprios
 
-Três artefatos da imagem não vêm do Debian e são construídos no repositório, cada
-um com o seu pré-requisito:
+Quatro aplicativos da imagem são construídos no repositório, todos em Rust com
+GTK4 e libadwaita. Cada um tem o seu alvo:
 
-| Artefato | Precisa de | Comando |
+| Artefato | Fonte | Comando |
 | --- | --- | --- |
-| `roseus-welcome` (.deb) | `cargo`/`rustc`, `pkg-config` e os headers de GTK4 + libadwaita (`libgtk-4-dev`, `libadwaita-1-dev`) | `make welcome` |
-| Tema e ícones | `python3` com `Pillow`; `librsvg2-bin` (`rsvg-convert`) se o gerador rasterizar SVG para PNG | `make theme` |
-| Slideshow | as capturas em `resources/slideshow/src/` e `python3` com `Pillow` | `python3 scripts/gen-slideshow.py` |
+| `roseus-welcome` (.deb) | `resources/welcome/` | `make welcome` |
+| `roseus-monitor` (.deb) | `resources/monitor/` | `make monitor` |
+| `roseus-disk` (.deb) | `resources/disk/` | `./scripts/build-disk-deb.sh` |
+| `roseus-calculator` (.deb) | `resources/calculator/` | `make calculator` |
 
-O `roseus-welcome` é o único que exige compilação: o workspace cargo fica em
-`resources/welcome/` e o `.deb` sai em
-`overlay/packages.chroot/roseus-welcome_0.3.0_amd64.deb`. Compile com
-`CARGO_BUILD_JOBS=2` em máquina de 2 núcleos — o build do GTK4 consome memória e
-o paralelismo padrão do cargo estoura a RAM antes de terminar.
+Todos exigem `cargo`/`rustc` **1.85**, `pkg-config` e os headers de GTK4 e
+libadwaita (`libgtk-4-dev`, `libadwaita-1-dev`). O `rustc` do trixie é o 1.85,
+que é o piso declarado em cada `Cargo.toml` (`rust-version = "1.85"`); não é
+preciso rustup. Quem preferir fixar uma toolchain exporta
+`ROSEUS_WELCOME_TOOLCHAIN`, `ROSEUS_MONITOR_TOOLCHAIN` ou
+`ROSEUS_DISK_TOOLCHAIN`.
 
-`scripts/build.sh` chama o build do welcome sozinho quando o `.deb` está ausente
-ou mais velho que `resources/welcome/`, então o build completo não depende de
-você lembrar do `make welcome`. O `make config` **não** faz isso de propósito:
-compilar Rust leva minutos e `make config` é o atalho de quem só quer rodar
-`lb config`.
+As dependências estão fixadas no `Cargo.lock` de cada app — gtk4 0.10.3 com a
+feature `v4_10` e libadwaita 0.8.1 com `v1_4` — e o build usa
+`cargo build --release --locked`. Sem o `--locked`, o cargo pode resolver uma
+versão de crate diferente da que foi validada, e aí o build local passa enquanto
+o da release quebra. Os `.deb` saem em `overlay/packages.chroot/` com a versão do
+`VERSION` — a calculadora leva epoch `1:`, porque o repositório já publicou uma
+51.1.0 e o apt recusaria a versão nova sem ele.
 
-Tema, ícones e slideshow são **gerados**, não desenhados à mão: os scripts em
-`scripts/` leem a paleta de `scripts/gen-assets.py`, escrevem os arquivos em
-`overlay/includes.chroot/` e são determinísticos — rodar duas vezes produz o
+Compile com `CARGO_BUILD_JOBS=2` em máquina de 2 núcleos — o build do GTK4
+consome memória e o paralelismo padrão do cargo estoura a RAM antes de terminar.
+
+A versão é única: `VERSION` carimba os `.deb` e os `Cargo.toml` dos quatro apps
+acompanham o mesmo número. Não existe versão paralela de aplicativo.
+
+`scripts/build.sh` chama o build dos quatro apps sozinho quando o `.deb` está
+ausente ou mais velho que a fonte em `resources/`, então o build completo não
+depende de você lembrar do `make welcome`. O `make config` **não**
+faz isso de propósito: compilar Rust leva minutos e `make config` é o atalho de
+quem só quer rodar `lb config`.
+
+Tema, ícones e slideshow também são **gerados**, não desenhados à mão: os
+scripts em `scripts/` leem a paleta de `scripts/gen-assets.py` — tinta
+`#0e0e10`, grafite `#24262a` e rosa `#e978a0` —, escrevem os arquivos em
+`overlay/includes.chroot/` e são determinísticos: rodar duas vezes produz o
 mesmo byte. Se você editar um CSS ou um SVG gerado à mão, a próxima execução
 sobrescreve; a mudança precisa entrar no gerador.
 
@@ -88,8 +106,8 @@ make config
 ## Saída
 
 ```
-dist/roseus-0.3.0-amd64.iso
-dist/roseus-0.3.0-amd64.iso.sha256
+dist/roseus-0.4.0-amd64.iso
+dist/roseus-0.4.0-amd64.iso.sha256
 ```
 
 O ISO é híbrido: funciona em CD/DVD, em pendrive (`dd`) e em máquina virtual.
@@ -106,14 +124,17 @@ make clean
 Isso remove `config/`, `chroot/`, `binary/`, `cache/`, `dist/` e logs. O `overlay/`
 não é tocado.
 
-## Regerar tema, ícones e welcome
+## Regerar tema, ícones e apps
 
-Os três artefatos de identidade da 0.3.0 têm ciclos próprios e não precisam de um
+Os artefatos de identidade e os apps têm ciclos próprios e não precisam de um
 `lb build` para serem testados:
 
 ```sh
 make theme      # roda os geradores de tema/ícones que existirem (pode ser estático)
-make welcome    # compila resources/welcome e escreve o .deb em overlay/packages.chroot
+make welcome    # compila resources/welcome e escreve o .deb
+make monitor    # compila resources/monitor e escreve o .deb
+./scripts/build-disk-deb.sh   # compila resources/disk e escreve o .deb
+make calculator # compila resources/calculator e escreve o .deb
 make assets     # wallpaper, logos e imagens do Calamares (gen-assets.py)
 ```
 
@@ -121,12 +142,14 @@ make assets     # wallpaper, logos e imagens do Calamares (gen-assets.py)
   `cinnamon/cinnamon.css`, `gtk-3.0/`, `gtk-4.0/`,
   `metacity-1/metacity-theme-3.xml` e `thumbnail.png` em
   `overlay/includes.chroot/usr/share/themes/Roseus/`, mais o icon theme em
-  `usr/share/icons/Roseus/`. Para conferir sem instalar, aponte `XDG_DATA_DIRS`
+  `usr/share/icons/Roseus/`. A identidade é grafite `#24262a` sobre tinta
+  `#0e0e10`, com rosa `#e978a0` como acento, Inter na interface e JetBrains
+  Mono em números e código. Para conferir sem instalar, aponte `XDG_DATA_DIRS`
   para `overlay/includes.chroot/usr/share` numa sessão Xephyr.
-- **`make welcome`** compila o workspace cargo e monta o `.deb` determinístico
-  com `dpkg-deb` (mesmo padrão de `scripts/build-metapackages.sh`: dono root,
-  mtime fixo, `SOURCE_DATE_EPOCH`). O binário precisa de GTK4 e libadwaita em
-  tempo de link; sem `libgtk-4-dev` o build falha no `pkg-config`, não no Rust.
+- **Builds de app** montam o `.deb` determinístico com `dpkg-deb` (mesmo padrão
+  de `scripts/build-metapackages.sh`: dono root, mtime fixo,
+  `SOURCE_DATE_EPOCH`). O binário precisa de GTK4 e libadwaita em tempo de
+  link; sem `libgtk-4-dev` o build falha no `pkg-config`, não no Rust.
 - **`make assets`** continua sendo o gerador da marca. Ele não toca no tema nem
   nos ícones — são scripts separados porque o tema muda com muito mais
   frequência que o wallpaper.
@@ -135,7 +158,7 @@ Para validar o tema sem gerar ISO, inicie um Cinnamon num display Xephyr e
 aponte o tema pelo `gsettings`:
 
 ```sh
-Xephyr :7 -screen 1366x768 -noreset &
+Xephyr :7 -screen 1024x600 -noreset &
 DISPLAY=:7 dbus-run-session -- cinnamon --replace &
 DISPLAY=:7 gsettings set org.cinnamon.theme name 'Roseus'
 DISPLAY=:7 gsettings set org.gnome.desktop.interface gtk-theme 'Roseus'
@@ -144,6 +167,8 @@ DISPLAY=:7 gsettings set org.gnome.desktop.interface icon-theme 'Roseus'
 
 Se o tema tiver erro de CSS, o Cinnamon não falha: ele ignora a folha e cai no
 padrão. A prova está em `~/.xsession-errors` e no visual, não no código de saída.
+Por isso a tela de teste é 1024×600: é o menor tamanho em que a UI dos apps da
+distro precisa continuar inteira.
 
 ## Teste em QEMU
 
@@ -179,10 +204,12 @@ No live:
 | Virtualização | `virt-manager` e rede libvirt `default` |
 | Boas-vindas no live | `roseus-welcome` abre sozinho na sessão live; drivers listam hardware real; nenhum pedido de senha ao abrir |
 | Boas-vindas no instalado | depois de instalar e logar, `roseus-welcome` **não** abre sozinho; continua no menu e nos favoritos |
+| Monitor e disco | `roseus-monitor` lista processos e encerra um deles; `roseus-disk` bate com o `du -sb` numa pasta de teste |
+| Calculadora | `roseus-calculator` faz uma conta encadeada e a janela "Sobre" mostra 0.4.0 |
 | Tema aplicado | após instalar, `gsettings get org.cinnamon.theme name` devolve `'Roseus'`; janelas Nemo/terminal com a decoração e as cores da distro |
 | Ícones aplicados | `gsettings get org.gnome.desktop.interface icon-theme` devolve `'Roseus'`; menu, pastas e applets sem ícone quebrado |
 | Loja com Flathub | `gnome-software` abre com o Flathub listado em "Fontes"; `flatpak remote-list --system` mostra `flathub` |
-| Slideshow do instalador | as cinco capturas aparecem durante a instalação, sem imagem faltando nem texto cortado |
+| Slideshow do instalador | as capturas aparecem durante a instalação, sem imagem faltando nem texto cortado |
 
 ## Problemas comuns
 
@@ -231,6 +258,22 @@ O `shellprocess.conf` do Calamares precisa conter a remoção de
 a linha saiu, a janela volta a cada login — o pacote continua instalado de
 propósito, mas o gatilho não.
 
+**Build de app falha no `pkg-config`**
+Instale `libgtk-4-dev` e `libadwaita-1-dev`, ou aponte `PKG_CONFIG_PATH` para um
+sysroot do trixie. O erro cita `gtk4` ou `libadwaita-1`, não Rust — o código
+compila, falta o `.pc` do sistema.
+
+**O `cargo` tenta baixar crates mesmo com `--locked`**
+O `Cargo.lock` versionado é a referência. Se o build acusar que o lock precisa
+mudar, alguém editou um `Cargo.toml` sem regerar o lock; rode
+`cargo update --workspace` no app e versione o `Cargo.lock` junto.
+
+**O verify reprova a versão de um app**
+O `.deb` carrega `usr/share/roseus-<app>/version` com a versão que o binário
+realmente compilou. Se ela divergir do `VERSION`, regenere o `.deb` — o rótulo do
+`control` não basta, porque o perfil release usa `strip` e a string de versão
+sai do ELF.
+
 **A loja não lista o Flathub**
 Confira `/etc/flatpak/remotes.d/flathub.flatpakrepo` na imagem e se o hook `9940`
 rodou (`flatpak remote-list --system`). O `gnome-software` só mostra a fonte se o
@@ -247,5 +290,6 @@ Confirme que o build incluiu `grub-efi` e que o host do build tem
 make verify
 ```
 
-Valida existência dos assets, sintaxe dos scripts, listas de pacotes não vazias e
-YAML do Calamares (quando PyYAML está disponível).
+Valida existência dos assets, sintaxe dos scripts, listas de pacotes não vazias,
+a versão que a calculadora declara dentro do `.deb` e YAML do Calamares (quando
+PyYAML está disponível).

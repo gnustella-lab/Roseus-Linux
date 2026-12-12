@@ -10,24 +10,24 @@
   --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
 
-  /* Paleta da marca, convertida de scripts/gen-assets.py */
-  --color-paper: oklch(15.9% 0.018 336);
-  --color-paper-2: oklch(18.7% 0.023 341);
-  --color-paper-3: oklch(14.7% 0.016 337);
-  --color-ink: oklch(96.1% 0.008 358);
-  --color-ink-2: oklch(74.4% 0.049 347);
-  --color-muted: oklch(71.9% 0.042 347);
-  --color-muted-2: oklch(58.4% 0.046 342);
-  --color-rule: oklch(34% 0.046 348);
-  --color-rule-2: oklch(25.1% 0.035 344);
-  --color-accent: oklch(71.2% 0.145 359);
-  --color-accent-2: oklch(45.8% 0.135 356);
-  --color-accent-ink: oklch(15.9% 0.018 336);
-  --color-focus: oklch(87.8% 0.071 359);
+  /* Paleta Roseus Seda 0.4.0: tinta, grafite e rosa. */
+  --color-paper: #0e0e10;
+  --color-paper-2: #24262a;
+  --color-paper-3: #212327;
+  --color-ink: #f2f3f5;
+  --color-ink-2: #c9cbd1;
+  --color-muted: #9a9ca3;
+  --color-muted-2: #70727a;
+  --color-rule: #3b3e45;
+  --color-rule-2: #2c2e33;
+  --color-accent: #e978a0;
+  --color-accent-2: #bd6383;
+  --color-accent-ink: #0e0e10;
+  --color-focus: #f2a0bd;
 
-  --font-display: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-display);
-  --font-outlier: "IBM Plex Mono", ui-monospace, monospace;
+  --font-outlier: "JetBrains Mono", ui-monospace, monospace;
   --radius-card: 0; --radius-pill: 0; --rule-hair: 1px; --shadow-card: none;
   --tracking-display: -0.03em; --display-weight: 500;
 }
