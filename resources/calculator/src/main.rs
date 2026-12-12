@@ -671,7 +671,8 @@ fn build_ui(app: &adw::Application) {
     {
         let ui = ui.clone();
         let calc = calc.clone();
-        ui.history_list.connect_row_activated(move |_, row| {
+        let history_list = ui.history_list.clone();
+        history_list.connect_row_activated(move |_, row| {
             let index = row.index();
             if index < 0 {
                 return;
@@ -700,7 +701,8 @@ fn build_ui(app: &adw::Application) {
     {
         let ui = ui.clone();
         let calc = calc.clone();
-        ui.deg_badge.connect_toggled(move |button| {
+        let deg_badge = ui.deg_badge.clone();
+        deg_badge.connect_toggled(move |button| {
             calc.borrow_mut().degrees = button.is_active();
             refresh(&ui, &calc);
         });
@@ -708,7 +710,8 @@ fn build_ui(app: &adw::Application) {
 
     {
         let ui = ui.clone();
-        ui.science_button.connect_toggled(move |button| {
+        let science_button = ui.science_button.clone();
+        science_button.connect_toggled(move |button| {
             let active = button.is_active();
             ui.science_grid.set_visible(active);
             ui.memory_row
@@ -718,7 +721,8 @@ fn build_ui(app: &adw::Application) {
 
     {
         let ui = ui.clone();
-        ui.history_button.connect_toggled(move |button| {
+        let history_button = ui.history_button.clone();
+        history_button.connect_toggled(move |button| {
             ui.history_revealer.set_reveal_child(button.is_active());
         });
     }
@@ -754,8 +758,8 @@ fn build_ui(app: &adw::Application) {
     }
     {
         let action = gio::SimpleAction::new("quit", None);
-        let window = window.clone();
-        action.connect_activate(move |_, _| window.close());
+        let quit_window = window.clone();
+        action.connect_activate(move |_, _| quit_window.close());
         window.add_action(&action);
     }
 
