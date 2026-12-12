@@ -938,14 +938,16 @@ fn construir_ui(app: &adw::Application) {
     // --- sinais ----------------------------------------------------------
     {
         let estado = estado.clone();
-        estado.busca.connect_search_changed(move |entrada| {
+        let busca = estado.busca.clone();
+        busca.connect_search_changed(move |entrada| {
             *estado.filtro.borrow_mut() = entrada.text().to_string();
             App::forcar_lista(&estado);
         });
     }
     {
         let estado = estado.clone();
-        estado.ordem.connect_selected_notify(move |seletor| {
+        let ordem = estado.ordem.clone();
+        ordem.connect_selected_notify(move |seletor| {
             let ordem = Ordem::TODAS
                 .get(seletor.selected() as usize)
                 .copied()
@@ -958,7 +960,8 @@ fn construir_ui(app: &adw::Application) {
     }
     {
         let estado = estado.clone();
-        estado.direcao.connect_clicked(move |_| {
+        let direcao = estado.direcao.clone();
+        direcao.connect_clicked(move |_| {
             estado.decrescente.set(!estado.decrescente.get());
             estado.atualizar_icone_ordem();
             App::forcar_lista(&estado);
@@ -966,7 +969,8 @@ fn construir_ui(app: &adw::Application) {
     }
     {
         let estado = estado.clone();
-        estado.pausar.connect_toggled(move |botao| {
+        let pausar = estado.pausar.clone();
+        pausar.connect_toggled(move |botao| {
             let ativo = botao.is_active();
             let (icone, texto, dica) = if ativo {
                 (
@@ -997,7 +1001,8 @@ fn construir_ui(app: &adw::Application) {
     }
     {
         let estado = estado.clone();
-        estado.banner.connect_button_clicked(move |_| {
+        let banner = estado.banner.clone();
+        banner.connect_button_clicked(move |_| {
             App::iniciar_sessao(&estado);
         });
     }
