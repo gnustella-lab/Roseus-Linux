@@ -4,9 +4,9 @@ Todas as mudanças relevantes desta distribuição. O formato segue
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## [Não publicado]
+## [0.5.0] - 2026-12-13
 
-### Adicionado
+### Roseus Linux 0.5.0 — Centifolia
 
 - **Dynamic Island de notificações**: o sino no topo se expande para mostrar
   uma notificação por vez, com ações do Cinnamon, navegação e dispensa individual.

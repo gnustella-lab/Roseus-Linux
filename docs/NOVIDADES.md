@@ -3,8 +3,9 @@
 O que muda para quem usa a distro. Para o registro tecnico completo, veja o
 [CHANGELOG](https://github.com/gnustella-lab/Roseus-Linux/blob/main/CHANGELOG.md).
 
-## Em desenvolvimento
+## 0.5.0 — 13 de dezembro de 2026
 
+**Em uma frase:** o sino no alto da tela vira uma ilha que mostra as notificações.
 
 ### O que você vai notar
 - O sino no alto da tela cresce quando chega uma notificação e mostra o que aconteceu, com os botões da própria notificação.
