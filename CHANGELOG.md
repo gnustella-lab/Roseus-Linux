@@ -4,6 +4,15 @@ Todas as mudanças relevantes desta distribuição. O formato segue
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [Não publicado]
+
+### Adicionado
+
+- **Dynamic Island de notificações**: o sino no topo se expande para mostrar
+  uma notificação por vez, com ações do Cinnamon, navegação e dispensa individual.
+  O histórico da sessão e os atalhos Super+N e Shift+Super+C continuam disponíveis.
+  Shift+Super+N dá foco aos controles da ilha.
+
 ## [0.4.0] - 2026-12-12
 
 ### Roseus Linux 0.4.0 — Centifolia

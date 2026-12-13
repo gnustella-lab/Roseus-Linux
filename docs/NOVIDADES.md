@@ -3,6 +3,14 @@
 O que muda para quem usa a distro. Para o registro tecnico completo, veja o
 [CHANGELOG](https://github.com/gnustella-lab/Roseus-Linux/blob/main/CHANGELOG.md).
 
+## Em desenvolvimento
+
+
+### O que você vai notar
+- O sino no alto da tela cresce quando chega uma notificação e mostra o que aconteceu, com os botões da própria notificação.
+- Várias notificações ficam numa fila com setas; as urgentes não somem sozinhas.
+- Use **Shift + Super + N** para navegar na ilha pelo teclado. **Super + N** abre o histórico e **Shift + Super + C** limpa tudo.
+
 ## 0.4.0 — 12 de dezembro de 2026
 
 **Em uma frase:** o Boas-vindas, a Calculadora e o Monitor do Sistema ganharam novas interfaces e o visual rosa da Roseus.

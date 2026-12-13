@@ -1,0 +1,7 @@
+{
+  "uuid": "roseus-island@roseus",
+  "name": "Roseus Dynamic Island",
+  "description": "Ilha dinâmica de notificações no topo central do painel",
+  "role": "notifications",
+  "icon": "cs-notifications"
+}

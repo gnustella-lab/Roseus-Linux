@@ -1,0 +1,87 @@
+fuse: device not found, try 'modprobe fuse' first
+goa-daemon-Message: 11:15:01.314: goa-daemon version 3.54.5 starting
+shell pronto em 1s
+== 00 preparo: display-notifications=true (somente barramento isolado) ==
+'"{\\"display\\":true,\\"suppress\\":true,\\"keyFocus\\":\\"<Shift><Super>n\\",\\"expand\\":6}"'
+'"{\\"ilha\\":\\"oculta\\",\\"pill\\":\\"84x27\\",\\"historico\\":0,\\"atual\\":null,\\"timer\\":0,\\"menu\\":false,\\"popups\\":true,\\"anim\\":true}"'
+== 01 pill vazia ==
+'"{\\"ilha\\":\\"oculta\\",\\"pill\\":\\"84x27\\",\\"historico\\":0,\\"atual\\":null,\\"timer\\":0,\\"menu\\":false,\\"popups\\":true,\\"anim\\":true}"'
+shot island-98-01-pill-vazia
+== 02 notificacao comum (com quadro do tween) ==
+'"{\\"ilha\\":\\"745,0 430x110 r=22\\",\\"pill\\":\\"84x27\\",\\"historico\\":1,\\"atual\\":\\"Atualização disponível\\",\\"timer\\":437,\\"menu\\":false,\\"popups\\":true,\\"anim\\":true}"'
+shot island-98-02-comum
+== 03 notificacao com acoes ==
+'"{\\"ilha\\":\\"745,0 430x151 r=22\\",\\"pill\\":\\"84x27\\",\\"historico\\":2,\\"atual\\":\\"Nova mensagem\\",\\"timer\\":456,\\"menu\\":false,\\"popups\\":true,\\"anim\\":true}"'
+shot island-98-03-acoes
+== 03b acao real: clicar em Responder ==
+clique "Responder" em 843 121
+'"{\\"ilha\\":\\"oculta\\",\\"pill\\":\\"84x27\\",\\"historico\\":1,\\"atual\\":null,\\"timer\\":0,\\"menu\\":false,\\"popups\\":true,\\"anim\\":true}"'
+shot island-98-03b-apos-acao
+/org/freedesktop/Notifications: org.freedesktop.Notifications.ActionInvoked (uint32 2, 'reply')
+/org/freedesktop/Notifications: org.freedesktop.Notifications.NotificationClosed (uint32 2, uint32 2)
+== 04 urgente: nao recolhe sozinha ==
+'"{\\"ilha\\":\\"745,0 430x110 r=22\\",\\"pill\\":\\"84x27\\",\\"historico\\":2,\\"atual\\":\\"Bateria crítica\\",\\"timer\\":0,\\"menu\\":false,\\"popups\\":true,\\"anim\\":true}"'
+shot island-98-04-urgente
+depois de 8s:
+'"{\\"ilha\\":\\"745,0 430x110 r=22\\",\\"pill\\":\\"84x27\\",\\"historico\\":2,\\"atual\\":\\"Bateria crítica\\",\\"timer\\":0,\\"menu\\":false,\\"popups\\":true,\\"anim\\":true}"'
+== 05 historico pelo sino/atalho (Super+N) ==
+'"{\\"ilha\\":\\"oculta\\",\\"pill\\":\\"84x27\\",\\"historico\\":2,\\"atual\\":null,\\"timer\\":0,\\"menu\\":true,\\"popups\\":true,\\"anim\\":true}"'
+shot island-98-05-historico
+'"{\\"ilha\\":\\"oculta\\",\\"pill\\":\\"84x27\\",\\"historico\\":2,\\"atual\\":null,\\"timer\\":0,\\"menu\\":false,\\"popups\\":true,\\"anim\\":true}"'
+== 06 fila com navegacao ==
+'"{\\"ilha\\":\\"oculta\\",\\"pill\\":\\"84x27\\",\\"historico\\":0,\\"atual\\":null,\\"timer\\":0,\\"menu\\":false,\\"popups\\":true,\\"anim\\":true}"'
+'"{\\"ilha\\":\\"745,0 430x101 r=22\\",\\"pill\\":\\"84x27\\",\\"historico\\":3,\\"atual\\":\\"Terceira\\",\\"timer\\":562,\\"menu\\":false,\\"popups\\":true,\\"anim\\":true}"'
+shot island-98-06-fila
+clique "Notificação anterior" em 831 13
+'"{\\"ilha\\":\\"745,0 430x101 r=22\\",\\"pill\\":\\"84x27\\",\\"historico\\":3,\\"atual\\":\\"Segunda\\",\\"timer\\":573,\\"menu\\":false,\\"popups\\":true,\\"anim\\":true}"'
+shot island-98-06b-anterior
+== 07 hover pausa o timer ==
+ponteiro dentro da ilha; esperando 7s
+'"{\\"ilha\\":\\"745,0 430x110 r=22\\",\\"pill\\":\\"84x27\\",\\"historico\\":1,\\"atual\\":\\"Teste de hover\\",\\"timer\\":0,\\"menu\\":false,\\"popups\\":true,\\"anim\\":true}"'
+ponteiro fora; esperando 7s
+'"{\\"ilha\\":\\"oculta\\",\\"pill\\":\\"84x27\\",\\"historico\\":1,\\"atual\\":null,\\"timer\\":0,\\"menu\\":false,\\"popups\\":true,\\"anim\\":true}"'
+shot island-98-07-recolhida
+== 08 clique na ilha abre o historico ==
+'"{\\"ilha\\":\\"745,0 430x110 r=22\\",\\"pill\\":\\"84x27\\",\\"historico\\":2,\\"atual\\":\\"Clique na ilha\\",\\"timer\\":635,\\"menu\\":false,\\"popups\\":true,\\"anim\\":true}"'
+'"{\\"ilha\\":\\"oculta\\",\\"pill\\":\\"84x27\\",\\"historico\\":2,\\"atual\\":null,\\"timer\\":0,\\"menu\\":true,\\"popups\\":true,\\"anim\\":true}"'
+shot island-98-08-clique-historico
+'"{\\"ilha\\":\\"oculta\\",\\"pill\\":\\"84x27\\",\\"historico\\":2,\\"atual\\":null,\\"timer\\":0,\\"menu\\":false,\\"popups\\":true,\\"anim\\":true}"'
+== 09 dispensar uma so (botao fechar) ==
+'"{\\"ilha\\":\\"745,0 430x110 r=22\\",\\"pill\\":\\"84x27\\",\\"historico\\":3,\\"atual\\":\\"Dispensar\\",\\"timer\\":672,\\"menu\\":false,\\"popups\\":true,\\"anim\\":true}"'
+clique "Fechar notificação" em 1148 40
+'"{\\"ilha\\":\\"oculta\\",\\"pill\\":\\"84x27\\",\\"historico\\":2,\\"atual\\":null,\\"timer\\":0,\\"menu\\":false,\\"popups\\":true,\\"anim\\":true}"'
+shot island-98-09-apos-fechar
+== 10 limpar tudo (Shift+Super+C) ==
+'"{\\"ilha\\":\\"oculta\\",\\"pill\\":\\"84x27\\",\\"historico\\":0,\\"atual\\":null,\\"timer\\":0,\\"menu\\":false,\\"popups\\":true,\\"anim\\":true}"'
+shot island-98-10-limpo
+== 11 reducao de animacoes (Main.animations_enabled=false) ==
+'false'
+'"{\\"ilha\\":\\"745,0 430x133 r=22\\",\\"pill\\":\\"84x27\\",\\"historico\\":1,\\"atual\\":\\"Sem animação\\",\\"timer\\":0,\\"menu\\":false,\\"popups\\":true,\\"anim\\":false}"'
+'true'
+== 12 teclado: foco na ilha (Shift+Super+N), Tab, Enter, Escape ==
+'"{\\"ilha\\":\\"745,0 430x133 r=22\\",\\"pill\\":\\"84x27\\",\\"historico\\":1,\\"atual\\":\\"Foco por teclado\\",\\"timer\\":738,\\"menu\\":false,\\"popups\\":true,\\"anim\\":true}"'
+'"botoes focaveis: Abrir histórico de notificações, Notificação anterior, Próxima notificação, Fechar notificação"'
+'"{\\"foco\\":\\"Abrir histórico de notificações\\",\\"modal\\":1,\\"menu\\":false,\\"ilha\\":true}"'
+shot island-98-12-foco
+'"{\\"foco\\":\\"Fechar notificação\\",\\"modal\\":1,\\"menu\\":false,\\"ilha\\":true}"'
+'"{\\"foco\\":\\"Meta_Stage\\",\\"modal\\":0,\\"menu\\":false,\\"ilha\\":false}"'
+'"{\\"ilha\\":\\"oculta\\",\\"pill\\":\\"84x27\\",\\"historico\\":0,\\"atual\\":null,\\"timer\\":0,\\"menu\\":false,\\"popups\\":true,\\"anim\\":true}"'
+shot island-98-12-menu-teclado
+'"{\\"foco\\":\\"Meta_Stage\\",\\"modal\\":0,\\"menu\\":false,\\"ilha\\":false}"'
+'"{\\"ilha\\":\\"oculta\\",\\"pill\\":\\"84x27\\",\\"historico\\":0,\\"atual\\":null,\\"timer\\":0,\\"menu\\":false,\\"popups\\":true,\\"anim\\":true}"'
+== 12b D-Bus com display-notifications=false (historico sem ilha) ==
+'"{\\"ilha\\":\\"oculta\\",\\"pill\\":\\"84x27\\",\\"historico\\":0,\\"atual\\":null,\\"timer\\":0,\\"menu\\":false,\\"popups\\":false,\\"anim\\":true}"'
+'"{"ilha":"oculta","pill":"84x27","historico":1,"atual":null,"timer":0,"menu":false,"popups":false,"anim":true}"'
+historico cresceu: 0 -> 1
+shot island-98-12b-dbus-historico
+== 12c substituir a mesma notificacao pelo ID ==
+'"{\\"ilha\\":\\"oculta\\",\\"pill\\":\\"84x27\\",\\"historico\\":1,\\"atual\\":null,\\"timer\\":0,\\"menu\\":false,\\"popups\\":false,\\"anim\\":true}"'
+shot island-98-12c-dbus-substituida
+historico preservado na substituicao: 1
+== 12d fechar pelo ID ==
+'"{\\"ilha\\":\\"oculta\\",\\"pill\\":\\"84x27\\",\\"historico\\":0,\\"atual\\":null,\\"timer\\":0,\\"menu\\":false,\\"popups\\":false,\\"anim\\":true}"'
+shot island-98-12d-dbus-fechada
+historico depois do CloseNotification: 0
+== conversoes de frames (fim) ==
+== resumo: 0 falha(s) ==
+A connection to the bus can't be made

@@ -57,13 +57,10 @@ button-layout=':minimize,maximize,close'
 num-workspaces=2
 
 [org/cinnamon]
-# Dois painéis: dock inferior (1) e pill superior (2). O pill tem só o sino
-# no centro; os atalhos de espaço de trabalho seguem no wm, sem depender do
-# applet workspace-switcher.
+# Dock de 56px embaixo; no topo, só a ilha de notificações de 27px.
+# Os espaços de trabalho continuam acessíveis pelos atalhos do WM.
 panels-enabled=['1:0:bottom', '2:0:top']
 panels-height=['1:56', '2:27']
-# Sino no topo centro (pill de 27px), no lugar do workspace-switcher. Uma unica
-# instancia: a de baixo foi removida para nao duplicar notificacoes.
 panel-zone-icon-sizes='[{"panelId":1,"left":34,"center":34,"right":22},{"panelId":2,"left":16,"center":18,"right":16}]'
-enabled-applets=['panel1:left:0:menu@cinnamon.org', 'panel1:center:0:grouped-window-list@cinnamon.org', 'panel1:right:0:systray@cinnamon.org', 'panel1:right:1:xapp-status@cinnamon.org', 'panel1:right:2:printers@cinnamon.org', 'panel1:right:3:removable-drives@cinnamon.org', 'panel1:right:4:keyboard@cinnamon.org', 'panel1:right:5:network@cinnamon.org', 'panel1:right:6:sound@cinnamon.org', 'panel1:right:7:power@cinnamon.org', 'panel1:right:8:calendar@cinnamon.org', 'panel2:center:0:notifications@cinnamon.org']
+enabled-applets=['panel1:left:0:menu@cinnamon.org', 'panel1:center:0:grouped-window-list@cinnamon.org', 'panel1:right:0:systray@cinnamon.org', 'panel1:right:1:xapp-status@cinnamon.org', 'panel1:right:2:printers@cinnamon.org', 'panel1:right:3:removable-drives@cinnamon.org', 'panel1:right:4:keyboard@cinnamon.org', 'panel1:right:5:network@cinnamon.org', 'panel1:right:6:sound@cinnamon.org', 'panel1:right:7:power@cinnamon.org', 'panel1:right:8:calendar@cinnamon.org', 'panel2:center:0:roseus-island@roseus']
 favorite-apps=['org.roseus.Welcome.desktop', 'com.flectar.mail.desktop', 'org.roseus.Calculator.desktop', 'helium.desktop', 'org.gnome.Terminal.desktop', 'nemo.desktop', 'org.gnome.Software.desktop', 'cinnamon-settings.desktop', 'org.roseus.Monitor.desktop', 'org.gnome.DiskUtility.desktop']

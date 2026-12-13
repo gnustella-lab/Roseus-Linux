@@ -1,0 +1,68 @@
+{
+    "section1": {
+        "type": "section",
+        "description": "Comportamento"
+    },
+    "suppressPopups": {
+        "type": "switch",
+        "default": true,
+        "description": "Suprimir popups do sistema",
+        "tooltip": "Substitui o banner do sistema pela ilha apenas quando os popups do sistema estão habilitados; com eles desligados, nada é interceptado."
+    },
+    "ignoreTransientNotifications": {
+        "type": "switch",
+        "default": true,
+        "description": "Ignorar notificações transitórias",
+        "tooltip": "Notificações transitórias (volume, brilho etc.) não são gravadas no histórico, mas ainda aparecem temporariamente na ilha."
+    },
+    "expandSeconds": {
+        "type": "spinbutton",
+        "default": 6,
+        "min": 2,
+        "max": 60,
+        "step": 1,
+        "units": "s",
+        "description": "Tempo de expansão",
+        "tooltip": "Segundos que a ilha permanece aberta antes de recolher."
+    },
+    "section2": {
+        "type": "section",
+        "description": "Exibição"
+    },
+    "showNotificationCount": {
+        "type": "switch",
+        "default": true,
+        "description": "Mostrar contagem de notificações"
+    },
+    "section3": {
+        "type": "section",
+        "description": "Atalhos de teclado"
+    },
+    "keyOpen": {
+        "type": "keybinding",
+        "default": "<Super>n",
+        "description": "Abrir notificações",
+        "tooltip": "Atalho para abrir o histórico de notificações."
+    },
+    "keyFocus": {
+        "type": "keybinding",
+        "default": "<Shift><Super>n",
+        "description": "Focar a ilha",
+        "tooltip": "Move o foco para os controles da ilha aberta. Se estiver recolhida, abre o histórico."
+    },
+    "keyClear": {
+        "type": "keybinding",
+        "default": "<Shift><Super>c",
+        "description": "Limpar notificações",
+        "tooltip": "Atalho para limpar todas as notificações."
+    },
+    "section4": {
+        "type": "section",
+        "description": ""
+    },
+    "btnSystemSettings": {
+        "type": "button",
+        "description": "Abrir configurações de notificações",
+        "callback": "on_btn_open_system_settings_clicked"
+    }
+}

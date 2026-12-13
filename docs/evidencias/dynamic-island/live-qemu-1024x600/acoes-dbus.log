@@ -1,0 +1,4 @@
+Monitoring signals from all objects owned by org.freedesktop.Notifications
+The name org.freedesktop.Notifications is owned by :1.44
+/org/freedesktop/Notifications: org.freedesktop.Notifications.ActionInvoked (uint32 2, 'reply')
+/org/freedesktop/Notifications: org.freedesktop.Notifications.NotificationClosed (uint32 2, uint32 2)

@@ -1194,6 +1194,167 @@ StScrollBar StButton#hhandle {
       color: @CREAM@;
       background-color: @ROSE_DEEP@; }
 
+/* --- Ilha de notificacoes (applet roseus-island@roseus) ------------------ */
+/* A ilha morfa a partir da pill do sino no painel superior: mesmo fundo,
+   mesma borda, mesmo raio inferior. Diferente da pill, ela cobre janelas,
+   entao o fundo e opaco (o St do Cinnamon 6.4 nao tem backdrop-filter).
+   So o tema define o visual; o applet apenas troca classes e o raio inferior
+   via style inline durante o tween. */
+
+.roseus-island {
+  background-color: @SURFACE@;
+  color: @CREAM@;
+  border: 1px solid rgba(@CREAM_RGB@, 0.14);
+  border-top-width: 0;
+  border-radius: 0 0 10px 10px;
+  box-shadow: 0 18px 44px 2px rgba(@PLUM_DARK_RGB@, 0.62);
+  padding: 0; }
+
+/* O St 6.4 aceita uma sombra por declaracao (parse_shadow_property ignora a
+   segunda e loga aviso): o estado critico troca a sombra por uma rosada. */
+.roseus-island-critical {
+  border-color: rgba(@ROSE_RGB@, 0.55);
+  box-shadow: 0 18px 44px 2px rgba(@ROSE_DEEP_RGB@, 0.78); }
+
+.roseus-island-clip {
+  background-color: transparent;
+  border: none;
+  padding: 0; }
+
+.roseus-island-content {
+  padding: 0 14px 14px 14px;
+  spacing: 0; }
+
+.roseus-island-header {
+  height: 27px;
+  spacing: 8px; }
+
+/* Linha interna do cabecalho (sino + titulo): o spacing vive aqui, nao mais
+   no style inline que o applet criava. */
+.roseus-island-heading {
+  spacing: 8px; }
+
+/* Botao do cabecalho (sino + nome do app): abre o historico por clique ou teclado. */
+.roseus-island-header-button {
+  padding: 0 6px 0 0;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: @CREAM@; }
+  .roseus-island-header-button:hover {
+    background-color: rgba(@ROSE_RGB@, 0.10); }
+
+.roseus-island-bell {
+  color: @MUTED@;
+  icon-size: 16px; }
+
+.roseus-island-title {
+  font-weight: bold;
+  color: @CREAM@;
+  font-size: 0.9em; }
+
+.roseus-island-nav {
+  spacing: 4px; }
+
+.roseus-island-nav-button {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: @MUTED@; }
+  .roseus-island-nav-button:hover,
+  .roseus-island-nav-button:focus {
+    color: @ROSE_LIGHT@;
+    background-color: rgba(@ROSE_RGB@, 0.14); }
+  .roseus-island-nav-button:active {
+    background-color: @ROSE_DEEP@;
+    color: @CREAM@; }
+
+.roseus-island-indicator {
+  color: @MUTED@;
+  font-size: 0.85em;
+  font-weight: bold;
+  padding: 0 4px; }
+
+.roseus-island-body {
+  spacing: 0; }
+
+.roseus-island-time {
+  color: @MUTED@;
+  font-size: 0.85em; }
+
+.roseus-island-close {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: @MUTED@; }
+  .roseus-island-close:hover,
+  .roseus-island-close:focus {
+    color: @ROSE_LIGHT@;
+    background-color: rgba(@ROSE_RGB@, 0.14); }
+
+/* A notificacao dentro da ilha perde a aparencia de popup quadrado: quem
+   desenha a forma agora e o ator .roseus-island. A largura fica por conta do
+   applet (JS), por isso nao ha width aqui. */
+.roseus-island #notification {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0;
+  color: @CREAM@;
+  spacing-rows: 8px;
+  spacing-columns: 10px; }
+  .roseus-island #notification.multi-line-notification {
+    padding-bottom: 0;
+    color: @CREAM@; }
+
+.roseus-island #notification-body {
+  spacing: 4px; }
+  .roseus-island #notification-body StLabel {
+    color: @CREAM@; }
+
+.roseus-island #notification-scrollview {
+  max-height: 4.6em; }
+
+.roseus-island #notification-actions {
+  spacing: 8px;
+  border-top: 1px solid rgba(@CREAM_RGB@, 0.08);
+  padding-top: 10px; }
+
+.roseus-island .notification-button {
+  padding: 6px 14px;
+  border-radius: 9999px;
+  border: 1px solid rgba(@ROSE_RGB@, 0.35);
+  background-color: rgba(@ROSE_RGB@, 0.10);
+  color: @CREAM@; }
+  .roseus-island .notification-button:hover,
+  .roseus-island .notification-button:focus {
+    background-color: rgba(@ROSE_RGB@, 0.22);
+    border-color: @ROSE@; }
+  .roseus-island .notification-button:active {
+    background-color: @ROSE_DEEP@; }
+
+.roseus-island .notification-icon-button {
+  padding: 6px;
+  border-radius: 9999px;
+  color: @MUTED@;
+  background-color: transparent;
+  border-color: transparent; }
+  .roseus-island .notification-icon-button:hover,
+  .roseus-island .notification-icon-button:focus {
+    color: @ROSE_LIGHT@;
+    background-color: rgba(@ROSE_RGB@, 0.14); }
+
+.roseus-island StButton:focus {
+  border-color: @ROSE_LIGHT@;
+  box-shadow: 0 0 0 2px rgba(@ROSE_RGB@, 0.35); }
+
 /* --- OSD de teclas de midia ---------------------------------------------- */
 
 .media-keys-osd {
@@ -1337,6 +1498,38 @@ StScrollBar StButton#hhandle {
   .panel-top .panelCenter .applet-box:checked {
     background-color: rgba(@ROSE_RGB@, 0.16);
     border-color: rgba(@ROSE_RGB@, 0.42); }
+
+/* Pill do sino (classe que o applet poe na this.actor). O painel tem 27px:
+   a pill ocupa os 27 sem margem vertical. A largura minima de 64px e a mesma
+   do fallback _pillRect do applet: o sino vazio (47) e os contadores de 1 a 3
+   digitos (61/63/64) passam a medir 64, entao a pill e a ilha nao pulam mais.
+   O sino do painel tem 27px (icone do applet); com 17px a esquerda e 4px a
+   direita sobra 1px de borda de cada lado e o sino fica no centro (o ator nao
+   distribui folga no eixo horizontal). O contador ocupa a margem da direita,
+   com gap de 5px. Borda, raio e sombra sao os mesmos da ilha expandida. */
+/* No St, height/min-height sao a caixa de conteudo: com a borda inferior de
+   1px, 26px de conteudo dao os 27px do painel. */
+.panel-top .panelCenter .roseus-island-pill {
+  height: 26px;
+  min-height: 26px;
+  min-width: 64px;
+  margin: 0;
+  padding: 0 9px;
+  spacing: 5px;
+  color: @CREAM@;
+  background-color: rgba(@SURFACE_RGB@, 0.74);
+  border: 1px solid rgba(@CREAM_RGB@, 0.14);
+  border-top-width: 0;
+  border-radius: 0 0 10px 10px;
+  box-shadow: 0 6px 18px rgba(@PLUM_DARK_RGB@, 0.32); }
+  /* Foco de teclado (Shift+Super+N): anel interno para nao ser cortado pelo
+     topo do painel, com o mesmo par borda/rosa dos botoes do tema. */
+  .panel-top .panelCenter .roseus-island-pill:focus {
+    background-color: rgba(@ROSE_RGB@, 0.16);
+    border-color: @ROSE_DEEP@;
+    box-shadow: inset 0 0 0 1px @ROSE_DEEP@; }
+  .panel-top .panelCenter .roseus-island-pill:highlight {
+    background-color: rgba(@ROSE_DEEP_RGB@, 0.55); }
 
 /* Dock inferior: capsula flutuante de 18px de raio. */
 .panel-bottom {

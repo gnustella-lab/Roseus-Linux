@@ -1,0 +1,5 @@
+(cinnamon:198158): mutter-WARNING **: 11:15:01.009: Failed to use linear monitor configuration: Invalid mode 1920x1080 (-nan) for monitor 'unknown unknown'
+(cinnamon:198158): mutter-WARNING **: 11:15:01.009: Failed to use fallback monitor configuration: Invalid mode 1920x1080 (-nan) for monitor 'unknown unknown'
+(cinnamon:198158): XApp-WARNING **: 11:15:01.438: Could not spawn StatusNotifier watcher (xapp-sn-watcher): Failed to execute child process “/usr/lib/x86_64-linux-gnu/xapps/xapp-sn-watcher” (Arquivo ou diretório inexistente)
+(cinnamon:198158): XApp-WARNING **: 11:15:01.438: Support will be limited to native XAppStatusIcons only
+Cjs-Message: 11:15:01.460: JS LOG: [LookingGlass/info] Loaded applet roseus-island@roseus in 28 ms
