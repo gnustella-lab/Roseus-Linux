@@ -5,9 +5,10 @@
 # outro: a divisão não é estética, é o que impede o sistema instalado de herdar
 # o modo live.
 #
-# Equivale a overlay/package-lists/20-roseus-live.list.chroot menos os cinco
-# pacotes que ficam em Recommends (calamares, live-boot, live-config,
-# live-config-systemd, live-tools). Todo o resto — disco, criptografia,
+# Equivale a overlay/package-lists/20-roseus-live.list.chroot menos os seis
+# pacotes que ficam em Recommends (calamares, roseus-setup, live-boot,
+# live-config, live-config-systemd, live-tools). Todo o resto — disco,
+# criptografia,
 # LVM/RAID, initramfs, kernel e GRUB — permanece no sistema instalado e por
 # isso é Depends.
 #
@@ -38,7 +39,11 @@
 # autoremove não tem o que purgar. Verificado no mesmo teste: sobra
 # `meta-soft install ok installed` e o autoremove devolve "0 a serem removidos".
 #
-# A imagem live continua recebendo os cinco: o apt instala Recommends por
+# O roseus-setup (instalador próprio) também fica em Recommends por decisão
+# do contrato do instalador, ao lado de calamares até o cutover. Ele não está
+# no try_remove do Calamares, então permanece no sistema instalado.
+#
+# A imagem live continua recebendo os seis: o apt instala Recommends por
 # padrão e auto/config usa --apt-recommends true.
 
 sudo

@@ -2,7 +2,10 @@
 #
 # Este arquivo é o campo Recommends. O apt instala Recommends por padrão e
 # auto/config passa --apt-recommends true, então a imagem live recebe estes
-# cinco pacotes exatamente como recebia pela lista 20-roseus-live.list.chroot.
+# seis pacotes exatamente como recebia pela lista 20-roseus-live.list.chroot.
+# roseus-setup é o instalador próprio da Roseus e fica aqui ao lado de
+# calamares até o cutover (Onda 3); não está no try_remove do Calamares, então
+# continua presente no sistema instalado.
 #
 # Eles NÃO podem estar em Depends. O `try_remove` do módulo `packages` do
 # Calamares (overlay/includes.chroot/etc/calamares/modules/packages.conf) tenta
@@ -21,6 +24,7 @@
 # precisam voltar a uma package-list explícita (ou o instalador some da ISO).
 
 calamares
+roseus-setup
 live-boot
 live-config
 live-config-systemd

@@ -1,0 +1,14 @@
+[package]
+name = "setup-engine"
+version = "0.5.1"
+edition = "2021"
+rust-version = "1.85"
+description = "Motor privilegiado do instalador Roseus"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "roseus-setup-engine"
+path = "src/main.rs"
+
+[dependencies]

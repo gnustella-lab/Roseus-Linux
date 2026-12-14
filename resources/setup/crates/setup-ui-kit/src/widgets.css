@@ -1,0 +1,224 @@
+/* Widgets do instalador Roseus.
+ *
+ * Sem cores literais: todas as cores vêm dos tokens definidos em theme.rs
+ * (@ROSE, @INK, @TEXT, @BG_*, @GREEN, @AMBER, @CORAL, @RED, ...).
+ *
+ * Classes base já fornecidas por theme.rs e reutilizadas pelo kit:
+ * .setup-card, .setup-log, .setup-field-error, .setup-mono e os botões
+ * .setup-primary / .setup-secondary / .setup-destructive.
+ * Este arquivo define apenas as classes específicas dos widgets.
+ */
+
+/* ---- página --------------------------------------------------------- */
+.setup-page {
+  background-color: @BG_WINDOW;
+}
+
+.setup-page-title {
+  font-size: 1.7em;
+  font-weight: 800;
+  color: @TEXT;
+}
+
+.setup-page-subtitle {
+  color: @TEXT_2;
+  font-size: 1.0em;
+}
+
+.setup-page-footer {
+  background-color: @BG_CHROME;
+  border-top: 1px solid alpha(@TEXT, 0.08);
+}
+
+/* ---- step rail ------------------------------------------------------ */
+.setup-steps {
+  padding: 2px 0;
+}
+
+.setup-step {
+  padding: 3px 0;
+}
+
+.setup-step-marker {
+  min-width: 22px;
+  min-height: 22px;
+  border-radius: 999px;
+  border: 1px solid alpha(@TEXT, 0.14);
+  background-color: alpha(@TEXT, 0.05);
+  color: @TEXT_3;
+  font-size: 0.78em;
+  font-weight: 700;
+}
+
+.setup-step-title {
+  font-weight: 600;
+  color: @TEXT_2;
+}
+
+.setup-step-subtitle {
+  color: @TEXT_3;
+  font-size: 0.84em;
+}
+
+.setup-step-marker.setup-step-pending {
+  background-color: alpha(@TEXT, 0.05);
+  border-color: alpha(@TEXT, 0.14);
+  color: @TEXT_3;
+}
+
+.setup-step-title.setup-step-pending {
+  color: @TEXT_2;
+}
+
+.setup-step-marker.setup-step-current {
+  background-color: alpha(@ROSE, 0.18);
+  border-color: @ROSE;
+  color: @ROSE_SOFT;
+}
+
+.setup-step-title.setup-step-current {
+  color: @CREAM;
+}
+
+.setup-step-marker.setup-step-done {
+  background-color: alpha(@GREEN, 0.16);
+  border-color: @GREEN;
+  color: @GREEN;
+}
+
+.setup-step-title.setup-step-done {
+  color: @TEXT;
+}
+
+.setup-step-marker.setup-step-error {
+  background-color: alpha(@RED, 0.18);
+  border-color: @CORAL;
+  color: @CORAL;
+}
+
+.setup-step-title.setup-step-error {
+  color: @CORAL;
+}
+
+/* ---- cards ---------------------------------------------------------- */
+.setup-card-title {
+  font-weight: 700;
+  color: @CREAM;
+}
+
+.setup-card-subtitle {
+  color: @TEXT_2;
+  font-size: 0.9em;
+}
+
+/* ---- callouts / avisos --------------------------------------------- */
+.setup-callout {
+  background-color: alpha(@TEXT, 0.035);
+  border: 1px solid alpha(@TEXT, 0.09);
+  border-left-width: 3px;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.setup-callout-title {
+  font-weight: 700;
+  color: @TEXT;
+}
+
+.setup-callout-body {
+  color: @TEXT_2;
+}
+
+.setup-callout-info {
+  background-color: alpha(@ROSE, 0.07);
+  border-color: alpha(@ROSE, 0.20);
+  border-left-color: @ROSE;
+}
+
+.setup-callout-warn {
+  background-color: alpha(@AMBER, 0.08);
+  border-color: alpha(@AMBER, 0.24);
+  border-left-color: @AMBER;
+}
+
+.setup-callout-danger {
+  background-color: alpha(@RED, 0.10);
+  border-color: alpha(@CORAL, 0.30);
+  border-left-color: @CORAL;
+}
+
+.setup-callout-success {
+  background-color: alpha(@GREEN, 0.08);
+  border-color: alpha(@GREEN, 0.24);
+  border-left-color: @GREEN;
+}
+
+/* ---- campos --------------------------------------------------------- */
+.setup-field-label {
+  color: @TEXT_2;
+  font-size: 0.88em;
+  font-weight: 600;
+}
+
+entry.setup-entry {
+  background-color: @BG_FIELD;
+  color: @TEXT;
+  border: 1px solid alpha(@TEXT, 0.10);
+  border-radius: 8px;
+  padding: 7px 10px;
+}
+
+entry.setup-entry:focus {
+  border-color: alpha(@ROSE, 0.65);
+  box-shadow: 0 0 0 1px alpha(@ROSE, 0.35);
+}
+
+entry.setup-entry.setup-field-error {
+  border-color: @CORAL;
+  box-shadow: 0 0 0 1px alpha(@CORAL, 0.30);
+}
+
+button.setup-password-toggle {
+  background-image: none;
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  color: @ROSE_SOFT;
+  font-weight: 600;
+  padding: 6px 8px;
+}
+
+button.setup-password-toggle:hover {
+  background-color: alpha(@ROSE, 0.10);
+  color: @ROSE_SOFT;
+}
+
+/* ---- progresso ------------------------------------------------------ */
+.setup-progress-label {
+  color: @TEXT;
+  font-weight: 600;
+}
+
+.setup-progress-percent {
+  color: @TEXT_2;
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: 0.86em;
+}
+
+progressbar.setup-progress-bar > trough {
+  background-color: @BG_FIELD;
+  border-radius: 999px;
+  min-height: 6px;
+}
+
+progressbar.setup-progress-bar > trough > progress {
+  background-color: @ROSE;
+  border-radius: 999px;
+}
+
+/* ---- log ------------------------------------------------------------ */
+.setup-log-line {
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: 0.86em;
+  color: @TEXT_2;
+}

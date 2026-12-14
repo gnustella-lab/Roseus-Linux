@@ -1,0 +1,221 @@
+/* Roseus Design Pack — design tokens
+   All dimensions are tuned for a 1440px artboard (0.6× the 2400px source concepts). */
+
+@font-face {
+  font-family: "Inter";
+  src: url("../assets/fonts/inter-400.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("../assets/fonts/inter-500.woff2") format("woff2");
+  font-weight: 500; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("../assets/fonts/inter-600.woff2") format("woff2");
+  font-weight: 600; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("../assets/fonts/inter-700.woff2") format("woff2");
+  font-weight: 700; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../assets/fonts/jetbrains-mono-400.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../assets/fonts/jetbrains-mono-500.woff2") format("woff2");
+  font-weight: 500; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../assets/fonts/jetbrains-mono-600.woff2") format("woff2");
+  font-weight: 600; font-style: normal; font-display: swap;
+}
+
+:root {
+  /* Type */
+  --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --fs-9: 9px;
+  --fs-10: 10px;
+  --fs-11: 11px;
+  --fs-12: 12px;
+  --fs-13: 13px;
+  --fs-14: 14px;
+  --fs-15: 15px;
+  --fs-17: 17px;
+  --fs-20: 20px;
+  --fs-24: 24px;
+  --fs-28: 28px;
+  --fs-32: 32px;
+  --fs-38: 38px;
+  --fs-44: 44px;
+  --fs-56: 56px;
+
+  --lh-tight: 1.12;
+  --lh-ui: 1.32;
+  --lh-body: 1.55;
+  --tracking-tight: -0.035em;
+  --tracking-display: -0.025em;
+  --tracking-ui: -0.008em;
+  --tracking-wide: 0.05em;
+
+  /* Brand — rosa da marca Roseus Linux (substitui o laranja do pack original) */
+  --roseus-rose: #e978a0;
+  --roseus-rose-strong: #a83e63;
+  --roseus-rose-soft: #f2a0ba;
+  --roseus-ink: #0e0e10;
+  --roseus-paper: #f7f3ed;
+  --roseus-cream: #fbf8f2;
+
+  /* Aliases legados do nome antigo (depreciados; apontam para o rosa) */
+  --roseus-orange: var(--roseus-rose);
+  --roseus-orange-strong: var(--roseus-rose-strong);
+  --roseus-orange-soft: var(--roseus-rose-soft);
+
+  /* Semantic accents */
+  --blue: #0a84ff;
+  --blue-soft: #5aa9ff;
+  --violet: #7c5cff;
+  --violet-soft: #9b84ff;
+  --teal: #12b5a5;
+  --green: #34c759;
+  --amber: #ffb224;
+  --coral: #ff5a5f;
+  --pink: #f06a9b;
+  --red: #ff453a;
+  --mint: #63e6be;
+
+  /* Semânticos AA sobre superfícies escuras (misturas dos acentos com --text) */
+  --error-fg: #fa827b;
+  --warning-fg: #fbc663;
+  --success-fg: #6dd488;
+
+  /* Radii */
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 10px;
+  --r-xl: 12px;
+  --r-2xl: 14px;
+  --r-window: 16px;
+  --r-dock: 18px;
+  --r-pill: 999px;
+
+  /* Spacing */
+  --s-2: 2px;
+  --s-4: 4px;
+  --s-6: 6px;
+  --s-8: 8px;
+  --s-10: 10px;
+  --s-12: 12px;
+  --s-14: 14px;
+  --s-16: 16px;
+  --s-20: 20px;
+  --s-24: 24px;
+  --s-28: 28px;
+  --s-32: 32px;
+  --s-40: 40px;
+  --s-48: 48px;
+
+  /* Materials */
+  --blur-glass: 28px;
+  --blur-panel: 20px;
+  --sat-glass: 1.35;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --dur-fast: 120ms;
+  --dur-base: 180ms;
+  --dur-slow: 320ms;
+
+  --accent: var(--blue);
+}
+
+/* Light appearance */
+.theme-light {
+  --bg-window: #f2f3f5;
+  --bg-chrome: #eceef2;
+  --bg-content: #ffffff;
+  --bg-sidebar: #eceef2;
+  --bg-card: #ffffff;
+  --bg-field: #e9eaee;
+  --bg-elevated: #ffffff;
+  --bg-hover: #e5e7eb;
+  --bg-selected: #dadce0;
+  --bg-inverse: #1d1d1f;
+
+  --text: #1d1d1f;
+  --text-2: #6e6e73;
+  --text-3: #9a9aa1;
+  --text-4: #b9b9bf;
+  --text-inverse: #f5f5f7;
+
+  --separator: rgba(0, 0, 0, 0.075);
+  --border: rgba(0, 0, 0, 0.09);
+  --border-strong: rgba(0, 0, 0, 0.16);
+  --highlight: rgba(255, 255, 255, 0.78);
+  --overlay: rgba(0, 0, 0, 0.28);
+
+  --glass: rgba(247, 248, 250, 0.78);
+  --glass-strong: rgba(252, 252, 254, 0.92);
+  --float-bg: rgba(250, 250, 252, 0.9);
+  --win-bar: var(--bg-chrome);
+
+  --shadow-window: 0 26px 70px rgba(22, 18, 30, 0.28), 0 4px 18px rgba(22, 18, 30, 0.12);
+  --shadow-card: 0 8px 22px rgba(22, 18, 30, 0.08);
+  --shadow-pop: 0 14px 34px rgba(22, 18, 30, 0.18);
+  --tooltip-bg: #1d1d1f;
+  --tooltip-text: #ffffff;
+  --icon-muted: rgba(60, 60, 67, 0.6);
+
+  color: var(--text);
+}
+
+/* Dark appearance */
+.theme-dark {
+  --bg-window: #24262a;
+  --bg-chrome: #232428;
+  --bg-content: #212327;
+  --bg-sidebar: #1f2125;
+  --bg-card: #34363b;
+  --bg-field: #303238;
+  --bg-elevated: #383a40;
+  --bg-hover: #2c2e33;
+  --bg-selected: #3b3e45;
+  --bg-inverse: #f2f3f5;
+
+  --text: #f2f3f5;
+  --text-2: #9a9ca3;
+  --text-3: #70727a;
+  --text-4: #55575e;
+  --text-inverse: #1d1d1f;
+
+  --separator: rgba(255, 255, 255, 0.075);
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --highlight: rgba(255, 255, 255, 0.1);
+  --overlay: rgba(0, 0, 0, 0.45);
+
+  --glass: rgba(30, 32, 36, 0.74);
+  --glass-strong: rgba(34, 36, 41, 0.9);
+  --float-bg: rgba(38, 40, 45, 0.9);
+  --win-bar: var(--bg-chrome);
+
+  --shadow-window: 0 30px 80px rgba(0, 0, 0, 0.55), 0 4px 20px rgba(0, 0, 0, 0.3);
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.25);
+  --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.42);
+  --tooltip-bg: #f2f3f5;
+  --tooltip-text: #1d1d1f;
+  --icon-muted: rgba(235, 235, 245, 0.6);
+
+  color: var(--text);
+}
