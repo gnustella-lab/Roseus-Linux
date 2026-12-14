@@ -402,6 +402,23 @@ for chave in 'export QT_QPA_PLATFORMTHEME=qt5ct' 'export SAL_USE_VCLPLUGIN=gtk3'
 	fi
 done
 
+# --- branding do Calamares: mesma paleta nas telas do instalador --------
+# O instalador tambem e vitrine do produto: o laranja antigo nao pode voltar
+# no SidebarBackgroundCurrent (aba ativa) nem nos slides. -I ignora os PNG,
+# que sao binarios e nao carregam hexadecimal de texto.
+CALAMARES=overlay/includes.chroot/usr/share/calamares/branding
+if [ -d "$CALAMARES" ]; then
+	legado=0
+	while IFS= read -r f; do
+		[ -z "$f" ] && continue
+		erro "$f" "ainda usa o laranja legado; o acento novo e #e978a0"
+		legado=1
+	done < <(grep -r -l -I -i -E '#(ff6a2b|f25a18|ff8a57)' "$CALAMARES")
+	[ "$legado" -eq 0 ] && printf 'ok    branding do Calamares sem laranja legado\n'
+else
+	erro "$CALAMARES" "ausente: o instalador cai no branding padrao do Calamares"
+fi
+
 # Os pacotes que fazem as configs valerem precisam estar no metapacote.
 PKGS=resources/metapackages/roseus-desktop/packages
 for pacote in qt5ct qt6ct; do

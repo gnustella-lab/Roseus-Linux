@@ -16,21 +16,24 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-PLUM_DARK = "#1a0f16"
-PLUM = "#3a1d2d"
-ROSE_DEEP = "#8e2f5a"
+# Paleta espelhada de scripts/gen-theme.py — os dois arquivos tem de casar,
+# senao o SVG/PNG do tema fica de outra cor que o cinnamon.css. Ao mexer num,
+# mexa no outro e rode `make theme`.
+PLUM_DARK = "#101114"
+PLUM = "#1b1d21"
+ROSE_DEEP = "#a83e63"
 ROSE = "#e978a0"
-ROSE_LIGHT = "#ffc4d6"
-CREAM = "#f7f0f2"
-MUTED = "#c4a0b2"
+ROSE_LIGHT = "#f2a0ba"
+CREAM = "#f2f3f5"
+MUTED = "#9a9ca3"
 
-# derivados por mistura (ver cabecalho de cinnamon.css)
-SURFACE = "#26141f"
-SURFACE_ALT = "#2f1825"
-FIELD = "#341a28"
-BORDER = "#5d2540"
-BORDER_STRONG = "#752a4c"
-ACCENT_HOVER = "#a23f69"
+# superficies neutras e bordas = SURFACE + branco (9% e 16%), como no pack
+SURFACE = "#222429"
+SURFACE_ALT = "#292c32"
+FIELD = "#2e3137"
+BORDER = "#36383c"
+BORDER_STRONG = "#45474b"
+ACCENT_HOVER = "#b8456e"
 
 SVG_HEAD = (
     '<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '

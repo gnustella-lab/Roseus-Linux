@@ -24,23 +24,47 @@ ASSETS_SCRIPT = ROOT / "resources/theme/gen-theme-assets.py"
 
 # --- tokens escuros: grafite com acento rosa (#e978a0) -----------
 # ROSE e o acento de marca; ROSE_DEEP e a versao escura usada como fundo de
-# selecao (CREAM sobre ele fica em 5.3:1). Nao ha laranja na paleta.
+# selecao (CREAM sobre ele fica em 5.4:1). Nao ha laranja na paleta.
+# CREAM e MUTED seguem o pack (--text / --text-2): CREAM fica em 17.0:1 sobre
+# PLUM_DARK e 14.0:1 sobre SURFACE; MUTED em 5.7:1 sobre SURFACE.
 PLUM_DARK = "#101114"
 PLUM = "#1b1d21"
 ROSE_DEEP = "#a83e63"
 ROSE = "#e978a0"
 ROSE_LIGHT = "#f2a0ba"
-CREAM = "#f4f1f3"
-MUTED = "#9aa0aa"
+CREAM = "#f2f3f5"
+MUTED = "#9a9ca3"
 
 # --- superficies, bordas e estados ----------------------------
+# As bordas sao misturas de branco sobre SURFACE (#222429), exatamente como os
+# rgba(255,255,255,.09/.16) do Roseus Design Pack:
+#   BORDER        = SURFACE + 9%  de branco = #36383c
+#   BORDER_STRONG = SURFACE + 16% de branco = #45474b (borda em foco)
+# Sao neutras de proposito: a borda so separa superficies; quem carrega o
+# acento e ROSE/ROSE_DEEP. Uma borda rosada puxava a superficie para o rosa e
+# sujava o cinza do pack.
 SURFACE = "#222429"
 SURFACE_ALT = "#292c32"
 FIELD = "#2e3137"
-BORDER = "#443a40"
-BORDER_STRONG = "#5d4a54"
+BORDER = "#36383c"
+BORDER_STRONG = "#45474b"
 ACCENT_HOVER = "#b8456e"
 ACCENT_ACTIVE = "#8e3454"
+
+# --- cores de sistema (as mesmas de scripts/gen-theme-gtk.py) --------------
+# BLUE e o azul do pack para selecao de texto e hover de link; o ink sobre ele
+# e PLUM_DARK (5.2:1). BLUE_SOFT e o tom do link normal, o que le em texto
+# (6.3:1 sobre SURFACE; BLUE puro fica em 4.3:1). ERROR_FG/WARNING_FG/SUCCESS_FG sao os
+# mixes AA que o GTK ja usa; RED/AMBER/GREEN ficam crus para barras e badges,
+# onde o tom puro e o que importa.
+BLUE = "#0a84ff"
+BLUE_SOFT = "#5aa9ff"
+RED = "#ff453a"
+AMBER = "#ffb224"
+GREEN = "#34c759"
+ERROR_FG = "#fa827b"
+WARNING_FG = "#fbc663"
+SUCCESS_FG = "#6dd488"
 
 INDEX_THEME = """\
 [Desktop Entry]
@@ -78,6 +102,14 @@ COLOR_TOKENS = {
     "@BORDER@": BORDER,
     "@ACCENT_HOVER@": ACCENT_HOVER,
     "@ACCENT_ACTIVE@": ACCENT_ACTIVE,
+    "@BLUE@": BLUE,
+    "@BLUE_SOFT@": BLUE_SOFT,
+    "@RED@": RED,
+    "@AMBER@": AMBER,
+    "@GREEN@": GREEN,
+    "@ERROR_FG@": ERROR_FG,
+    "@WARNING_FG@": WARNING_FG,
+    "@SUCCESS_FG@": SUCCESS_FG,
 }
 
 # Mesmas cores em "r, g, b" para os rgba() do CSS.
@@ -96,6 +128,11 @@ RGB_TOKENS = {
     "@BORDER_STRONG_RGB@": ", ".join(map(str, bytes.fromhex(BORDER_STRONG[1:]))),
     "@ACCENT_HOVER_RGB@": ", ".join(map(str, bytes.fromhex(ACCENT_HOVER[1:]))),
     "@ACCENT_ACTIVE_RGB@": ", ".join(map(str, bytes.fromhex(ACCENT_ACTIVE[1:]))),
+    "@BLUE_RGB@": ", ".join(map(str, bytes.fromhex(BLUE[1:]))),
+    "@BLUE_SOFT_RGB@": ", ".join(map(str, bytes.fromhex(BLUE_SOFT[1:]))),
+    "@ERROR_FG_RGB@": ", ".join(map(str, bytes.fromhex(ERROR_FG[1:]))),
+    "@WARNING_FG_RGB@": ", ".join(map(str, bytes.fromhex(WARNING_FG[1:]))),
+    "@SUCCESS_FG_RGB@": ", ".join(map(str, bytes.fromhex(SUCCESS_FG[1:]))),
 }
 
 

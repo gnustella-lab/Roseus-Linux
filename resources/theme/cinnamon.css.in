@@ -11,20 +11,32 @@
      MUTED       @MUTED@   texto secundario
 
    O acento e o rosa e978a0; nao existe laranja na paleta. Tons
-   intermediarios sao grafites levemente rosados, derivados desses sete:
+   intermediarios sao grafites neutros, derivados desses sete:
 
      SURFACE       @SURFACE@  painel/popup/menu
      SURFACE_ALT   @SURFACE_ALT@  rail do menu/submenu
      FIELD         @FIELD@  campo de texto
      HOVER         PLUM                         @PLUM@  hover neutro
-     BORDER        @BORDER@  borda neutra
-     BORDER_STRONG @BORDER_STRONG@  borda em foco
+     BORDER        @BORDER@  borda neutra (SURFACE + 9% de branco)
+     BORDER_STRONG @BORDER_STRONG@  borda em foco (SURFACE + 16% de branco)
      ACCENT_HOVER  @ACCENT_HOVER@
      ACCENT_ACTIVE @ACCENT_ACTIVE@
 
+   Cores de sistema, as mesmas do GTK (tokens do pack):
+     BLUE          @BLUE@  fundo de selecao de texto
+     BLUE_SOFT     @BLUE_SOFT@  link legivel em texto (BLUE puro fica 4.3:1)
+     ERROR_FG      @ERROR_FG@  erro (mix AA)
+     WARNING_FG    @WARNING_FG@  aviso (mix AA)
+     SUCCESS_FG    @SUCCESS_FG@  sucesso (mix AA)
+
+   As bordas sao neutras porque saem de branco com alfa sobre SURFACE; o
+   acento de marca fica so no rosa. Link e selecao de texto usam o azul do
+   pack, com PLUM_DARK como ink sobre o azul.
+
    Contraste (WCAG) do texto sobre os fundos usados aqui:
-     CREAM/PLUM_DARK 16.8  CREAM/SURFACE 13.8  CREAM/ROSE_DEEP 5.3
-     MUTED/SURFACE    5.9  ROSE/SURFACE   5.7  ROSE_LIGHT/PLUM 8.4
+     CREAM/PLUM_DARK 17.0  CREAM/SURFACE 14.0  CREAM/ROSE_DEEP 5.4
+     MUTED/SURFACE    5.7  ROSE/SURFACE   5.7  ROSE_LIGHT/PLUM 8.4
+     BLUE_SOFT/SURFACE 6.3  PLUM_DARK/BLUE 5.2
    Todos acima de 4.5:1 (AA para corpo de texto).
 
    Escrito para o Cinnamon 6.4 (trixie). O bloco appmenu-* e aditivo para o
@@ -110,7 +122,7 @@ stage {
   caret-color: @ROSE@;
   caret-size: 1px;
   selected-color: @PLUM_DARK@;
-  selection-background-color: @ROSE@; }
+  selection-background-color: @BLUE@; }
   #menu-search-entry:focus,
   .expo-workspaces-name-entry:focus,
   .prompt-dialog-password-entry:focus,
@@ -329,7 +341,7 @@ stage {
 #Tooltip,
 #LookingGlassDialog {
   color: @CREAM@;
-  background-color: rgba(@SURFACE_RGB@, 0.98);
+  background-color: rgba(@SURFACE_RGB@, 0.90);
   border: 1px solid @BORDER@;
   border-radius: 8px;
   text-align: center;
@@ -350,10 +362,10 @@ stage {
   spacing: 16px; }
 
 .switcher-list {
-  background-color: rgba(@SURFACE_RGB@, 0.98);
+  background-color: rgba(@SURFACE_RGB@, 0.90);
   border: 1px solid rgba(@CREAM_RGB@, 0.10);
   border-radius: 14px;
-  box-shadow: 0 14px 34px 2px rgba(@PLUM_DARK_RGB@, 0.72);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.42);
   padding: 18px; }
   .switcher-list-item-container {
     spacing: 12px; }
@@ -468,12 +480,12 @@ stage {
 .caps-lock-warning-label {
   text-align: center;
   padding-bottom: 8px;
-  color: @ROSE_LIGHT@; }
+  color: @WARNING_FG@; }
 
 .cinnamon-link {
-  color: @ROSE@; }
+  color: @BLUE_SOFT@; }
   .cinnamon-link:hover {
-    color: @ROSE_LIGHT@; }
+    color: @BLUE@; }
 
 .lightbox {
   background-color: rgba(@PLUM_DARK_RGB@, 0.55); }
@@ -832,7 +844,7 @@ StScrollBar StButton#hhandle {
   text-align: center;
   color: @MUTED@; }
   .run-dialog-description.error {
-    color: @ROSE_LIGHT@; }
+    color: @ERROR_FG@; }
 
 .run-dialog-completion-box {
   padding-top: 6px;
@@ -856,7 +868,7 @@ StScrollBar StButton#hhandle {
   .prompt-dialog-null-label {
     text-align: center; }
   .prompt-dialog-error-label {
-    color: @ROSE_LIGHT@; }
+    color: @ERROR_FG@; }
 
 .polkit-dialog-user-layout {
   text-align: center;
@@ -992,10 +1004,10 @@ StScrollBar StButton#hhandle {
 
 .popup-menu-content {
   padding: 6px;
-  background-color: rgba(@SURFACE_RGB@, 0.98);
+  background-color: rgba(@SURFACE_RGB@, 0.90);
   border-radius: 14px;
   border: 1px solid rgba(@CREAM_RGB@, 0.10);
-  box-shadow: 0 14px 34px 2px rgba(@PLUM_DARK_RGB@, 0.72); }
+  box-shadow: 0 16px 40px rgba(0,0,0,0.42); }
 
 .popup-menu-item:hover {
   background-color: rgba(@CREAM_RGB@, 0.08); }
@@ -1582,7 +1594,7 @@ StScrollBar StButton#hhandle {
   border-radius: 16px;
   border: 1px solid @BORDER@;
   background-color: @SURFACE@;
-  box-shadow: 0 18px 48px 2px rgba(@PLUM_DARK_RGB@, 0.72); }
+  box-shadow: 0 16px 40px rgba(0,0,0,0.42); }
 
 /* Rail esquerdo: favoritos em cima, botoes de sistema embaixo. */
 .menu-favorites-box {
@@ -1754,7 +1766,7 @@ StScrollBar StButton#hhandle {
   border-radius: 16px;
   border: 1px solid @BORDER@;
   background-color: @SURFACE@;
-  box-shadow: 0 18px 48px 2px rgba(@PLUM_DARK_RGB@, 0.72); }
+  box-shadow: 0 16px 40px rgba(0,0,0,0.42); }
 
 .appmenu-main-box {
   spacing: 0; }
@@ -2004,9 +2016,9 @@ StScrollBar StButton#hhandle {
 .grouped-window-list-thumbnail-menu {
   border: 1px solid rgba(@CREAM_RGB@, 0.10);
   margin: 8px;
-  background-color: rgba(@SURFACE_RGB@, 0.98);
+  background-color: rgba(@SURFACE_RGB@, 0.90);
   border-radius: 14px;
-  box-shadow: 0 14px 34px 2px rgba(@PLUM_DARK_RGB@, 0.72); }
+  box-shadow: 0 16px 40px rgba(0,0,0,0.42); }
   .grouped-window-list-thumbnail-menu > StBoxLayout {
     padding: 4px; }
   .grouped-window-list-thumbnail-menu .item-box {
@@ -2109,8 +2121,8 @@ StScrollBar StButton#hhandle {
 
 .window-list-preview {
   border: 1px solid rgba(@CREAM_RGB@, 0.10);
-  background-color: rgba(@SURFACE_RGB@, 0.98);
+  background-color: rgba(@SURFACE_RGB@, 0.90);
   border-radius: 14px;
   padding: 12px;
   spacing: 4px;
-  box-shadow: 0 14px 34px 2px rgba(@PLUM_DARK_RGB@, 0.72); }
+  box-shadow: 0 16px 40px rgba(0,0,0,0.42); }

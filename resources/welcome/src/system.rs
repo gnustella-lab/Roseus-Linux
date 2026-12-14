@@ -823,21 +823,21 @@ mod tests {
         let text = r#"
 # comentário
 NAME="Roseus Linux"
-PRETTY_NAME="Roseus Linux 0.5.0 (Centifolia)"
-VERSION_ID="0.5.0"
+PRETTY_NAME="Roseus Linux 0.5.1 (Centifolia)"
+VERSION_ID="0.5.1"
 VERSION_CODENAME='Centifolia'
 ID_LIKE=debian
 HOME_URL="https://roseus.stella404.tech/"
 SOMETHING=else
 "#;
         let os = parse_os_release(text);
-        assert_eq!(os.pretty, "Roseus Linux 0.5.0 (Centifolia)");
+        assert_eq!(os.pretty, "Roseus Linux 0.5.1 (Centifolia)");
         assert_eq!(os.name, "Roseus Linux");
-        assert_eq!(os.version_id, "0.5.0");
+        assert_eq!(os.version_id, "0.5.1");
         assert_eq!(os.codename, "Centifolia");
         assert_eq!(os.id_like, "debian");
         assert!(os.is_roseus());
-        assert_eq!(os.version_line(), "0.5.0 · Centifolia");
+        assert_eq!(os.version_line(), "0.5.1 · Centifolia");
         assert_eq!(os.base_line(), "Debian 13 trixie");
     }
 

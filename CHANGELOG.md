@@ -4,6 +4,27 @@ Todas as mudanças relevantes desta distribuição. O formato segue
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.5.1] - 2026-12-14
+
+### Roseus Linux 0.5.1 — Centifolia
+
+Correção de consistência sobre a 0.5.0: o tema passa a seguir o
+`roseus-design-pack` em vez de imitá-lo à mão.
+
+- **Tokens do tema alinhados ao pack**: bordas neutras no lugar das coloridas,
+  azul de sistema em links e seleção, semântica própria para erro, aviso e
+  sucesso, sombras nas medidas do pack e assets do tema regenerados a partir
+  dele.
+- **Rosa da marca no lugar do laranja**: o laranja herdado do pack foi trocado
+  por `#e978a0` no Cinnamon, no GTK e no branding do Calamares. O check de tema
+  ganhou guarda no CI para o laranja não voltar.
+- **Terminal Roseus como padrão de verdade**: o perfil agora entra em
+  `ProfilesList`, então o terminal abre com a paleta ANSI dos acentos do pack e
+  com a JetBrains Mono, em vez de ficar só disponível para escolher.
+- **Pipeline do Calculator documentado e validado**: o workflow usa a toolchain
+  real do trixie e confere o `.deb` gerado; não há mais build manual na máquina
+  de desenvolvimento.
+
 ## [0.5.0] - 2026-12-13
 
 ### Roseus Linux 0.5.0 — Centifolia

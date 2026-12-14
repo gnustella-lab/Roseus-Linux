@@ -19,25 +19,25 @@
 <constant name="C_wm_titlebar" value="#222429" />
 <constant name="C_wm_titlebar_unfocused" value="#101114" />
 <constant name="C_wm_titlebar_edge" value="#1b1d21" />
-<constant name="C_wm_border" value="#5d4a54" />
+<constant name="C_wm_border" value="#45474b" />
 <constant name="C_wm_border_unfocused" value="#1b1d21" />
-<constant name="C_wm_highlight" value="#443a40" />
+<constant name="C_wm_highlight" value="#36383c" />
 
-<constant name="C_title_focused" value="#f4f1f3" />
-<constant name="C_title_unfocused" value="#9aa0aa" />
+<constant name="C_title_focused" value="#f2f3f5" />
+<constant name="C_title_unfocused" value="#9a9ca3" />
 
 <constant name="C_button_close_bg_focused" value="#a83e63" />
 <constant name="C_button_close_bg_hover" value="#b8456e" />
 <constant name="C_button_close_bg_active" value="#8e3454" />
-<constant name="C_icon_close_bg" value="#f4f1f3" />
+<constant name="C_icon_close_bg" value="#f2f3f5" />
 
 <constant name="C_button_bg_hover" value="#1b1d21" />
 <constant name="C_button_bg_active" value="#a83e63" />
 
-<constant name="C_icon_bg_focused" value="#f4f1f3" />
-<constant name="C_icon_bg_unfocused" value="#9aa0aa" />
+<constant name="C_icon_bg_focused" value="#f2f3f5" />
+<constant name="C_icon_bg_unfocused" value="#9a9ca3" />
 <constant name="C_icon_bg_hover" value="#f2a0ba" />
-<constant name="C_icon_bg_active" value="#f4f1f3" />
+<constant name="C_icon_bg_active" value="#f2f3f5" />
 
 <frame_geometry name="normal" title_scale="medium" rounded_top_left="16" rounded_top_right="16" rounded_bottom_left="16" rounded_bottom_right="16">
 	<distance name="left_width" value="1" />
