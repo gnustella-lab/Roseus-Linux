@@ -124,7 +124,7 @@ pub fn build(ctx: &AppContext) -> gtk::Widget {
         ),
         (
             t(pt, "Modo", "Mode"),
-            mode_label(plan.mode, pt),
+            mode_label(&plan.mode, pt),
             false,
         ),
     ]);
@@ -369,7 +369,7 @@ fn model_label(plan: &InstallPlan, pt: bool) -> String {
     }
 }
 
-fn mode_label(mode: InstallMode, pt: bool) -> String {
+fn mode_label(mode: &InstallMode, pt: bool) -> String {
     match mode {
         InstallMode::EraseDisk => t(pt, "Apagar o disco inteiro", "Erase the entire disk"),
         InstallMode::Alongside => t(

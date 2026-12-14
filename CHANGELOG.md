@@ -4,6 +4,69 @@ Todas as mudanças relevantes desta distribuição. O formato segue
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Em desenvolvimento — instalador Roseus (`roseus-setup`)
+
+Trabalho na branch `feat/instalador-roseus` sobre a base 0.5.1. Ainda não é
+release publicado nem tem tag; a versão e a data entram quando o cutover for
+validado.
+
+### Adicionado
+
+- **Instalador próprio da Roseus (`roseus-setup`)**, em Rust com GTK4 e
+  libadwaita, no lugar do Calamares. A interface (`/usr/bin/roseus-setup`,
+  application id `org.roseus.Setup`) roda sem privilégio e o motor privilegiado
+  (`/usr/libexec/roseus-setup-engine`) roda sob demanda via
+  `pkexec /usr/libexec/roseus-setup-engine --stdio`. Plano e senhas trafegam
+  somente por stdin em JSON (NDJSON); o log fica em `/var/log/roseus-setup.log`
+  (`0600`, root) e nunca contém senhas.
+- **Fluxo offline em pt_BR/en_US**: boas-vindas, idioma/região/teclado, disco,
+  opções avançadas, conta, resumo/confirmação, instalação e fim/erro. Instala a
+  partir do squashfs da mídia (`/run/live/medium/live/filesystem.squashfs`) em
+  `/target`, com ext4/btrfs/xfs/f2fs, swap, LUKS1 (senha por stdin), LVM
+  simplificado (um PV/VG/LV), GRUB BIOS (`grub-install` no disco) ou UEFI
+  (`--bootloader-id=debian`), initramfs, contas, locale, teclado, fuso,
+  hostname e remoção segura dos pacotes exclusivos do live por allowlist, sem
+  `autoremove`.
+- **Pacote `roseus-setup`** (workspace `resources/setup/` com seis crates),
+  `.deb` determinístico gerado por `scripts/build-setup-deb.sh`, alvo
+  `make setup` e inclusão no `make release-check` e no build do ISO. Inclui
+  `/usr/share/applications/install-roseus.desktop`,
+  `/usr/share/icons/hicolor/scalable/apps/roseus-setup.svg` e
+  `/usr/share/roseus-setup/version`.
+- **Design pack e acessibilidade**: tokens do `roseus-design-pack` em
+  `resources/setup/design/` (gerados em `setup-ui-kit::theme` por
+  `scripts/gen-setup-tokens.py`), tema claro/escuro, tamanho mínimo 1024×600,
+  textos sem emoji/exclamações e aviso honesto de Secure Boot no resumo.
+- **Documentação do instalador** em `docs/setup/` (contrato, ADRs, UX, design,
+  acessibilidade, paridade, segurança, QA e build) e nas seções atualizadas de
+  `README.md`, `docs/ARCHITECTURE.md`, `docs/BUILDING.md`,
+  `docs/CUSTOMIZING.md`, `docs/RUST-MIGRATION.md`, `docs/ROADMAP.md` e
+  `docs/SECURE-BOOT.md`.
+
+### Alterado
+
+- Cinco apps próprios em Rust com versão unificada por `VERSION`
+  (`welcome`, `monitor`, `disk`, `calculator` e `setup`); o
+  `make release-check` valida também o `.deb` do instalador.
+- O autostart do `roseus-welcome` e o atalho do instalador no sistema
+  instalado passam a ser removidos pelo módulo `cleanup` do
+  `roseus-setup-engine`, junto com restos de `/etc/calamares` e
+  `/usr/share/calamares` que tenham vindo do squashfs.
+- `docs/SECURE-BOOT.md` descreve o comportamento do `roseus-setup`: GRUB UEFI
+  com id `debian`, aviso de Secure Boot no resumo e nenhuma automação de MOK.
+
+### Removido
+
+- **Calamares** como instalador ativo: configuração em
+  `overlay/includes.chroot/etc/calamares/`, branding/slideshow em
+  `overlay/includes.chroot/usr/share/calamares/branding/roseus/`,
+  `scripts/gen-slideshow.py`, `resources/slideshow/`, pacote `calamares` no
+  `Recommends` do `roseus-installer` e as checagens/fallbacks de Calamares no
+  verificador e no welcome. O histórico de releases anteriores neste arquivo
+  permanece.
+
 ## [0.5.1] - 2026-12-14
 
 ### Roseus Linux 0.5.1 — Centifolia

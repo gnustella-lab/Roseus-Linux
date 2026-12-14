@@ -6,8 +6,8 @@ sistema — nenhuma tela é mockup.
 
 Abre sozinho na sessão ao vivo pelo autostart (`data/roseus-welcome-autostart.desktop`,
 instalado em `/etc/xdg/autostart/`) e fica no menu depois de instalar. O
-Calamares remove o autostart no sistema instalado; o `.desktop` do menu
-permanece.
+motor do `roseus-setup` remove o autostart no sistema instalado; o
+`.desktop` do menu permanece.
 
 ## Páginas
 
@@ -38,10 +38,17 @@ em rosa (`#e978a0`). O quadrado da marca é grafite com o `r` rosa.
 A página Início detecta a sessão ao vivo por `/run/live/medium`,
 `/lib/live/mount/medium` ou `/run/casper` (`system::live_session`). O botão
 **Instalar a Roseus** abre um `AdwMessageDialog` que explica o risco de
-particionamento e só então chama `pkexec calamares`.
+particionamento e só então chama o instalador.
 
-Nada eleva privilégio ao abrir a janela. Se o Calamares não estiver na imagem,
-o app avisa em vez de falhar. No sistema instalado, o botão vira
+`system::installer_available` e `system::launch_installer` preferem o
+instalador próprio: se `roseus-setup` existe no `PATH`, ele é executado
+diretamente, sem `pkexec` — a UI roda como usuário e só o motor
+(`roseus-setup-engine --stdio`) pede privilégio via `pkexec`. Se
+`roseus-setup` não existir e `calamares` existir, o app mantém o fallback
+`pkexec calamares`. Se nenhum dos dois estiver na imagem, o app avisa em vez
+de falhar.
+
+Nada eleva privilégio ao abrir a janela. No sistema instalado, o botão vira
 “Reabrir instalador” e o texto muda para o contexto de reinstalação.
 
 ## Drivers sem bloquear

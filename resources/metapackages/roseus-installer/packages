@@ -5,45 +5,41 @@
 # outro: a divisão não é estética, é o que impede o sistema instalado de herdar
 # o modo live.
 #
-# Equivale a overlay/package-lists/20-roseus-live.list.chroot menos os seis
-# pacotes que ficam em Recommends (calamares, roseus-setup, live-boot,
-# live-config, live-config-systemd, live-tools). Todo o resto — disco,
-# criptografia,
+# Equivale a overlay/package-lists/20-roseus-live.list.chroot menos os cinco
+# pacotes que ficam em Recommends (roseus-setup, live-boot, live-config,
+# live-config-systemd, live-tools). Todo o resto — disco, criptografia,
 # LVM/RAID, initramfs, kernel e GRUB — permanece no sistema instalado e por
 # isso é Depends.
 #
-# POR QUE calamares/live-* NÃO ESTÃO AQUI
+# POR QUE roseus-setup/live-* NÃO ESTÃO AQUI
 #
-# O módulo `packages` do Calamares remove, no sistema instalado, exatamente
-# estes pacotes (overlay/includes.chroot/etc/calamares/modules/packages.conf,
-# chave `try_remove`): calamares, live-boot, live-config, live-config-systemd,
-# live-tools. São pacotes que só fazem sentido rodando a partir da mídia:
-# live-config instala hooks de initramfs que fazem o sistema instalado tentar
-# se comportar como live, e o Calamares não tem o que fazer depois de instalar.
+# O motor do instalador roseus-setup remove, no sistema instalado, exatamente
+# a allowlist LIVE_ONLY_PACKAGES de
+# resources/setup/crates/setup-engine/src/packages.rs: roseus-setup, live-boot,
+# live-boot-initramfs-tools, live-config, live-config-systemd e live-tools
+# (além de nomes legados como calamares/calamares-settings-debian, se
+# presentes numa instalação antiga). São pacotes que só fazem sentido rodando
+# a partir da mídia: live-config instala hooks de initramfs que fazem o sistema
+# instalado tentar se comportar como live, e o instalador roseus-setup só serve
+# à sessão live.
 #
-# Em Depends, a remoção leva o metapacote junto. O apt não recusa remover um
-# pacote do qual outro depende: ele remove o dependente também. Verificado com
-# apt simulado: `apt-get remove calamares` com o meta em Depends resulta em
-#   Purg meta-installer, Purg calamares
-# e o `autoremove` que o PMApt.remove roda logo em seguida (main.py:
-# `apt-get --purge -y remove pkg` seguido de `apt-get --purge -y autoremove`)
-# purga tudo que entrou apenas como dependência do metapacote — kernel, GRUB,
-# parted, cryptsetup. O sistema instalado fica sem kernel e sem bootloader.
+# Em Depends, o `apt-get purge` desses nomes levaria o metapacote junto. O apt
+# não recusa remover um pacote do qual outro depende: ele remove o dependente
+# também. Verificado com apt simulado: `apt-get purge roseus-setup` com o meta
+# em Depends resulta em
+#   Purg roseus-installer, Purg roseus-setup
+# e o sistema instalado fica sem o metapacote roseus-installer.
 #
-# `try_remove` remove um pacote por vez e engole a falha com um aviso, então
-# nada disso apareceria como erro: o Calamares terminaria "com sucesso" e a
-# máquina não daria boot.
+# Em Recommends nada disso acontece: o apt remove só o pacote live/roseus-setup,
+# o metapacote continua instalado com um Recommends não satisfeito (permitido),
+# e `purge_live_packages` não roda autoremove. Verificado com repositório
+# sintético e apt simulado: sobra `roseus-installer install ok installed`.
 #
-# Em Recommends nada disso acontece: o apt remove só o calamares, o metapacote
-# continua instalado com um Recommends não satisfeito (permitido), e o
-# autoremove não tem o que purgar. Verificado no mesmo teste: sobra
-# `meta-soft install ok installed` e o autoremove devolve "0 a serem removidos".
+# O roseus-setup (instalador próprio) também fica em Recommends por decisão do
+# contrato do instalador. O metapacote roseus-installer está em
+# PROTECTED_PACKAGES no mesmo módulo e permanece no sistema instalado.
 #
-# O roseus-setup (instalador próprio) também fica em Recommends por decisão
-# do contrato do instalador, ao lado de calamares até o cutover. Ele não está
-# no try_remove do Calamares, então permanece no sistema instalado.
-#
-# A imagem live continua recebendo os seis: o apt instala Recommends por
+# A imagem live continua recebendo os cinco: o apt instala Recommends por
 # padrão e auto/config usa --apt-recommends true.
 
 sudo

@@ -1,8 +1,8 @@
 # Agregado em roseus-installer (resources/metapackages/roseus-installer/packages
 # e .../recommends). A fonte da verdade dos nomes agora e o metapacote; esta
-# lista so o instala. Os cinco pacotes de sessao live (calamares, live-boot,
-# live-config, live-config-systemd, live-tools) e o instalador roseus-setup
-# vem por Recommends do metapacote, que o --apt-recommends true da auto/config
-# instala na imagem.
+# lista so o instala. Os quatro pacotes de sessao live (live-boot, live-config,
+# live-config-systemd, live-tools) e o instalador roseus-setup vem por
+# Recommends do metapacote, que o --apt-recommends true da auto/config instala
+# na imagem.
 # --audit-lists compara os dois e falha se divergirem.
 roseus-installer

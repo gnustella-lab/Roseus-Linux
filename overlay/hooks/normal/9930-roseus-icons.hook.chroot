@@ -40,11 +40,8 @@ for folder, pattern in [('applications', '*.desktop'), ('desktop-directories', '
         desktop.optionxform = str
         desktop.read_string(file.read_text())
         entry = desktop['Desktop Entry']
-        if file.name == 'calamares.desktop' and (apps / 'install-roseus.desktop').is_file():
-            entry['NoDisplay'] = 'true'
-        elif file.name in overrides:
+        if file.name in overrides:
             entry['Icon'] = overrides[file.name]
-        if file.name in overrides or file.name == 'calamares.desktop':
             with file.open('w') as stream:
                 desktop.write(stream, space_around_delimiters=False)
         if any(entry.getboolean(flag, fallback=False) for flag in ('NoDisplay', 'Hidden')):

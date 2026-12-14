@@ -17,7 +17,7 @@ sudo apt install live-build debootstrap cpio apt-utils bzip2 file xorriso \
 
 ### Toolchain dos artefatos próprios
 
-Quatro aplicativos da imagem são construídos no repositório, todos em Rust com
+Cinco aplicativos da imagem são construídos no repositório, todos em Rust com
 GTK4 e libadwaita. Cada um tem o seu alvo:
 
 | Artefato | Fonte | Comando |
@@ -26,40 +26,55 @@ GTK4 e libadwaita. Cada um tem o seu alvo:
 | `roseus-monitor` (.deb) | `resources/monitor/` | `make monitor` |
 | `roseus-disk` (.deb) | `resources/disk/` | `./scripts/build-disk-deb.sh` |
 | `roseus-calculator` (.deb) | `resources/calculator/` | `make calculator` |
+| `roseus-setup` (.deb) | `resources/setup/` | `make setup` |
 
 Todos exigem `cargo`/`rustc` **1.85**, `pkg-config` e os headers de GTK4 e
 libadwaita (`libgtk-4-dev`, `libadwaita-1-dev`). O `rustc` do trixie é o 1.85,
 que é o piso declarado em cada `Cargo.toml` (`rust-version = "1.85"`); não é
 preciso rustup. Quem preferir fixar uma toolchain exporta
-`ROSEUS_WELCOME_TOOLCHAIN`, `ROSEUS_MONITOR_TOOLCHAIN` ou
-`ROSEUS_DISK_TOOLCHAIN`.
+`ROSEUS_WELCOME_TOOLCHAIN`, `ROSEUS_MONITOR_TOOLCHAIN`,
+`ROSEUS_DISK_TOOLCHAIN` ou `ROSEUS_SETUP_TOOLCHAIN`.
 
 As dependências estão fixadas no `Cargo.lock` de cada app — gtk4 0.10.3 com a
 feature `v4_10` e libadwaita 0.8.1 com `v1_4` — e o build usa
-`cargo build --release --locked`. Sem o `--locked`, o cargo pode resolver uma
-versão de crate diferente da que foi validada, e aí o build local passa enquanto
-o da release quebra. Os `.deb` saem em `overlay/packages.chroot/` com a versão do
-`VERSION` — a calculadora leva epoch `1:`, porque o repositório já publicou uma
-51.1.0 e o apt recusaria a versão nova sem ele.
+`cargo build --release --locked` quando o lock está versionado (o workspace
+`resources/setup/` gera e versiona o próprio `Cargo.lock`). Sem o `--locked`,
+o cargo pode resolver uma versão de crate diferente da que foi validada, e aí o
+build local passa enquanto o da release quebra. Os `.deb` saem em
+`overlay/packages.chroot/` com a versão do `VERSION` — a calculadora leva epoch
+`1:`, porque o repositório já publicou uma 51.1.0 e o apt recusaria a versão
+nova sem ele; o instalador não usa epoch.
 
 Compile com `CARGO_BUILD_JOBS=2` em máquina de 2 núcleos — o build do GTK4
 consome memória e o paralelismo padrão do cargo estoura a RAM antes de terminar.
 
-A versão é única: `VERSION` carimba os `.deb` e os `Cargo.toml` dos quatro apps
+A versão é única: `VERSION` carimba os `.deb` e os `Cargo.toml` dos cinco apps
 acompanham o mesmo número. Não existe versão paralela de aplicativo.
 
-`scripts/build.sh` chama o build dos quatro apps sozinho quando o `.deb` está
+`scripts/build.sh` chama o build dos cinco apps sozinho quando o `.deb` está
 ausente ou mais velho que a fonte em `resources/`, então o build completo não
-depende de você lembrar do `make welcome`. O `make config` **não**
-faz isso de propósito: compilar Rust leva minutos e `make config` é o atalho de
-quem só quer rodar `lb config`.
+depende de você lembrar do `make welcome` ou do `make setup`. O `make config`
+**não** faz isso de propósito: compilar Rust leva minutos e `make config` é o
+atalho de quem só quer rodar `lb config`.
 
-Tema, ícones e slideshow também são **gerados**, não desenhados à mão: os
+O build do instalador é detalhado em
+[docs/setup/BUILDING.md](setup/BUILDING.md): `scripts/build-setup-deb.sh`
+compila o workspace, valida `--version` dos binários
+(`roseus-setup-engine --version` e `roseus-setup --version`) contra `VERSION`
+e, no CI (`GITHUB_ACTIONS=true`), roda `cargo test --release --workspace`
+antes de montar o `.deb`. O workflow prepara o `setup` junto dos demais apps
+antes do `make metapackages verify`, e o `make release-check` falha se o
+`.deb` do instalador faltar ou estar em outra versão.
+
+Tema, ícones e assets de marca também são **gerados**, não desenhados à mão: os
 scripts em `scripts/` leem a paleta de `scripts/gen-assets.py` — tinta
 `#0e0e10`, grafite `#24262a` e rosa `#e978a0` —, escrevem os arquivos em
 `overlay/includes.chroot/` e são determinísticos: rodar duas vezes produz o
 mesmo byte. Se você editar um CSS ou um SVG gerado à mão, a próxima execução
-sobrescreve; a mudança precisa entrar no gerador.
+sobrescreve; a mudança precisa entrar no gerador. Os tokens do design pack do
+instalador seguem o mesmo princípio: edite
+`resources/setup/design/tokens.json` e regenere com
+`python3 scripts/gen-setup-tokens.py`.
 
 O alvo `make theme` procura `scripts/gen-theme*.py`, `scripts/gen-icons*.py` e
 `resources/icons/generate*.py` por glob e roda todos que encontrar. Se não houver
@@ -135,7 +150,8 @@ make welcome    # compila resources/welcome e escreve o .deb
 make monitor    # compila resources/monitor e escreve o .deb
 ./scripts/build-disk-deb.sh   # compila resources/disk e escreve o .deb
 make calculator # compila resources/calculator e escreve o .deb
-make assets     # wallpaper, logos e imagens do Calamares (gen-assets.py)
+make setup      # compila resources/setup (UI + motor) e escreve o .deb
+make assets     # wallpaper, logos e ícones da marca (gen-assets.py)
 ```
 
 - **`make theme`** roda os geradores e produz (ou confirma) `index.theme`,
@@ -149,7 +165,10 @@ make assets     # wallpaper, logos e imagens do Calamares (gen-assets.py)
 - **Builds de app** montam o `.deb` determinístico com `dpkg-deb` (mesmo padrão
   de `scripts/build-metapackages.sh`: dono root, mtime fixo,
   `SOURCE_DATE_EPOCH`). O binário precisa de GTK4 e libadwaita em tempo de
-  link; sem `libgtk-4-dev` o build falha no `pkg-config`, não no Rust.
+  link; sem `libgtk-4-dev` o build falha no `pkg-config`, não no Rust. O
+  `roseus-setup` entrega dois binários no mesmo pacote: a UI
+  `/usr/bin/roseus-setup` e o motor sem GTK
+  `/usr/libexec/roseus-setup-engine`.
 - **`make assets`** continua sendo o gerador da marca. Ele não toca no tema nem
   nos ícones — são scripts separados porque o tema muda com muito mais
   frequência que o wallpaper.
@@ -184,8 +203,10 @@ GTK.
 No live:
 
 - usuário `roseus`, senha `live`, sudo sem senha;
-- instalador no menu de aplicativos como **Install Roseus**;
-- log do instalador: `pkexec calamares -d` e `/var/log/calamares.log`.
+- instalador no menu de aplicativos como **Install Roseus**, ou `roseus-setup`;
+- log do instalador: `/var/log/roseus-setup.log` (root, `0600`); a própria
+  janela mostra o log e o detalhe técnico de cada erro. Para testar o motor sem
+  interface, rode `/usr/libexec/roseus-setup-engine --probe` no live.
 
 ## Matriz de teste sugerida
 
@@ -196,7 +217,7 @@ No live:
 | Disco inteiro (ext4) | instalação, reboot e login no Cinnamon |
 | Btrfs | subvolumes `@`, `@home`, `@cache`, `@log` e swap |
 | LUKS | senha na inicialização e boot do sistema cifrado |
-| Instalação ao lado | detecção do sistema existente e `os-prober` |
+| Particionamento manual | escolha de partições existentes para raiz/EFI; dados preservados quando a partição não é formatada |
 | pt_BR/ABNT2 | locale, teclado e fuso no instalado |
 | Wi-Fi | firmware carregado e conexão pelo NetworkManager |
 | Áudio | PipeWire/WirePlumber e `pavucontrol` |
@@ -209,7 +230,7 @@ No live:
 | Tema aplicado | após instalar, `gsettings get org.cinnamon.theme name` devolve `'Roseus'`; janelas Nemo/terminal com a decoração e as cores da distro |
 | Ícones aplicados | `gsettings get org.gnome.desktop.interface icon-theme` devolve `'Roseus'`; menu, pastas e applets sem ícone quebrado |
 | Loja com Flathub | `gnome-software` abre com o Flathub listado em "Fontes"; `flatpak remote-list --system` mostra `flathub` |
-| Slideshow do instalador | as capturas aparecem durante a instalação, sem imagem faltando nem texto cortado |
+| Instalador `roseus-setup` | janela em 1024×600 nos temas claro/escuro e idiomas pt_BR/en_US; fluxo até o fim; aviso de Secure Boot no resumo UEFI; motor via `pkexec` e log em `/var/log/roseus-setup.log` sem senhas |
 
 ## Problemas comuns
 
@@ -217,13 +238,18 @@ No live:
 Confira o nome no Debian trixie e se o componente correto está habilitado. Firmware
 não-livre exige `non-free-firmware` em `--archive-areas`.
 
-**Calamares não abre**
-Rode `pkexec calamares -d`. Se o erro citar módulo inexistente, confira se ele existe
-em `/usr/lib/calamares/modules`. A sequência usa apenas módulos do Calamares 3.3.14.
+**O instalador Roseus (`roseus-setup`) não abre**
+Rode `roseus-setup` num terminal do live para ver o erro de inicialização. Para
+isolar o motor da interface, teste `/usr/libexec/roseus-setup-engine --version`
+e `--probe`. Se o diálogo de autenticação do `pkexec` não aparecer, confira o
+agente polkit da sessão live; a UI trata a recusa/falha como erro e não inicia o
+motor.
 
-**Instalador falha no unpackfs**
-Verifique se o caminho do squashfs é `/run/live/medium/live/filesystem.squashfs`.
-Em builds antigos do live-boot o caminho era `/lib/live/mount/medium/...`.
+**O motor falha ao descompactar o sistema (`unpack`)
+Verifique se o squashfs está em `/run/live/medium/live/filesystem.squashfs` (ou
+no caminho retornado por `/usr/libexec/roseus-setup-engine --probe`). Em builds
+antigos do live-boot o caminho era `/lib/live/mount/medium/...`. O erro aparece
+na tela com o detalhe técnico e em `/var/log/roseus-setup.log`.
 
 **Sem sessão gráfica**
 Verifique `slick-greeter` e `lightdm` instalados e os logs
@@ -253,10 +279,24 @@ Veja se `/etc/xdg/autostart/roseus-welcome.desktop` existe na imagem e se
 desenho; para testar manualmente, execute `roseus-welcome` num terminal do live.
 
 **`roseus-welcome` reaparece no sistema instalado**
-O `shellprocess.conf` do Calamares precisa conter a remoção de
-`/etc/xdg/autostart/roseus-welcome.desktop` no target. Se o arquivo foi editado e
-a linha saiu, a janela volta a cada login — o pacote continua instalado de
-propósito, mas o gatilho não.
+O módulo `cleanup` do `roseus-setup-engine` precisa manter
+`etc/xdg/autostart/roseus-welcome.desktop` na lista de arquivos obsoletos
+removidos do target. Se essa entrada saiu, a janela volta a cada login — o pacote
+continua instalado de propósito, mas o gatilho não.
+
+**O `roseus-setup` reclama que o motor não foi encontrado**
+Confira se o pacote `roseus-setup` está instalado na imagem
+(`/usr/bin/roseus-setup` e `/usr/libexec/roseus-setup-engine`). Em
+desenvolvimento, `ROSEUS_SETUP_ENGINE` pode apontar para o binário compilado em
+`resources/setup/target/release/`. Se o `pkexec` estiver instalado fora do
+caminho esperado, a UI mostra a falha de forma explícita.
+
+**Falha do instalador em partição, LUKS, LVM ou GRUB**
+Leia a etapa indicada na tela de erro (`partition`, `filesystem`, `unpack`,
+`configure`, `bootloader`, `packages`, `initramfs`, `cleanup`) e o detalhe
+técnico; o log completo fica em `/var/log/roseus-setup.log`, que nunca deve
+conter senhas. Para reproduzir sem interface, chame o motor com um plano válido
+via JSON em `--stdio` (ele exige root e revalida o plano).
 
 **Build de app falha no `pkg-config`**
 Instale `libgtk-4-dev` e `libadwaita-1-dev`, ou aponte `PKG_CONFIG_PATH` para um
@@ -291,5 +331,6 @@ make verify
 ```
 
 Valida existência dos assets, sintaxe dos scripts, listas de pacotes não vazias,
-a versão que a calculadora declara dentro do `.deb` e YAML do Calamares (quando
-PyYAML está disponível).
+a versão declarada dentro dos `.deb` e as checagens do instalador
+(`scripts/checks/setup.sh`: workspace, pacote, desktop, ícone, tema e ausência
+de hex solto na UI).

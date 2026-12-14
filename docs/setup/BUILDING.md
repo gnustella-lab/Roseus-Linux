@@ -18,14 +18,16 @@ resources/setup/
 │   ├── setup-ui-kit/   # tema e widgets GTK4/libadwaita
 │   ├── setup-engine/   # binário roseus-setup-engine (sem GTK)
 │   └── setup-ui/       # binário roseus-setup (GTK4/libadwaita)
+├── design/             # tokens.json/tokens.css, ícones Lucide e licenças
 └── data/
     ├── install-roseus.desktop
     └── roseus-setup.svg
 ```
 
-Na Onda 0, `setup-engine` e `setup-ui` são stubs mínimos sem GTK que apenas
-respondem a `--version`. Assim o workspace, o empacotamento e a integração
-CI/ISO podem ser validados antes das telas e do motor das ondas seguintes.
+O workspace está implementado: `setup-engine` é o motor privilegiado sem GTK
+(`roseus-setup-engine`) e `setup-ui` é a aplicação GTK4/libadwaita
+(`roseus-setup`); `setup-plan`, `setup-ipc`, `setup-i18n` e `setup-ui-kit`
+concentram plano/validação, protocolo NDJSON, catálogo pt_BR/en_US e tema/widgets.
 Todos os Cargo.toml declaram `edition = "2021"`, `rust-version = "1.85"` e a
 versão atual de `VERSION` (0.5.1).
 
@@ -38,8 +40,9 @@ cargo rustc build-essential pkg-config libgtk-4-dev libadwaita-1-dev
 ```
 
 O script também usa `dpkg-deb`, `gzip` e `sha256sum` (pacote `dpkg` e
-`coreutils`, já presentes em qualquer host Debian). Os stubs da Onda 0 não
-precisam de GTK; as crates de UI das ondas seguintes precisam.
+`coreutils`, já presentes em qualquer host Debian). A UI (`setup-ui`) e o kit
+(`setup-ui-kit`) precisam de GTK4 e libadwaita em tempo de compilação e link; o
+motor e os crates de lógica não dependem de GTK.
 
 ## Build e pacote
 
@@ -64,7 +67,7 @@ Variáveis aceitas:
 | `ROSEUS_SETUP_TOOLCHAIN` | toolchain opcional do rustup (ex.: `+1.85.1`) |
 | `CARGO_BUILD_JOBS` | paralelismo do cargo (padrão 2, para caber na RAM do runner) |
 | `SOURCE_DATE_EPOCH` | epoch das entradas do pacote (padrão `1577836800`) |
-| `GITHUB_ACTIONS` | quando `true`, roda `cargo test --release` antes de empacotar |
+| `GITHUB_ACTIONS` | quando `true`, roda `cargo test --release --workspace` antes de empacotar |
 
 Se `resources/setup/Cargo.lock` existir, o build e os testes usam
 `--locked`; se ainda não existir, rodam sem `--locked` (o lock é gerado na
@@ -99,12 +102,19 @@ os mesmos binários, duas execuções produzem o mesmo SHA-256.
 - `scripts/build.sh`: o loop de apps prepara `setup` junto de `welcome`,
   `calculator`, `monitor` e `disk` antes de `auto/config` e `lb build`.
 - `scripts/build-disk-deb.sh`: no bloco final com `GITHUB_ACTIONS=true`,
-  chama `./scripts/build-setup-deb.sh` antes de `make metapackages verify`.
-- `resources/metapackages/roseus-installer/recommends`: inclui
-  `roseus-setup` ao lado de `calamares` até o cutover da Onda 3.
+  chama `./scripts/build-setup-deb.sh` (que roda
+  `cargo test --release --workspace`) antes de `make metapackages verify`.
+- `resources/metapackages/roseus-installer/recommends`: lista
+  `roseus-setup` e os pacotes `live-*` (sem `calamares`); o motor remove
+  esses pacotes do alvo por allowlist, sem `autoremove`.
 - `overlay/includes.chroot/usr/share/applications/install-roseus.desktop`:
-  aponta provisoriamente para `roseus-setup`; a duplicata sai no cutover.
+  a duplicata do overlay foi removida; o atalho (`Exec=roseus-setup`,
+  `Icon=roseus-setup`) vem do pacote `roseus-setup`.
+- `scripts/verify.sh` / `scripts/checks/setup.sh`: validam o workspace, o
+  `.deb`, o desktop, o ícone, o marcador de versão e a ausência de hex solto
+  na UI.
 
-O Calamares permanece no repositório e no metapacote durante as ondas 0–2.
-A remoção é feita no cutover (Onda 3 / T5-02), junto com a limpeza da
-duplicata do `.desktop` no overlay.
+O Calamares foi removido do repositório, do metapacote e da imagem no cutover
+(Onda 3 / T5-02). O motor ainda limpa restos de `/etc/calamares` e
+`/usr/share/calamares` caso apareçam no squashfs, e o atalho do instalador é
+fornecido exclusivamente pelo pacote `roseus-setup`.

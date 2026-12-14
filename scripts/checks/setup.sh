@@ -161,15 +161,12 @@ done
 
 # --- desktop: Exec=roseus-setup / Icon=roseus-setup -----------------------
 check_desktop() {
-	local f="$1" contexto="$2"
+	local f="$1"
 	if [[ $'\n'"$(cat "$f" 2>/dev/null)"$'\n' == *$'\nExec=roseus-setup\n'* ]] &&
 	   [[ $'\n'"$(cat "$f" 2>/dev/null)"$'\n' == *$'\nIcon=roseus-setup\n'* ]]; then
 		ok "$f (Exec=roseus-setup, Icon=roseus-setup)"
 	elif grep -qE '^(Exec|Icon)=[^[:space:]]*roseus-setup' "$f" 2>/dev/null; then
 		erro "$f incompleto: precisa Exec=roseus-setup e Icon=roseus-setup"
-	elif [ "$contexto" = "overlay" ] &&
-	     grep -qx 'Exec=pkexec calamares' "$f" 2>/dev/null; then
-		aviso "$f ainda aponta para Calamares (cutover na Onda 3 / T5-02)"
 	else
 		erro "$f sem Exec=roseus-setup e Icon=roseus-setup"
 	fi
@@ -180,18 +177,69 @@ if [ -d "$SETUP/data" ]; then
 	for f in "$SETUP/data"/*.desktop; do
 		[ -f "$f" ] || continue
 		achou_desktop=1
-		check_desktop "$f" data
+		check_desktop "$f"
 	done
 	if [ "$achou_desktop" -eq 0 ]; then
-		aviso "nenhum .desktop em $SETUP/data/ ainda (T1-08/T5-02)"
+		erro "nenhum .desktop em $SETUP/data/ (o .deb precisa de install-roseus.desktop)"
 	fi
+	if [ -s "$SETUP/data/roseus-setup.svg" ]; then
+		ok "$SETUP/data/roseus-setup.svg"
+	else
+		erro "$SETUP/data/roseus-setup.svg (ausente ou vazio)"
+	fi
+else
+	erro "$SETUP/data/ (ausente)"
 fi
 
+# No cutover o pacote roseus-setup passa a fornecer
+# /usr/share/applications/install-roseus.desktop. A mesma entrada no overlay
+# vira duplicata: dois arquivos disputando o mesmo caminho na imagem.
 OVERLAY_DESKTOP="overlay/includes.chroot/usr/share/applications/install-roseus.desktop"
-if [ -f "$OVERLAY_DESKTOP" ]; then
-	check_desktop "$OVERLAY_DESKTOP" overlay
+if [ -e "$OVERLAY_DESKTOP" ]; then
+	erro "$OVERLAY_DESKTOP ainda duplica o .desktop fornecido pelo pacote roseus-setup (remova do overlay)"
 else
-	erro "$OVERLAY_DESKTOP (ausente)"
+	ok "overlay sem duplicata de install-roseus.desktop"
+fi
+
+# --- cutover: Calamares removido do overlay --------------------------------
+# O instalador proprio substitui o Calamares; configuracoes e branding antigos
+# nao podem voltar para a imagem (T5-02).
+for d in \
+	overlay/includes.chroot/etc/calamares \
+	overlay/includes.chroot/usr/share/calamares
+do
+	if [ -e "$d" ]; then
+		erro "$d ainda existe (Calamares removido no cutover)"
+	else
+		ok "$d ausente"
+	fi
+done
+
+# --- metapacote roseus-installer: recommends ------------------------------
+# roseus-setup entra em Recommends; calamares sai no cutover.
+REC="resources/metapackages/roseus-installer/recommends"
+if [ -s "$REC" ]; then
+	if grep -qE '^[[:space:]]*calamares([[:space:]]|$)' "$REC" 2>/dev/null; then
+		erro "$REC ainda lista calamares"
+	else
+		ok "$REC sem calamares"
+	fi
+	if grep -qE '^[[:space:]]*roseus-setup([[:space:]]|$)' "$REC" 2>/dev/null; then
+		ok "$REC lista roseus-setup"
+	else
+		erro "$REC nao lista roseus-setup"
+	fi
+else
+	erro "$REC (ausente ou vazio)"
+fi
+
+# --- icone do instalador no gerador de launchers ---------------------------
+LAUNCHERS="resources/icons/launchers.py"
+if [ -s "$LAUNCHERS" ] &&
+   grep -qE '(^|[^[:alnum:]_-])roseus-setup([^[:alnum:]_-]|$)' "$LAUNCHERS" 2>/dev/null; then
+	ok "$LAUNCHERS define o icone roseus-setup"
+else
+	erro "$LAUNCHERS sem roseus-setup"
 fi
 
 # --- pkexec na UI ou no build script --------------------------------------
@@ -231,6 +279,19 @@ else
 	aviso "$ENGINE_SRC ausente ainda (onda futura); proibicao de shell nao verificada"
 fi
 
+# --- tokens do tema: snapshot e theme.rs em sincronia ----------------------
+TOKENS_SCRIPT="scripts/gen-setup-tokens.py"
+if [ -s "$TOKENS_SCRIPT" ]; then
+	if python3 "$TOKENS_SCRIPT" --check >/dev/null 2>&1; then
+		ok "tokens do setup em sincronia ($TOKENS_SCRIPT --check)"
+	else
+		erro "tokens do setup divergentes (rode python3 $TOKENS_SCRIPT --check)"
+		python3 "$TOKENS_SCRIPT" --check 2>&1 | sed 's/^/       /' || true
+	fi
+else
+	erro "$TOKENS_SCRIPT (ausente ou vazio)"
+fi
+
 # --- scripts/build-setup-deb.sh: sintaxe ----------------------------------
 if [ -f "$BUILD_SH" ]; then
 	if bash -n "$BUILD_SH" 2>/dev/null; then
@@ -249,7 +310,8 @@ debs=(overlay/packages.chroot/roseus-setup_*.deb)
 shopt -u nullglob
 
 if [ "${#debs[@]}" -eq 0 ]; then
-	aviso "overlay/packages.chroot/roseus-setup_${VER}_amd64.deb ausente (artefato de build; rode scripts/build-setup-deb.sh)"
+	erro "overlay/packages.chroot/roseus-setup_${VER}_amd64.deb ausente"
+	printf '      para gerar: make setup (o CI ja gera; verify nao compila Rust)\n'
 elif [ "${#debs[@]}" -gt 1 ]; then
 	erro "overlay/packages.chroot/roseus-setup_*.deb tem ${#debs[@]} arquivos (esperado 1): ${debs[*]}"
 else

@@ -3,7 +3,6 @@
 use gtk::glib;
 use gtk::prelude::*;
 use libadwaita as adw;
-use libadwaita::prelude::*;
 
 mod app;
 mod engine;

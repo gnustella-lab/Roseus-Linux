@@ -231,7 +231,7 @@ impl AppState {
 
         let plan = InstallPlan {
             version: PLAN_VERSION,
-            mode: self.mode,
+            mode: self.mode.clone(),
             disk: disk_identity,
             firmware: probe.firmware,
             filesystem: self.filesystem,

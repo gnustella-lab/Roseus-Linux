@@ -122,7 +122,7 @@ fn info_label(text: &str, mono: bool) -> gtk::Label {
     label.set_xalign(0.0);
     label.set_hexpand(true);
     label.set_wrap(true);
-    label.set_wrap_mode(gtk::WrapMode::WordChar);
+    label.set_wrap_mode(gtk::pango::WrapMode::WordChar);
     if mono {
         label.add_css_class("setup-mono");
     }

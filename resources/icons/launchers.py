@@ -45,7 +45,7 @@ COLORS = {
 }
 # (cor, nome do glifo, nomes pedidos pelo Cinnamon e pelos aplicativos)
 TILES = '''
-rose arrow_download calamares install-roseus roseus-setup
+rose arrow_download install-roseus roseus-setup
 blue usb_stick blueman-device
 blue wifi_1 cs-network
 plum headphones cs-sound

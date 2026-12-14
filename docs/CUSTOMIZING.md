@@ -36,13 +36,17 @@ Regras:
 - o arquivo precisa terminar em `.list.chroot`;
 - use nomes exatos do Debian trixie. `./scripts/build-metapackages.sh
   --verify-index <dir>` falha se um nome não existir no índice;
-- para remover algo do sistema instalado, use `overlay/includes.chroot/etc/calamares/modules/packages.conf`;
+- para remover algo do sistema instalado, ajuste a allowlist do motor em
+  `resources/setup/crates/setup-engine/src/packages.rs` (`LIVE_ONLY_PACKAGES`,
+  para pacotes exclusivos do live) ou os metapacotes; o instalador não usa mais
+  listas externas de remoção;
 - `./scripts/build-metapackages.sh --audit-lists` compara o metapacote com a
   lista antiga e aponta divergência;
-- pacotes de sessão live (calamares, live-boot) ficam em `Recommends` do
-  `roseus-installer`, não em `Depends`: o `try_remove` do Calamares os remove no
-  sistema instalado, e em `Depends` o `autoremove` seguinte purgaria kernel e
-  GRUB junto.
+- pacotes de sessão live (`roseus-setup`, `live-boot`, `live-config` e
+  `live-tools`) ficam em `Recommends` do `roseus-installer`, não em `Depends`:
+  o motor remove esses pacotes do sistema instalado por allowlist, sem
+  `autoremove`, e em `Depends` a remoção levaria o metapacote junto (com risco
+  de o `autoremove` seguinte purgar kernel e GRUB).
 
 ## Repositórios de terceiros
 
@@ -208,15 +212,41 @@ MUTED      = (196, 160, 178)   # #c4a0b2  texto secundário
 ```
 
 O fluxo é: **editar a paleta → `make theme` → conferir em Xephyr → `make verify`**.
-Tema, ícones, wallpaper e slideshow derivam todos desses sete valores; não há
-hexadecimal solto em CSS de tema nem em SVG de ícone. Se precisar de uma variação
-(um hover, uma borda), derive por mistura — `mix(ROSE, PLUM, 0.4)` — em vez de
-inventar um oitavo tom, senão o tema perde a coerência na primeira tela que você
-não olhou.
+Tema, ícones e wallpaper derivam todos desses sete valores; não há hexadecimal
+solto em CSS de tema nem em SVG de ícone. Se precisar de uma variação (um hover,
+uma borda), derive por mistura — `mix(ROSE, PLUM, 0.4)` — em vez de inventar um
+oitavo tom, senão o tema perde a coerência na primeira tela que você não olhou.
 
 O site (`docs/`) tem a própria cópia da paleta em `docs/assets/tokens.css`,
 convertida para OKLCH. Ela não é gerada pelo script: ao mudar a paleta da distro,
 atualize os tokens à mão e confira o contraste.
+
+### Tokens e design pack do instalador
+
+O instalador Roseus (`roseus-setup`) não lê o CSS do tema Cinnamon: ele tem um
+snapshot próprio do `roseus-design-pack` em `resources/setup/design/`:
+
+- `tokens.json` (formato DTCG) e `tokens.css` (espelho para consulta);
+- `licenses/` (Inter OFL, JetBrains Mono OFL, Lucide ISC) e `icons/lucide/`;
+- `scripts/gen-setup-tokens.py` gera o bloco de tokens e as classes base em
+  `resources/setup/crates/setup-ui-kit/src/theme.rs`.
+
+Fluxo para mudar cores, tipografia, espaçamento, raios ou movimento do
+instalador:
+
+1. edite `resources/setup/design/tokens.json` e reflita o mesmo valor em
+   `tokens.css`;
+2. rode `python3 scripts/gen-setup-tokens.py`;
+3. confira com `python3 scripts/gen-setup-tokens.py --check` (offline) e
+   `make verify`;
+4. teste a janela em `roseus-setup` nos temas claro e escuro, em 1024×600.
+
+As regras e a API do tema estão em
+[docs/setup/DESIGN.md](setup/DESIGN.md). Não coloque hex solto em
+`setup-ui/src` nem em `setup-ui-kit/src` fora do bloco gerado de `theme.rs`: o
+`scripts/checks/setup.sh` reprova. O rosa `#e978a0` continua sendo a assinatura
+(CTA e detalhes, ~2% da tela), com tinta `#0e0e10` sobre rosa; verde, âmbar e
+coral/vermelho são apenas estado.
 
 ### Trocar o tema por outro
 
@@ -236,7 +266,7 @@ checa o `index.theme`.
 
 O `roseus-welcome` é o app de primeiro contato da distro. Fonte em
 `resources/welcome/` (workspace cargo próprio, Rust + GTK4 + libadwaita); o `.deb`
-é versionado em `overlay/packages.chroot/roseus-welcome_0.3.0_amd64.deb` e o
+é versionado em `overlay/packages.chroot/roseus-welcome_<VERSION>_amd64.deb` e o
 `.desktop` instalado é `/usr/share/applications/org.roseus.Welcome.desktop`.
 
 ### As páginas
@@ -261,7 +291,7 @@ Duas regras que o app segue e que uma alteração não deve quebrar:
   manter uma lista de pacotes própria, que envelheceria a cada atualização do
   repositório.
 
-### O autostart e a remoção pelo Calamares
+### O autostart e a remoção pelo motor do instalador
 
 O app abre sozinho **apenas na sessão live**. O gatilho é
 `/etc/xdg/autostart/roseus-welcome.desktop`:
@@ -276,17 +306,19 @@ OnlyShowIn=X-Cinnamon;
 X-GNOME-Autostart-enabled=true
 ```
 
-No sistema instalado, o módulo `shellprocess` do Calamares remove o arquivo no
-target (`overlay/includes.chroot/etc/calamares/modules/shellprocess.conf`), junto
-com o atalho do instalador. O pacote **continua instalado** — o app fica no menu e
+No sistema instalado, o módulo `cleanup` do `roseus-setup-engine` remove o
+arquivo no target (`resources/setup/crates/setup-engine/src/cleanup.rs`, lista
+`OBSOLETE_FILES`), junto com o autostart do instalador e o atalho
+`install-roseus.desktop`. O pacote **continua instalado** — o app fica no menu e
 nos favoritos do dconf — mas não reabre a cada login.
 
 Para desligar o autostart no live também, remova o `.desktop` do caminho
 `/etc/xdg/autostart/` na imagem (pacote do welcome ou arquivo de overlay, seja
-qual for o que o build usar) e a linha `rm -f` do `shellprocess.conf` deixa de
-ter efeito — sem quebrar nada. Para fazer o app reaparecer no instalado, é o
-contrário: tire a linha `rm -f` do `shellprocess.conf`, e aceite que o usuário
-vai ver a janela em todo login.
+qual for o que o build usar) e a remoção no target deixa de ter efeito — sem
+quebrar nada. Para fazer o app reaparecer no instalado, é o contrário: remova a
+entrada de `/etc/xdg/autostart/roseus-welcome.desktop` da lista
+`OBSOLETE_FILES` em `cleanup.rs`, e aceite que o usuário vai ver a janela em
+todo login.
 
 O caminho é `XDG_CONFIG_DIRS`, não `~/.config/autostart`: o autostart vale para
 qualquer usuário criado no live, inclusive o do instalador, sem depender de
@@ -300,61 +332,72 @@ Para trocar Cinnamon por outro desktop:
    (a lista `00-roseus-desktop.list.chroot` só instala o metapacote);
 2. ajuste `overlay/includes.chroot/etc/lightdm/lightdm.conf.d/60-roseus.conf`
    (`user-session=...`);
-3. ajuste `displaymanager.conf` do Calamares (`defaultDesktopEnvironment` com o
-   binário e o `.desktop` corretos);
+3. garanta que o overlay `/etc/lightdm/` e o pacote do desktop escolhido
+   configurem a sessão padrão; o motor do `roseus-setup` copia o squashfs e só
+   grava o drop-in `90-roseus-setup.conf` para desativar o autologin;
 4. ajuste o dconf do wallpaper, se o desktop usar outro schema;
 5. rode `make verify` e teste a sessão live antes de gerar o ISO final.
 
 ## Marca e imagens
 
-Todas as imagens vêm de `scripts/gen-assets.py`:
+As imagens da marca vêm de `scripts/gen-assets.py`:
 
 - wallpaper 1920x1080;
-- `logo.png` (Calamares, 256x256);
-- `productIcon.png` (128x128);
-- `welcome.png` (800x450);
-- `roseus-logo.png` e ícone em `hicolor`.
+- `roseus-logo.png` e ícone em `hicolor`;
+- arte de boot do GRUB e do syslinux.
 
-As capturas do slideshow do instalador (`branding/roseus/slides/`) não vêm do
-`gen-assets.py`: `scripts/gen-slideshow.py` monta cada slide a partir de uma
-captura em `resources/slideshow/src/` (`01-desktop.png` … `05-arquivos.png`),
-desenha a moldura de janela e a faixa de legenda com as mesmas funções de
-`gen-assets.py`, e grava `slide-01.png` … `slide-05.png` em 1280×720. A legenda
-em pt-BR **não** é queimada no PNG: ela vive no `show.qml`, para ficar nítida em
-qualquer tamanho de janela (`--burn-captions` existe só para prévia).
+O ícone do instalador é versionado à parte em
+`resources/setup/data/roseus-setup.svg`, e o `.desktop`
+(`resources/setup/data/install-roseus.desktop`) é empacotado pelo `.deb` do
+`roseus-setup`. O instalador não usa imagens de abertura nem branding próprio:
+a UI mostra etapas, progresso e log em tempo real.
 
-Sem a captura de origem, o gerador falha e diz qual arquivo falta;
-`--allow-missing` desenha um painel "Captura pendente" em vez de simular uma
-interface que não foi capturada. `welcome.png` é a arte do Calamares, não uma
-captura — não troque uma pela outra. O `show.qml` referencia os slides por nome
-e precisa continuar válido para o Calamares 3.3.14 (`slideshowAPI: 1`).
-
-Para mudar textos, cores ou o desenho da rosa, edite o script e rode:
+Para mudar cores ou o desenho da rosa, edite `scripts/gen-assets.py` e rode:
 
 ```sh
 make assets
 ```
 
-Os textos do instalador ficam em
-`overlay/includes.chroot/usr/share/calamares/branding/roseus/branding.desc.in`.
-Links de suporte, URLs e nome do produto vivem ali.
+O tema e os tokens do instalador vivem em `resources/setup/design/` e são
+regenerados por `python3 scripts/gen-setup-tokens.py`; veja a seção
+"Tokens e design pack do instalador" acima e
+[docs/setup/DESIGN.md](setup/DESIGN.md).
 
-## Instalador
+## Instalador Roseus (`roseus-setup`)
 
-- Sequência de telas: `overlay/includes.chroot/etc/calamares/settings.conf`.
-- Configuração por módulo: `overlay/includes.chroot/etc/calamares/modules/`.
-- Branding: `overlay/includes.chroot/usr/share/calamares/branding/roseus/`.
+O instalador ativo vive em `resources/setup/` (workspace Cargo com seis crates)
+e é documentado em `docs/setup/`:
 
-Só referencie módulos que existem em `/usr/lib/calamares/modules` no Debian
-trixie. Módulos do `calamares-extensions` (como `sources-media` e
-`bootloader-config`) não fazem parte do Calamares 3.3.14 e quebrariam o instalador.
+- **UI (telas e fluxo):** `resources/setup/crates/setup-ui/src/pages/` e os
+  textos compartilhados em `resources/setup/crates/setup-i18n/src/catalog.rs`.
+  O inventário de telas, a copy deck pt_BR/en_US e os estados estão em
+  [docs/setup/UX.md](setup/UX.md); acessibilidade em
+  [docs/setup/ACCESSIBILITY.md](setup/ACCESSIBILITY.md).
+- **Design pack e tokens:** `resources/setup/design/tokens.json`/`tokens.css`,
+  `resources/setup/crates/setup-ui-kit/` (tema e widgets) e
+  `resources/setup/crates/setup-ui-kit/src/theme.rs` gerado por
+  `scripts/gen-setup-tokens.py`. Regras em
+  [docs/setup/DESIGN.md](setup/DESIGN.md).
+- **Motor:** `resources/setup/crates/setup-engine/src/` — módulos de
+  armazenamento (`disk`, `fs`, `btrfs`, `crypto`, `lvm`, `unpack`,
+  `mounts`, `fstab`), configuração (`configure`, `users`, `system`, `boot`,
+  `initramfs`), remoção de pacotes (`packages.rs`, allowlist
+  `LIVE_ONLY_PACKAGES`), limpeza (`cleanup.rs`, lista
+  `OBSOLETE_FILES`/`OBSOLETE_DIRS`) e orquestração (`orchestrator.rs`).
+- **Contrato e protocolo:** [docs/setup/CONTRACT.md](setup/CONTRACT.md) e
+  [docs/setup/ADR.md](setup/ADR.md) (UI sem root; motor via
+  `pkexec /usr/libexec/roseus-setup-engine --stdio`, senhas só por stdin, log em
+  `/var/log/roseus-setup.log`). Segurança em
+  [docs/setup/SECURITY.md](setup/SECURITY.md) e paridade/limitações em
+  [docs/setup/PARITY.md](setup/PARITY.md).
+- **Build e testes:** `make setup` (ou `./scripts/build-setup-deb.sh`);
+  detalhes em [docs/setup/BUILDING.md](setup/BUILDING.md) e
+  [docs/setup/QA.md](setup/QA.md).
 
-Para testar uma mudança no instalador sem rebuild completo, edite o arquivo no live
-em execução e rode:
-
-```sh
-pkexec calamares -d
-```
+Para testar uma mudança no instalador sem rebuild completo, compile o
+workspace/`.deb` e, no live, rode `roseus-setup` a partir do terminal; o motor
+grava o log em `/var/log/roseus-setup.log`. Sem interface, o motor responde a
+`--version`, `--probe` e `--stdio` (root, via `pkexec`).
 
 ## Parâmetros de boot
 
@@ -379,13 +422,13 @@ Checklist para um novo release:
 
 1. atualize `VERSION`;
 2. atualize `CODENAME`, se houver;
-3. ajuste `shortVersion` em `branding.desc.in`, se necessário;
-4. rode `make verify`;
-5. gere o ISO e valide o nome final em `dist/`;
-6. teste a matriz mínima: BIOS, UEFI, disco inteiro e LUKS.
+3. rode `make verify`;
+4. gere o ISO e valide o nome final em `dist/`;
+5. teste a matriz mínima: BIOS, UEFI, disco inteiro e LUKS.
 
-O `VERSION` propaga para o nome do ISO, `os-release`, `lsb-release`, `/etc/issue`,
-`/etc/motd` e Calamares.
+O `VERSION` propaga para o nome do ISO, `os-release`, `lsb-release`,
+`/etc/issue`, `/etc/motd`, metapacotes, `.deb` e os `Cargo.toml`/marcadores
+dos cinco apps (inclusive `/usr/share/roseus-setup/version`).
 
 ## Kernel, backports e espelhos
 
@@ -397,5 +440,6 @@ O `VERSION` propaga para o nome do ISO, `os-release`, `lsb-release`, `/etc/issue
 ## Integração contínua
 
 `.github/workflows/build-iso.yml` builda a ISO em um container Debian trixie
-privilegiado, roda `scripts/verify.sh` e publica `dist/*` como artefato. O job tem
-timeout de 6 horas e não publica releases automaticamente.
+privilegiado, compila os cinco apps (o `setup` com `cargo test --release` quando
+`GITHUB_ACTIONS=true`), roda `scripts/verify.sh` e publica `dist/*` como
+artefato. O job tem timeout de 6 horas e não publica releases automaticamente.

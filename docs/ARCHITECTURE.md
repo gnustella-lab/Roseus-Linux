@@ -15,14 +15,14 @@ Debian trixie (main contrib non-free non-free-firmware)
         ├── roseus-welcome                 app de primeiro boot (Rust/GTK4)
         ├── Flatpak + Flathub (sistema)    loja de aplicativos
         ├── toolchain de desenvolvimento   pacotes curados
-        ├── Calamares + branding Roseus    instalador para disco
+        ├── roseus-setup + motor           instalador para disco (Rust/GTK4)
         └── os-release / dconf / motd      identidade do sistema
 ```
 
 ## Pipeline de build
 
-1. `make assets` executa `scripts/gen-assets.py` e gera wallpaper, logos e imagens
-   do Calamares em `overlay/`.
+1. `make assets` executa `scripts/gen-assets.py` e gera wallpaper, logos e arte
+   de marca em `overlay/`.
 2. `auto/config` remove a configuração gerada anterior, roda `lb config` com as
    opções da distro e copia `overlay/` para `config/`.
 3. Arquivos `*.in` são renderizados com `@VERSION@` e `@CODENAME@`.
@@ -37,10 +37,12 @@ Debian trixie (main contrib non-free non-free-firmware)
 Os artefatos de identidade têm geradores próprios, fora do `lb build`: os
 geradores de tema e ícones em `scripts/` (o `make theme` roda por glob
 `gen-theme*`/`gen-icons*` e aceita tema estático), o `.deb` do welcome sai de
-`scripts/build-welcome-deb.sh`, e o slideshow vem de
-`scripts/gen-slideshow.py`. Todos derivam da paleta de `gen-assets.py` e
-escrevem em `overlay/`, então o build continua sendo "overlay é a fonte da
-verdade" — o que muda é que parte do overlay é gerada em vez de escrita à mão.
+`scripts/build-welcome-deb.sh` e o do instalador de
+`scripts/build-setup-deb.sh`; os tokens do design pack do instalador vêm de
+`scripts/gen-setup-tokens.py`. Os geradores de assets derivam da paleta de
+`gen-assets.py` e escrevem em `overlay/`, então o build continua sendo "overlay
+é a fonte da verdade" — o que muda é que parte do overlay é gerada em vez de
+escrita à mão.
 
 O diretório `config/` é descartável. O `overlay/` é a fonte da verdade, o que
 protege a customização de um `lb clean --all`.
@@ -55,7 +57,7 @@ Divididos por domínio em `overlay/package-lists/`:
 | --- | --- |
 | `00-roseus-desktop.list.chroot` | instala o metapacote `roseus-desktop` (Cinnamon, LightDM, áudio, rede, impressão, utilitários) |
 | `10-roseus-dev.list.chroot` | instala o metapacote `roseus-dev` (compiladores, runtimes, containers, virtualização, CLI) |
-| `20-roseus-live.list.chroot` | instala o metapacote `roseus-installer` (live, Calamares, GRUB, LUKS/LVM, kernel) |
+| `20-roseus-live.list.chroot` | instala o metapacote `roseus-installer` (live, roseus-setup, GRUB, LUKS/LVM, kernel) |
 | `30-roseus-firmware.list.chroot` | firmware não-livre e microcode (nominal, sem metapacote) |
 | `40-roseus-apps.list.chroot` | Helium, Flectar Mail, LibreOffice, VLC e mpv (nominal, sem metapacote) |
 
@@ -117,9 +119,12 @@ O cache de ícones é reconstruído em dois lugares: o hook `9950` no build (cob
 imagem) e o `postinst` do pacote (cobre instalação avulsa do `.deb`). Um sem o
 outro deixa metade dos casos quebrada.
 
-A paleta vive em um lugar só, no topo de `scripts/gen-assets.py`. Tema, ícones,
-wallpaper e slideshow derivam dela; não há hexadecimal solto em CSS de tema nem
-em SVG de ícone. Trocar a cor da distro é editar sete valores e regerar.
+A paleta vive em um lugar só, no topo de `scripts/gen-assets.py`. Tema, ícones
+e wallpaper derivam dela; não há hexadecimal solto em CSS de tema nem em SVG de
+ícone. Trocar a cor da distro é editar sete valores e regerar. O instalador tem
+o próprio snapshot do design pack em `resources/setup/design/`, gerado em
+`setup-ui-kit::theme` por `scripts/gen-setup-tokens.py` e documentado em
+`docs/setup/DESIGN.md`.
 
 ### `roseus-welcome`
 
@@ -141,7 +146,7 @@ regras de projeto:
   `cinnamon-settings keyboard`; uma tabela paralela divergiria da sessão real.
 
 O empacotamento segue o padrão dos outros apps da distro: `.deb` versionado em
-`overlay/packages.chroot/roseus-welcome_0.3.0_amd64.deb`, com `Depends` nas
+`overlay/packages.chroot/roseus-welcome_<VERSION>_amd64.deb`, com `Depends` nas
 versões do trixie (`libgtk-4-1 >= 4.10`, `libadwaita-1-0 >= 1.4`,
 `libglib2.0-0t64 >= 2.80`). O `.desktop` é
 `/usr/share/applications/org.roseus.Welcome.desktop`, com o ícone
@@ -150,21 +155,23 @@ versões do trixie (`libgtk-4-1 >= 4.10`, `libadwaita-1-0 >= 1.4`,
 #### O autostart é só do live
 
 `/etc/xdg/autostart/roseus-welcome.desktop` tem
-`X-GNOME-Autostart-enabled=true` e `OnlyShowIn=X-Cinnamon;`. O Calamares o
-remove no target pelo módulo `shellprocess`, que já apagava o atalho do
-instalador:
+`X-GNOME-Autostart-enabled=true` e `OnlyShowIn=X-Cinnamon;`. O motor do
+`roseus-setup` remove o arquivo no target no módulo `cleanup` (junto com
+`roseus-setup.desktop`, o atalho `install-roseus.desktop` e restos de
+`/etc/calamares` e `/usr/share/calamares` que tenham vindo do squashfs):
 
 ```
-- "rm -f /etc/xdg/autostart/roseus-welcome.desktop"
+etc/xdg/autostart/roseus-welcome.desktop
+etc/xdg/autostart/roseus-setup.desktop
+usr/share/applications/install-roseus.desktop
 ```
 
 A remoção é do gatilho, não do pacote. No sistema instalado o app continua no
 menu e nos favoritos do dconf; o que sai é a reabertura a cada login. Quem
 instalou já viu a apresentação durante a instalação, e uma janela que reaparece
 todo boot é o tipo de coisa que faz o usuário remover o pacote da distro na
-primeira semana. O `shellprocess` foi escolhido em vez de um módulo novo do
-Calamares porque já roda no target e já é o mecanismo que limpa o instalador —
-mais um módulo seria mais uma coisa para quebrar na atualização do Calamares.
+primeira semana. O `cleanup` é parte do próprio instalador, então a limpeza não
+depende de outro programa continuar existindo na imagem.
 
 ### Flatpak e a loja
 
@@ -192,33 +199,6 @@ O `org.gnome.Platform` é baixado no build quando o branch que o `gnome-software
 48 do trixie aceita está disponível; se não der, o primeiro uso baixa. O build
 não pode depender de rede para um runtime de ~1 GB — um build que falha por
 timeout do Flathub é pior que um primeiro uso que baixa 300 MB a mais.
-
-### Slideshow do instalador
-
-`overlay/includes.chroot/usr/share/calamares/branding/roseus/slides/` tem
-`slide-01.png` a `slide-05.png` (1280×720), gerados por
-`scripts/gen-slideshow.py` a partir das capturas em `resources/slideshow/src/`,
-e o `show.qml` que o Calamares 3.3.14 carrega (`slideshowAPI: 1`).
-
-O gerador reusa as funções de `gen-assets.py` para o fundo, a rosa e a moldura
-de janela, então os slides ficam na mesma paleta do resto da distro sem uma
-segunda implementação de gradiente e brilho. A legenda em pt-BR **não** entra no
-PNG: ela vive no `show.qml`, em `Text` com contorno, para continuar nítida em
-qualquer tamanho de janela. `--burn-captions` existe para prévia e produziria
-texto duplicado quando o `show.qml` está em uso.
-
-Duas decisões de honestidade:
-
-- **captura ausente vira painel, não mockup.** Com `--allow-missing`, o gerador
-  desenha "Captura pendente — <arquivo> ainda não foi capturado no sistema live"
-  em vez de inventar uma interface. É melhor um slide que admite a falta do que
-  uma imagem de marketing que não corresponde ao que a pessoa vai instalar.
-- **a captura é a fonte, o slide é derivado.** Recapturar e rodar o gerador de
-  novo é o fluxo inteiro; não se edita o PNG do slide.
-
-Estado da 0.3.0: o pipeline e o `show.qml` estão prontos, mas as cinco capturas
-de origem ainda não foram feitas, então os slides saem com o painel de
-"Captura pendente". É o único item do slideshow que falta.
 
 ### Cliente de email: Flectar Mail
 
@@ -373,18 +353,19 @@ Executados dentro do chroot, em ordem alfabética:
 
 `overlay/includes.chroot/` espelha o rootfs. Os pontos principais:
 
-- `/etc/calamares/` — configuração do instalador;
-- `/usr/share/calamares/branding/roseus/` — marca, imagens e slideshow;
 - `/etc/lightdm/` — greeter e sessão Cinnamon;
 - `/etc/dconf/` — tema, ícones e wallpaper padrão do usuário;
 - `/etc/flatpak/remotes.d/flathub.flatpakrepo` — remote do Flathub;
-- `/usr/share/themes/Roseus/` e `/usr/share/icons/Roseus/` — tema e ícones;
-- `/usr/share/applications/install-roseus.desktop` — atalho do instalador.
+- `/usr/share/themes/Roseus/` e `/usr/share/icons/Roseus/` — tema e ícones.
+
+O atalho `/usr/share/applications/install-roseus.desktop` e o ícone
+`/usr/share/icons/hicolor/scalable/apps/roseus-setup.svg` vêm do `.deb` do
+`roseus-setup`, não do overlay.
 
 O autostart do welcome **não** vive aqui: ele é instalado pelo `.deb` em
-`/etc/xdg/autostart/roseus-welcome.desktop` e removido no target pelo
-`shellprocess` do Calamares. Manter o gatilho dentro do pacote garante que
-remover o pacote remova o autostart junto.
+`/etc/xdg/autostart/roseus-welcome.desktop` e removido no target pelo módulo
+`cleanup` do `roseus-setup-engine`. Manter o gatilho dentro do pacote garante
+que remover o pacote remova o autostart junto.
 
 ### Navegador padrão
 
@@ -424,61 +405,136 @@ O componente `user-setup` do live-config cria o usuário `roseus`; o componente
 `lightdm` configura o autologin na sessão live. A senha do usuário live é `live` e o
 `sudo` é liberado sem senha pelo componente `sudo`.
 
-No sistema instalado não há autologin (`doAutologin: false` no Calamares).
+No sistema instalado não há autologin: o motor do `roseus-setup` grava um
+drop-in do LightDM (`/etc/lightdm/lightdm.conf.d/90-roseus-setup.conf`) que
+limpa `autologin-user`.
 
-## Instalador Calamares
+## Instalador Roseus (`roseus-setup`)
 
-Versão de referência: Calamares 3.3.14 (Debian trixie).
+O instalador ativo da distro é o `roseus-setup`, em Rust com GTK4 e libadwaita,
+no workspace `resources/setup/`. Ele substitui o Calamares, que foi removido do
+repositório, do metapacote e da imagem.
 
-Sequência em `/etc/calamares/settings.conf`:
+### Arquitetura
 
-| Fase | Módulo | Função |
-| --- | --- | --- |
-| show | `welcome` | requisitos e links da distro |
-| show | `locale` | idioma e fuso |
-| show | `keyboard` | layout de teclado |
-| show | `partition` | particionamento e LUKS/LVM |
-| show | `users` | usuário, hostname e senha |
-| show | `summary` | revisão |
-| exec | `partition` | grava tabela de partições |
-| exec | `mount` | monta o target e filesystems extras |
-| exec | `unpackfs` | descompacta o squashfs no target |
-| exec | `machineid` | gera machine-id e entropia |
-| exec | `fstab` | escreve fstab/crypttab |
-| exec | `locale` / `keyboard` | aplica idioma e teclado |
-| exec | `localecfg` | gera locales no target |
-| exec | `users` | cria usuário e grupos |
-| exec | `displaymanager` | configura LightDM |
-| exec | `networkcfg` | copia configuração de rede |
-| exec | `hwclock` | relógio em UTC |
-| exec | `grubcfg` | parâmetros do GRUB |
-| exec | `bootloader` | instala GRUB BIOS/UEFI |
-| exec | `packages` | remove pacotes exclusivos do live |
-| exec | `luksbootkeyfile` / `luksopenswaphookcfg` | suporte a LUKS |
-| exec | `initramfscfg` / `initramfs` | regenera initramfs |
-| exec | `umount` | desmonta o target |
+O workspace tem seis crates:
 
-Decisões deliberadas:
+- `setup-plan`: tipos do `InstallPlan` (`EraseDisk`, `Alongside` e `Manual`),
+  validação pura, JSON canônico e hash de confirmação;
+- `setup-ipc`: protocolo NDJSON do stdio (`UiMessage`/`EngineMessage`,
+  `PROTOCOL_VERSION = 1`);
+- `setup-i18n`: catálogo compartilhado pt_BR/en_US;
+- `setup-ui-kit`: tema do design pack Roseus e widgets GTK4/libadwaita;
+- `setup-engine`: motor headless, sem GTK, que gera
+  `/usr/libexec/roseus-setup-engine`;
+- `setup-ui`: aplicativo GTK4/libadwaita, application id `org.roseus.Setup`, que
+  gera `/usr/bin/roseus-setup`.
 
-- **Sem `bootloader-config` nem `sources-media`.** Esses módulos vêm do
-  `calamares-extensions` e não do Calamares base 3.3.14. A sequência usa apenas
-  módulos garantidos no pacote Debian.
-- **`unpackfs` lê `/run/live/medium/live/filesystem.squashfs`**, caminho usado pelo
-  live-boot no Debian 13.
-- **LUKS1** (`luksGeneration: luks1`) para compatibilidade com o GRUB do Debian.
-- **`efiBootloaderId: "debian"`** porque os pacotes assinados do GRUB Debian usam
-  esse diretório no ESP.
-- **`packages` remove** `calamares`, `calamares-settings-debian` e os pacotes
-  `live-*` do sistema instalado.
+O pacote `roseus-setup` (gerado por `scripts/build-setup-deb.sh`/`make setup`)
+instala os dois binários, `/usr/share/applications/install-roseus.desktop`, o
+ícone `roseus-setup.svg` e `/usr/share/roseus-setup/version`. O metapacote
+`roseus-installer` continua sendo o agregador; `roseus-setup` e os pacotes
+`live-*` ficam em `Recommends`, não em `Depends`, porque o motor remove esses
+pacotes do sistema instalado.
+
+### Fluxo de etapas
+
+A UI sempre roda como o usuário da sessão live, sem privilégio. Ao abrir, chama
+`roseus-setup-engine --probe` (somente leitura, sem root) para obter discos,
+firmware, RAM, squashfs e estado do Secure Boot. O fluxo visível é:
+
+1. **Boas-vindas** — requisitos (RAM, disco, backup, energia) e ambiente live.
+2. **Idioma e região** — idioma da UI/sistema, locale, fuso e teclado.
+3. **Disco** — seleção do disco elegível e modo (`EraseDisk` ou `Manual`).
+4. **Opções avançadas** — sistema de arquivos, criptografia LUKS, LVM e swap.
+5. **Conta** — nome completo, usuário, hostname, senha e política de root.
+6. **Resumo/confirmar** — o que será apagado, disco, modo, criptografia, conta e
+   aviso de Secure Boot; a confirmação é obrigatória.
+7. **Instalação** — progresso, etapas e log; cancelar só antes da primeira
+   etapa destrutiva (`Step` com `step: "partition"`).
+8. **Fim/erro** — sucesso com opção de reiniciar, ou erro com detalhe técnico e
+   botão para copiar o log.
+
+No botão de instalar, a UI executa
+`pkexec /usr/libexec/roseus-setup-engine --stdio`, envia `UiMessage::Start`
+(plano validado, senha e `root_password` quando aplicável) em uma linha JSON
+pelo stdin e lê `EngineMessage` em NDJSON pelo stdout. O motor emite `Started`
+e percorre as etapas `prepare`, `partition`, `filesystem`, `unpack`,
+`configure`, `bootloader`, `packages`, `initramfs` e `cleanup`, emitindo
+`Step` e `Log`, e termina com `Finished` (exit 0) ou `Error` (exit 1).
+
+O motor executa a instalação **offline**: descompacta o squashfs da mídia
+(`/run/live/medium/live/filesystem.squashfs`, ou o caminho detectado no probe)
+em `/target` com `unsquashfs`; cria tabela GPT e partições (`sgdisk`/
+`sfdisk`), formata (`mkfs.*`), configura LUKS1 (`cryptsetup` com senha por
+stdin) e LVM simplificado (um PV/VG/LV), monta o target, escreve
+`fstab`/`crypttab`, aplica locale/fuso/teclado, cria usuário e hostname,
+configura LightDM sem autologin, remove os pacotes exclusivos do live, instala
+GRUB BIOS (`grub-install` no disco) ou UEFI (`--target=x86_64-efi
+--efi-directory=/boot/efi --bootloader-id=debian`), gera `grub.cfg` e
+regenera o initramfs. Nada é baixado durante a instalação.
+
+### Privilégio e segurança
+
+O privilégio é o fallback **`pkexec` + stdio**, sem D-Bus/zbus, sem serviço de
+sistema e sem arquivo de política próprio. As regras que sustentam o desenho
+estão detalhadas em [docs/setup/SECURITY.md](setup/SECURITY.md) e nos
+[ADRs](setup/ADR.md):
+
+- a UI não chama `pkexec` ao abrir; só no clique de instalar, depois do resumo e
+  da confirmação, com caminho absoluto e argv fixo
+  `["/usr/libexec/roseus-setup-engine", "--stdio"]`;
+- nenhuma senha vai em argv, ambiente, arquivo temporário ou log: plano e
+  senhas vão somente pelo stdin do motor, e as ferramentas recebem segredo por
+  stdin (`chpasswd`, `cryptsetup --key-file -`);
+- o motor revalida o plano com `setup-plan`, não usa shell (`Command` com argv
+  separado), recusa symlinks no alvo e abre caminhos com validações próprias;
+- o log fica em `/var/log/roseus-setup.log` (root, `0600`, aberto sem seguir
+  symlink), com redação defensiva de segredos.
+
+O Secure Boot não é automatizado: o motor instala o GRUB com o id `debian` e a
+cópia de fallback em `\EFI\BOOT\BOOTX64.EFI`, sem gerar nem inscrever chave
+MOK. Quando o firmware é UEFI e o Secure Boot está ligado, o resumo mostra um
+aviso explícito apontando para [SECURE-BOOT.md](SECURE-BOOT.md).
+
+### Limitações conhecidas
+
+- **`Alongside` não é oferecido na UI.** O tipo existe no plano, mas a tela de
+  disco só oferece `EraseDisk` e `Manual`; escolher o modo ao lado retorna erro
+  de indisponibilidade nesta versão.
+- **Manual reutiliza partições existentes.** A UI escolhe uma partição raiz (e
+  uma EFI em UEFI) já presentes no disco selecionado; a raiz é formatada e a EFI
+  é preservada. Criar partições novas ou redimensionar livremente não faz parte
+  do modo manual atual.
+- **LUKS1 apenas**, com criptografia da raiz; LUKS2, TPM, clevis e criptografia
+  de `/boot` separado ficam fora de escopo. LVM é o layout simplificado de um
+  PV/VG/LV, sem RAID, múltiplos discos ou volumes aninhados.
+- **Um único disco e amd64**, sem UEFI 32 bits; sem rollback depois do commit
+  destrutivo (cancelar só é seguro antes da gravação de partições).
+- **Sem D-Bus:** a UI não tem um serviço persistente; o ciclo de vida do motor é
+  o do processo `pkexec`.
+- **Sem atualização durante a instalação:** o sistema instalado herda exatamente
+  o que está na ISO; atualizações vêm depois pelo repositório APT.
+
+### Remoção do Calamares
+
+O Calamares foi removido do repositório e da imagem: não há mais
+`/etc/calamares/`, branding/slideshow do Calamares, `scripts/gen-slideshow.py`
+nem pacote `calamares` no `Recommends` do `roseus-installer`. O módulo
+`cleanup` do motor (`resources/setup/crates/setup-engine/src/cleanup.rs`)
+remove do target restos de `/etc/calamares` e `/usr/share/calamares` que tenham
+vindo do squashfs, além do autostart do welcome e do atalho do instalador, e o
+módulo `packages` remove por allowlist `calamares`,
+`calamares-settings-debian` e os pacotes `live-*`, sem `autoremove`.
 
 ## Identidade
 
-A versão fica em dois arquivos: `VERSION` (0.3.0) e `CODENAME` (Centifolia). O
+A versão fica em dois arquivos: `VERSION` (0.5.1) e `CODENAME` (Centifolia). O
 `auto/config` injeta os valores nos templates `*.in`:
 
 - `/usr/lib/os-release` e `/etc/lsb-release`;
 - `/etc/issue` e `/etc/issue.net`;
-- `branding.desc` do Calamares.
+- `/etc/motd`, pelo hook de branding.
 
 O ISO final é `dist/roseus-<VERSION>-amd64.iso`.
 
@@ -511,15 +567,18 @@ A mídia live inicia com Secure Boot ligado porque usa a cadeia assinada da Debi
 o `live-build` instala `shim-signed` e `grub-efi-amd64-signed` no chroot e grava
 `shimx64.efi.signed` e `gcdx64.efi.signed` em `\EFI\boot` do ISO — os binários do
 ISO são byte a byte os do pacote. No sistema instalado não há essa garantia: o
-módulo `bootloader` do Calamares chama `grub-install` e não confere qual dos dois
-caminhos foi gravado, e o `installEFIFallback: true` copia o GRUB (não o shim) para
-`\EFI\BOOT\BOOTX64.EFI`, que o firmware recusa quando o Secure Boot está ligado.
-Nenhum ISO da distro foi inicializado em hardware real até hoje, então o suporte é
-"não testado" antes de ser "quebrado". O `efiBootloaderId: "debian"` existe porque
-o `grubx64.efi` assinado tem `/EFI/debian` gravado como prefixo; instalar em
-`\EFI\roseus\` cairia em prompt `grub>`.
+módulo `boot` do `roseus-setup-engine` chama `grub-install` e não confere qual
+dos dois caminhos foi gravado, e a cópia de fallback grava o GRUB
+(`\EFI\debian\grubx64.efi`, não o shim) em `\EFI\BOOT\BOOTX64.EFI`, que o
+firmware recusa quando o Secure Boot está ligado. Nenhum ISO da distro foi
+inicializado em hardware real até hoje, então o suporte é "não testado" antes de
+ser "quebrado". O id `debian` passado ao `grub-install` existe porque o
+`grubx64.efi` assinado tem `/EFI/debian` gravado como prefixo; instalar em
+`\EFI\roseus\` cairia em prompt `grub>`. Quando o firmware é UEFI e o Secure
+Boot está ligado, o resumo do instalador mostra um aviso honesto e aponta para o
+guia; nenhuma chave MOK é gerada ou inscrita automaticamente.
 
-A decisão da 0.3.0 é documentar, não automatizar. O guia completo — cadeia
+A decisão é documentar, não automatizar. O guia completo — cadeia
 shim→GRUB→kernel, o caminho recomendado (desligar o Secure Boot no firmware, com o
 menu típico por fabricante), o caminho avançado com chave própria
 (`/var/lib/shim-signed/mok/`, `mokutil --import`, a tela azul do shim, `sbsign`,

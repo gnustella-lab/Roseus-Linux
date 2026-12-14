@@ -4,7 +4,8 @@ O que a distro usa hoje, o que dá para trocar por software Rust já existente,
 o que exigiria escrita própria, e o que **não** vale a pena. Cada linha tem o
 motivo, não só o veredito.
 
-Última revisão: 0.5.1 (2026-12-14).
+Última revisão: 0.5.1 + instalador Roseus em desenvolvimento na branch
+`feat/instalador-roseus` (2026-12-14).
 
 ## Contexto: por que não reescrevemos coreutils
 
@@ -54,6 +55,7 @@ compatibilidade de terminal são as mesmas.
 
 | Hoje | Complexidade | Observação |
 |---|---|---|
+| `Calamares` (instalador) | **feito: `roseus-setup`** | Em desenvolvimento na branch `feat/instalador-roseus` (base 0.5.1, ainda sem release): UI GTK4/libadwaita + motor `roseus-setup-engine` sem GTK, instalação offline, LUKS1/LVM/btrfs e GRUB BIOS/UEFI. O Calamares foi removido da imagem no cutover. |
 | `gnome-system-monitor` | **feito: `roseus-monitor`** | Na 0.4.0. `sysinfo` + GTK4: tela de recursos completa (CPU por núcleo, memória e swap, rede, discos) e lista de processos com busca e encerrar. |
 | `baobab` (uso de disco) | **feito: `roseus-disk`** | Na 0.4.0. Varredura em thread com cancelamento, dedupe de hardlink (bate com `du -sb`). Sem treemap: lista ordenada por tamanho. |
 | `file-roller` (arquivos) | alta | Formatos, senhas, arrastar-e-soltar, integração com Nemo. Não é um fim de semana. |
@@ -98,7 +100,7 @@ binário dentro dele carregava outra. O `mkdeb.py` empacotava o que estivesse em
 olhava o `control`.
 
 Na 0.4.0 a fonte está em `resources/calculator/`, no mesmo repositório e no
-mesmo fluxo de build dos outros três apps. Três consequências práticas:
+mesmo fluxo de build dos demais apps. Três consequências práticas:
 
 - **Um lugar só:** `make calculator` compila `resources/calculator/` e grava o
   `.deb` em `overlay/packages.chroot/`, sem caminho externo.
@@ -108,41 +110,51 @@ mesmo fluxo de build dos outros três apps. Três consequências práticas:
   `strip = true`, então a string de `env!("CARGO_PKG_VERSION")` não sobrevive no
   ELF — daí o arquivo separado.
 - **Mesma stack:** o app usa gtk4 0.10.3 (`v4_10`) e libadwaita 0.8.1 (`v1_4`),
-  com `rust-version = "1.85"`, igual aos outros três. Não há mais um app que só
+  com `rust-version = "1.85"`, igual aos demais apps. Não há mais um app que só
   compila com Rust mais novo.
 
 ## Versionamento unificado
 
-`VERSION` é a única fonte da verdade. Os `Cargo.toml` dos quatro apps
-(`welcome`, `monitor`, `disk`, `calculator`), os `.deb` e os metapacotes
-acompanham o mesmo número. Antes, a calculadora podia declarar uma versão e o pacote outra; hoje um
-bump é uma linha em `VERSION` e o build carimba o resto.
+`VERSION` é a única fonte da verdade. Os `Cargo.toml` dos cinco apps
+(`welcome`, `monitor`, `disk`, `calculator` e `setup`), os `.deb` e os
+metapacotes acompanham o mesmo número. Antes, a calculadora podia declarar uma
+versão e o pacote outra; hoje um bump é uma linha em `VERSION` e o build carimba
+o resto — inclusive os dois binários do instalador
+(`roseus-setup`/`roseus-setup-engine`) e o marcador
+`/usr/share/roseus-setup/version`.
 
-Os `.deb` usam epoch no `control` porque o repositório publicou
+A calculadora usa epoch no `control` porque o repositório publicou
 `roseus-calculator` 51.1.0 no passado: sem o epoch, o dpkg veria a versão nova
-como downgrade e o apt recusaria a atualização.
+como downgrade e o apt recusaria a atualização. O `roseus-setup` não usa epoch,
+porque nunca teve versão própria publicada.
 
 ## Build travado em Rust 1.85
 
 O `rustc` do Debian trixie é o **1.85**, e é o piso declarado em cada
-`Cargo.toml`. As dependências estão fixadas no `Cargo.lock` versionado, e todos
-os scripts compilam com `cargo build --release --locked`:
+`Cargo.toml`. As dependências estão fixadas no `Cargo.lock` versionado, e os
+scripts compilam com `cargo build --release --locked` quando o lock existe
+(o workspace `resources/setup/` gera e versiona o próprio `Cargo.lock`):
 
 - gtk4 **0.10.3**, feature `v4_10`;
 - libadwaita **0.8.1**, feature `v1_4`;
-- `sysinfo` 0.36.1 em monitor e disk.
+- `sysinfo` 0.36.1 em monitor e disk;
+- no instalador, `serde = "=1.0.219"`, `serde_json = "=1.0.140"`,
+  `sha2 = "=0.10.8"` e `async-channel = "2"` para não puxar crates acima do
+  piso 1.85.
 
 O `--locked` é o que impede o build de resolver uma versão de crate diferente da
 validada no CI. Sem ele, o host compila e a release quebra — ou pior, compila
 com outra árvore de dependências e ninguém percebe. Como não há crate fora do
-piso 1.85, os quatro apps compilam na mesma toolchain — não é preciso container
+piso 1.85, os cinco apps compilam na mesma toolchain — não é preciso container
 com Rust mais novo nem duas cadeias de build.
 
 ## Como este documento é verificado
 
 O `roseus-monitor` tem quatro checagens no `verify.sh`, incluindo uma que falha
 se o metapacote voltar a puxar o `gnome-system-monitor`. O `roseus-disk` tem o
-equivalente contra o `baobab`, e a calculadora é conferida pela versão dentro do
-`.deb`. O inventário acima não é verificado automaticamente: ele envelhece, e a
-data no topo diz quando foi revisado. Antes de agir sobre uma linha, confira a
-versão no tracker do Debian.
+equivalente contra o `baobab`, a calculadora é conferida pela versão dentro do
+`.deb` e o instalador tem checagens próprias em `scripts/checks/setup.sh`
+(workspace, `.deb`, ícone, desktop e ausência de hex solto na UI). O inventário
+acima não é verificado automaticamente: ele envelhece, e a data no topo diz
+quando foi revisado. Antes de agir sobre uma linha, confira a versão no tracker
+do Debian.
