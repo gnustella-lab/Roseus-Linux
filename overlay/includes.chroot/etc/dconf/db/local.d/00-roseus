@@ -33,15 +33,27 @@ font-name='Inter 10'
 document-font-name='Inter 10'
 monospace-font-name='JetBrains Mono 10'
 
-# Perfil padrão do GNOME Terminal no Debian 13.
+# Perfil padrão do GNOME Terminal no Debian 13 (gnome-terminal 3.56.2).
+# O schema org.gnome.Terminal.Legacy.Settings não tem chave de perfil padrão
+# (conferido com `gsettings list-keys`); quem escolhe o perfil é
+# org.gnome.Terminal.ProfilesList:default, um UUID. Sem ele o terminal abre no
+# perfil "Unnamed" e todo o bloco de perfil abaixo fica inerte — apontar para
+# o mesmo UUID é o que faz fonte, cores e paleta do pack valerem de fato.
+[org/gnome/terminal/legacy/profiles:]
+default='b1dcc9dd-5262-4d8d-a863-c897e6d979b9'
+
+# Perfil do terminal: mesmo UUID registrado acima em ProfilesList:default.
+# visible-name é o rótulo mostrado nas preferências (sem ele fica "Unnamed").
 [org/gnome/terminal/legacy/profiles:/:b1dcc9dd-5262-4d8d-a863-c897e6d979b9]
+visible-name='Roseus'
 use-theme-colors=false
+font-name='JetBrains Mono 10'
 foreground-color='#f2f3f5'
-background-color='#1b1d21'
+background-color='#212327'
 cursor-colors-set=true
-cursor-background-color='#e978a0'
-cursor-foreground-color='#101114'
-palette=['#1b1d21','#ff7586','#62d6a2','#f3c47d','#78aeff','#e978a0','#61d2db','#d7d9df','#818794','#ffa0ac','#89e9bf','#fada9d','#a2c8ff','#ffc4d6','#9be8f1','#f4f1f3']
+cursor-background-color='#0a84ff'
+cursor-foreground-color='#0e0e10'
+palette=['#212327','#ff453a','#34c759','#ffb224','#0a84ff','#e978a0','#12b5a5','#f2f3f5','#9a9ca3','#ff5a5f','#63e6be','#ffb224','#5aa9ff','#f2a0ba','#12b5a5','#f2f3f5']
 
 # Janela do tema Roseus: o metacity-theme-3.xml define a decoracao. Manter o
 # nome igual ao do index.theme evita o caso em que o cinnamon usa um tema de

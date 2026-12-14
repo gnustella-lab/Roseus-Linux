@@ -71,6 +71,11 @@ if [ ${#calc_debs[@]} -eq 1 ]; then
 	rm -rf "$calc_ext"
 else
 	printf 'FALHA overlay/packages.chroot/roseus-calculator_*.deb (%d arquivos; esperado 1)\n' "${#calc_debs[@]}"
+	# O .deb e artefato de build, nao arquivo versionado: em CI ele sai do passo
+	# "Gerar os .deb dos apps Rust" (scripts/build-welcome-deb.sh chama
+	# scripts/build-calculator-deb.sh quando GITHUB_ACTIONS=true), antes da
+	# checagem de pacote. Num host com toolchain, make calculator gera o mesmo.
+	printf '      para gerar: make calculator (o CI ja gera; verify nao compila Rust)\n'
 	fail=1
 fi
 
