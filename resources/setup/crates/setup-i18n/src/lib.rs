@@ -35,7 +35,9 @@ pub fn resolve_locale(preferred: &str) -> &'static str {
 /// Chave desconhecida retorna `"?"`. Chaves conhecidas sempre têm tradução
 /// nas duas tabelas (coberto pelos testes).
 pub fn tr(locale: &str, key: &str) -> &'static str {
-    let table = if is_pt(locale) {
+    // Locale vazio usa o padrao da live (pt_BR), igual a resolve_locale().
+    let resolved = resolve_locale(locale);
+    let table = if resolved == catalog::PT_BR {
         PT_BR_STRINGS
     } else {
         EN_US_STRINGS

@@ -13,7 +13,6 @@ use std::rc::Rc;
 
 use gtk::prelude::*;
 use libadwaita as adw;
-use libadwaita::prelude::*;
 
 /// CSS do kit, embutido no binário.
 pub const CSS: &str = include_str!("widgets.css");
