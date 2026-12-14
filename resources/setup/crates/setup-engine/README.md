@@ -23,7 +23,43 @@ pub mod unpack;   // extração do squashfs para /target
 pub mod mounts;   // mount/umount, bind mounts do chroot e udev settle
 pub mod fstab;    // geração de /etc/fstab e /etc/crypttab
 pub mod storage;  // orquestração do armazenamento até /target montado
+
+// Onda 3
+pub mod configure;    // locale, timezone, teclado, hostname, rede do alvo
+pub mod users;        // contas, senhas via stdin, sudo/lock do root
+pub mod system;       // /etc/hosts, configurações básicas do sistema
+pub mod boot;         // GRUB/EFI e kernel
+pub mod initramfs;    // mkinitramfs/update-initramfs no chroot
+pub mod packages;     // remoção/allowed list no chroot
+pub mod cleanup;      // limpeza idempotente em sucesso/erro/cancelamento
+pub mod orchestrator; // orquestração completa do --stdio
 ```
+
+## CLI — `roseus-setup-engine`
+
+```
+roseus-setup-engine --version     # "roseus-setup-engine <versão>"
+roseus-setup-engine --help         # uso curto, exit 0
+roseus-setup-engine --probe        # ProbeResult JSON, sem root, exit 0/1
+roseus-setup-engine --stdio        # Start em uma linha; emite EngineMessage NDJSON
+```
+
+- `--version`/`-V` e `--help`/`-h` não têm efeitos colaterais.
+- `--probe` chama `probe::probe()` e imprime `ProbeResult` serializado; erro
+  vai para stderr e sai 1.
+- `--stdio` lê `UiMessage::Start` na primeira linha do stdin, valida
+  `PROTOCOL_VERSION` e exige root efetivo. Depois lança uma thread leitora que
+  marca `AtomicBool` ao receber `UiMessage::Cancel`, abre
+  `/var/log/roseus-setup.log` (`O_NOFOLLOW|O_CREAT|O_APPEND`, modo `0600`,
+  dono root; falha é ignorada) e chama
+  `orchestrator::run_install(&plan, &password, root_password, &mut emit, &cancel)`.
+- Cada `EngineMessage` é sanitizado/redigido (segredos conhecidos e campos
+  `password`/`passphrase`/`key`/`secret`/`token`/`senha`), codificado com
+  `encode_engine` e escrito no stdout com flush; erro de pipe quebrado é
+  ignorado. No sucesso emite `Finished` e sai 0; em erro emite `Error` (etapa,
+  mensagem, detalhe) e sai 1.
+- Argumentos desconhecidos ou extras: uso em stderr e exit 2. `--stdio` sem
+  root emite `Error` e sai 1.
 
 ## `exec`
 

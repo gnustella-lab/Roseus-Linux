@@ -48,7 +48,7 @@ fn validate_strings(plan: &InstallPlan) -> Result<(), String> {
     }
     if !valid_username(&plan.username) {
         return Err(format!(
-            "Nome de usuário inválido '{}': use minúsculas, dígitos, '_' ou '-', começando por letra minúscula ou '_' (máximo 32 caracteres).",
+            "Usuário inválido '{}': use minúsculas, dígitos, '_' ou '-', começando por letra minúscula ou '_' (máximo 32 caracteres).",
             plan.username
         ));
     }

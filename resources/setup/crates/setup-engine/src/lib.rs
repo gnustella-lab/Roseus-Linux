@@ -16,3 +16,12 @@ pub mod unpack;
 pub mod mounts;
 pub mod fstab;
 pub mod storage;
+
+pub mod configure;
+pub mod users;
+pub mod system;
+pub mod boot;
+pub mod initramfs;
+pub mod packages;
+pub mod cleanup;
+pub mod orchestrator;
