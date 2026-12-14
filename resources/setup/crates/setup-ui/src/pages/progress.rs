@@ -208,7 +208,7 @@ pub fn build(ctx: &AppContext) -> gtk::Widget {
                         state.log_lines.push(line.clone());
                     });
 
-                    if step == "partition" || is_destructive_step(&step) {
+                    if step == "partition" {
                         let first_commit = !committed_events.get();
                         committed_events.set(true);
                         cancel_events.set_sensitive(false);

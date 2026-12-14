@@ -1,6 +1,6 @@
 // Página Início: apresentação da distro, instalação na sessão ao vivo,
 // resumo real da máquina e o caminho para as outras seções. O instalador é o
-// único caminho do app para o Calamares e só abre depois de confirmação.
+// único caminho do app para o instalador roseus-setup e só abre depois de confirmação.
 use gtk::prelude::*;
 use libadwaita as adw;
 use libadwaita::prelude::*;
@@ -145,8 +145,8 @@ fn install_card(ctx: &Ctx) -> gtk::Box {
 
     let cta = action_row(
         "Instalar a Roseus no disco",
-        "Abre o Calamares. A senha de administrador é pedida na hora. O \
-         instalador pode redimensionar ou apagar partições: faça backup antes.",
+        "Abre o instalador Roseus. A senha de administrador é pedida ao iniciar \
+         a instalação. O instalador pode apagar partições: faça backup antes.",
     );
     let button = gtk::Button::with_label(if ctx.live {
         "Instalar agora"
@@ -164,9 +164,9 @@ fn install_card(ctx: &Ctx) -> gtk::Box {
 
     let requirements = action_row(
         "Antes de começar",
-        "O Calamares mostra o espaço necessário e o particionamento na primeira \
-         tela. Tenha um backup dos arquivos importantes e, em notebooks, o \
-         carregador conectado.",
+        "O instalador Roseus mostra o disco, o que será apagado e um resumo \
+         antes de gravar. Tenha um backup dos arquivos importantes e, em \
+         notebooks, o carregador conectado.",
     );
     section.add(&requirements);
 
@@ -327,24 +327,24 @@ fn quick_button(
     button
 }
 
-/// Confirmação antes de abrir o Calamares. Nada roda como root antes daqui.
+/// Confirmação antes de abrir o instalador Roseus. Nada roda como root antes daqui.
 pub fn confirm_install(ctx: &Ctx) {
     if !system::installer_available() {
-        ctx.toast("O Calamares não está instalado nesta imagem.");
+        ctx.toast("O instalador Roseus não está instalado nesta imagem.");
         return;
     }
 
     let (heading, body) = if ctx.live {
         (
             "Instalar a Roseus no disco?",
-            "A sessão ao vivo continua aberta durante a instalação. O Calamares \
-             pode redimensionar ou apagar partições; faça backup dos arquivos \
-             importantes. A senha de administrador será pedida na hora.",
+            "A sessão ao vivo continua aberta durante a instalação. O instalador \
+             Roseus pode apagar partições; faça backup dos arquivos importantes. \
+             A senha de administrador será pedida ao iniciar a instalação.",
         )
     } else {
         (
             "Reabrir o instalador da Roseus?",
-            "A Roseus já está instalada neste disco. Reabrir o Calamares pode \
+            "A Roseus já está instalada neste disco. Reabrir o instalador pode \
              alterar o sistema atual. Faça backup antes de continuar.",
         )
     };
@@ -363,7 +363,7 @@ pub fn confirm_install(ctx: &Ctx) {
             return;
         }
         match system::launch_installer() {
-            Ok(()) => ctx.toast("Instalador iniciado. Siga as telas do Calamares."),
+            Ok(()) => ctx.toast("Instalador iniciado. Siga as telas do instalador Roseus."),
             Err(error) => ctx.toast(&format!("Não foi possível abrir o instalador: {error}")),
         }
     });

@@ -479,17 +479,18 @@ O módulo de pacotes (T3) remove do sistema **instalado** (`chroot /target`)
 apenas os pacotes de live/instalador, como o Calamares faz hoje em
 `overlay/includes.chroot/etc/calamares/modules/packages.conf`:
 
-- allowlist fixa: `calamares`, `calamares-settings-debian`, `live-boot`,
+- allowlist fixa no engine (`packages.rs`): `calamares`,
+  `calamares-settings-debian`, `roseus-setup`, `live-boot`,
   `live-boot-initramfs-tools`, `live-config`, `live-config-systemd`,
-  `live-tools` (sincronizada com o `packages.conf` enquanto o Calamares existir);
+  `live-tools`;
 - nunca aceitar nomes de pacote do plano/UI; a lista é constante no motor;
 - consultar antes com `dpkg-query`/estado do dpkg no target e passar ao
   `apt-get` somente os nomes instalados, como argumentos separados;
-- **proibido `apt-get autoremove`, `apt-get purge`, curingas/globs, expressões
-  de padrão, `apt-get remove` sem lista explícita, `dpkg --force-*` ou remover
-  metapacotes/dependências que o usuário escolheu.** Remover os pacotes da
-  allowlist sem `autoremove` evita que dependências agora órfãs do live sejam
-  arrastadas junto ou que pacotes necessários ao sistema instalado sumam;
+- **proibido `apt-get autoremove`, curingas/globs, expressões de padrão,
+  `apt-get purge` sem lista explícita, `dpkg --force-*` ou remover
+  metapacotes/dependências que o usuário escolheu.** O único comando de
+  remoção permitido é `apt-get purge -y` com a lista exata de pacotes
+  instalados da allowlist, sem `autoremove`;
 - executar dentro do chroot `/target` com caminho fixo e ambiente controlado
   (`DEBIAN_FRONTEND=noninteractive`, `LC_ALL=C`), sem rede obrigatória,
   preferindo operação offline com o cache/estado do target; nunca rodar
@@ -497,9 +498,9 @@ apenas os pacotes de live/instalador, como o Calamares faz hoje em
 - falha ao remover um pacote não autoriza fallback destrutivo: registrar o
   diagnóstico redigido e seguir a política de erro do módulo (não usar
   `autoremove`, `dpkg --purge --force-all` nem comando shell);
-- não remover `roseus-welcome`/`roseus-setup` como pacote: o que sai do target
-  é o atalho/autostart de live e a configuração do Calamares, conforme
-  `docs/ARCHITECTURE.md`.
+- `roseus-setup` é pacote exclusivo do live e sai do target; `roseus-welcome` e
+  `roseus-installer` permanecem instalados (o que sai do welcome é apenas o
+  autostart de live).
 
 ## 9. Casos de teste de abuso
 

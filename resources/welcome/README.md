@@ -44,8 +44,7 @@ particionamento e só então chama o instalador.
 instalador próprio: se `roseus-setup` existe no `PATH`, ele é executado
 diretamente, sem `pkexec` — a UI roda como usuário e só o motor
 (`roseus-setup-engine --stdio`) pede privilégio via `pkexec`. Se
-`roseus-setup` não existir e `calamares` existir, o app mantém o fallback
-`pkexec calamares`. Se nenhum dos dois estiver na imagem, o app avisa em vez
+`roseus-setup` não existir, o app avisa em vez de tentar abrir outro instalador (o Calamares foi removido no cutover).
 de falhar.
 
 Nada eleva privilégio ao abrir a janela. No sistema instalado, o botão vira

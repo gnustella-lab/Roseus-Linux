@@ -218,8 +218,25 @@ pub fn verify_disk_identity(plan: &InstallPlan, probe: &ProbeResult) -> Result<(
         ));
     }
 
-    compare_optional_text("modelo", &plan.disk.model, &disk.model, &disk.path)?;
-    compare_optional_text("número de série", &plan.disk.serial, &disk.serial, &disk.path)?;
+    if disk.removable {
+        return Err(format!(
+            "O disco '{}' é removível e não pode ser usado como destino da instalação.",
+            disk.path
+        ));
+    }
+
+    if plan.disk.model.trim() != disk.model.trim() {
+        return Err(format!(
+            "O modelo do disco '{}' não corresponde à sonda: plano '{}', sonda '{}'.",
+            disk.path, plan.disk.model, disk.model
+        ));
+    }
+    if plan.disk.serial.trim() != disk.serial.trim() {
+        return Err(format!(
+            "O número de série do disco '{}' não corresponde à sonda: plano '{}', sonda '{}'.",
+            disk.path, plan.disk.serial, disk.serial
+        ));
+    }
 
     Ok(())
 }
@@ -754,7 +771,7 @@ mod tests {
         let mut probe = sample_probe();
         probe.disks[0].model.clear();
         probe.disks[0].serial.clear();
-        assert_eq!(verify_disk_identity(&plan, &probe), Ok(()));
+        assert!(verify_disk_identity(&plan, &probe).is_err());
 
         let mut plan_empty = base_plan();
         plan_empty.disk.model.clear();
@@ -762,17 +779,21 @@ mod tests {
         let mut probe = sample_probe();
         probe.disks[0].model = "Qualquer".to_string();
         probe.disks[0].serial = "Outra".to_string();
+        assert!(verify_disk_identity(&plan_empty, &probe).is_err());
+
+        let mut probe = sample_probe();
+        probe.disks[0].model.clear();
+        probe.disks[0].serial.clear();
         assert_eq!(verify_disk_identity(&plan_empty, &probe), Ok(()));
     }
 
     #[test]
-    fn identidade_nao_avalia_removivel_ou_ao_vivo() {
+    fn identidade_rejeita_disco_removivel() {
         let plan = base_plan();
         let mut probe = sample_probe();
         probe.disks[0].removable = true;
-        probe.is_live = false;
-        probe.live_squashfs = None;
-        assert_eq!(verify_disk_identity(&plan, &probe), Ok(()));
+        let err = verify_disk_identity(&plan, &probe).unwrap_err();
+        assert!(err.contains("removível"), "{err}");
     }
 
     #[test]

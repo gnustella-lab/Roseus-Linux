@@ -189,7 +189,12 @@ impl AppContext {
 
     /// Pede ao sistema para reiniciar via `pkexec systemctl reboot`.
     pub fn restart_system(&self) {
-        let _ = std::process::Command::new("pkexec")
+        let pkexec = if std::path::Path::new("/usr/bin/pkexec").is_file() {
+            "/usr/bin/pkexec"
+        } else {
+            "pkexec"
+        };
+        let _ = std::process::Command::new(pkexec)
             .args(["systemctl", "reboot"])
             .spawn();
     }
@@ -333,6 +338,17 @@ pub fn build_ui(app: &adw::Application) {
     let ctx = AppContext::new(window.clone(), content, rail);
     let _ = ctx.refresh_probe();
     ctx.navigate(PageId::Welcome);
+
+    // Não deixa a janela sumir no meio de uma instalação em andamento: o
+    // usuário precisa ver o resultado ou cancelar com segurança pela tela de
+    // progresso.
+    let ctx_close = ctx.clone();
+    window.connect_close_request(move |_| {
+        if matches!(ctx_close.state().install_outcome, InstallOutcome::Running) {
+            return gtk::glib::Propagation::Stop;
+        }
+        gtk::glib::Propagation::Proceed
+    });
 
     window.present();
 }

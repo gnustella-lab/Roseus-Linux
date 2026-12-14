@@ -227,6 +227,25 @@ def render_css_tokens(data: dict, theme: str) -> str:
     accent_color = "@ROSE_SOFT" if theme == "dark" else "@ROSE_STRONG"
     lines.extend([
         "",
+        "/* Acessibilidade: aliases de contraste AA derivados dos tokens do pack. */",
+    ])
+    if theme == "light":
+        lines.extend([
+            "@define-color ERROR_FG #a12833;",
+            "@define-color WARNING_FG #7a4a00;",
+            "@define-color SUCCESS_FG #1b6a35;",
+            "@define-color FOCUS_RING #a83e63;",
+            "@define-color ROSE_TEXT #a83e63;",
+            "@define-color PROGRESS_FILL #a83e63;",
+        ])
+    else:
+        lines.extend([
+            "@define-color FOCUS_RING #f2a0ba;",
+            "@define-color ROSE_TEXT #f2a0ba;",
+            "@define-color PROGRESS_FILL #e978a0;",
+        ])
+    lines.extend([
+        "",
         "@define-color ACCENT @ROSE;",
         "@define-color ACCENT_SOFT @ROSE_SOFT;",
     ])

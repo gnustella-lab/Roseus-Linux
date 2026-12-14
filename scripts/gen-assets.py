@@ -12,7 +12,6 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
-BRANDING = ROOT / "overlay/includes.chroot/usr/share/calamares/branding/roseus"
 BACKGROUNDS = ROOT / "overlay/includes.chroot/usr/share/backgrounds/roseus"
 PIXMAPS = ROOT / "overlay/includes.chroot/usr/share/pixmaps"
 ICONS = ROOT / "overlay/includes.chroot/usr/share/icons/hicolor/256x256/apps"
@@ -258,12 +257,11 @@ def make_mark(size: int) -> Image.Image:
 
 
 def main() -> None:
-    for directory in (BRANDING, BACKGROUNDS, PIXMAPS, ICONS, GRUB_PC, SYSLINUX_COMMON, GRUB_INSTALLED):
+    for directory in (BACKGROUNDS, PIXMAPS, ICONS, GRUB_PC, SYSLINUX_COMMON, GRUB_INSTALLED):
         directory.mkdir(parents=True, exist_ok=True)
 
     wallpaper = make_wallpaper()
     wallpaper.save(BACKGROUNDS / "roseus-wallpaper.png", optimize=True)
-    wallpaper.save(BRANDING / "wallpaper.png", optimize=True)
 
     # Arte de boot nas resolucoes que o GRUB e o syslinux esperam,
     # e uma copia em /boot/grub para o GRUB do sistema instalado.
@@ -271,15 +269,11 @@ def main() -> None:
     make_wallpaper((640, 480)).save(SYSLINUX_COMMON / "splash.png", optimize=True)
     wallpaper.save(GRUB_INSTALLED / "roseus-wallpaper.png", optimize=True)
 
-    make_welcome().save(BRANDING / "welcome.png", optimize=True)
-
     logo = make_mark(256)
-    logo.save(BRANDING / "logo.png", optimize=True)
     logo.save(PIXMAPS / "roseus-logo.png", optimize=True)
     logo.save(ICONS / "roseus.png", optimize=True)
-    make_mark(128).save(BRANDING / "productIcon.png", optimize=True)
 
-    print(f"assets gerados em {BRANDING.parent}")
+    print(f"assets gerados em {ROOT / 'overlay/includes.chroot/usr/share'}")
 
 
 if __name__ == "__main__":

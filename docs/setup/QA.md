@@ -55,9 +55,9 @@ LOOP=$(losetup --find --show /var/tmp/qa-disk.img)
 | L-03 | EraseDisk UEFI + btrfs + subvolumes | `@`/`@home` criados e montados; `fstab` com `subvol=` |
 | L-04 | `Filesystem` Xfs e F2fs (se kernel suportar) | mkfs correto; montagem ok |
 | L-05 | Swap `None`/`Small`/`Suspend`/`File` | partição ou arquivo swap conforme escolha; `swapon` ok |
-| L-06 | LUKS2 em raiz (`encrypt=true`) | `cryptsetup luksFormat`/open; `/target/etc/crypttab` e initramfs configurados |
+| L-06 | LUKS1 em raiz (`encrypt=true`) | `cryptsetup luksFormat --type luks1`/open; `/target/etc/crypttab` e initramfs configurados |
 | L-07 | LVM sobre LUKS (`lvm=true`) | PV/VG/LV criados, montados e persistidos no boot |
-| L-08 | Alongside (redimensionar partição existente) | `ResizePlan` aplicado sem corromper dados; nova partição criada |
+| L-08 | Alongside (redimensionar partição existente) — **não oferecido na UI nesta entrega** | `ResizePlan` aplicado sem corromper dados; nova partição criada (teste futuro; hoje a UI só oferece EraseDisk e Manual com partições existentes) |
 | L-09 | Manual com `format: false` | não formata partição existente; monta e preserva dados |
 | L-10 | `unsquashfs` do squashfs de origem | raiz extraída em `/target`, permissões preservadas |
 | L-11 | Chroot configure: usuário, hostname, locale, teclado, timezone | arquivos corretos em `/target/etc` e `/home` |

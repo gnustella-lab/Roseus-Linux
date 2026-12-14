@@ -5,7 +5,7 @@
 // rodando como o usuário, ou leitura direta de /proc e /usr/lib/os-release.
 // As únicas ações que precisam de root (instalação, atualização de firmware)
 // só disparam depois de um clique; o instalador próprio eleva privilégio apenas
-// no motor, e o fallback Calamares via pkexec.
+// no motor; o Calamares foi removido no cutover.
 use std::path::Path;
 use std::process::{Command, Stdio};
 use std::sync::mpsc::Sender;
@@ -768,25 +768,15 @@ fn scan(sender: Sender<DriverReport>) {
 }
 
 pub fn installer_available() -> bool {
-    which("roseus-setup").is_some() || which("calamares").is_some()
+    which("roseus-setup").is_some()
 }
 
-/// Abre o instalador. Prefere `roseus-setup` sem pkexec (a UI roda como o
-/// usuário e só o motor pede privilégio); mantém `pkexec calamares` como
-/// fallback enquanto o Calamares existir na imagem. Sempre parte de um clique
-/// confirmado.
+/// Abre o instalador `roseus-setup` sem pkexec: a UI roda como o usuário e
+/// somente o motor pede privilégio, no momento de iniciar a instalação.
+/// Sempre parte de um clique confirmado.
 pub fn launch_installer() -> Result<(), String> {
     if which("roseus-setup").is_some() {
         return spawn_detached(&["roseus-setup"]);
-    }
-    if which("calamares").is_some() {
-        if which("pkexec").is_none() {
-            return Err(
-                "o pkexec não está instalado; o instalador precisa dele para pedir a senha de administrador"
-                    .into(),
-            );
-        }
-        return spawn_detached(&["pkexec", "calamares"]);
     }
     Err("o instalador roseus-setup não está instalado nesta imagem".into())
 }

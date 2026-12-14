@@ -168,6 +168,33 @@ pub fn run_install(
         "Preparando a instalação",
         "Validando disco e imagem do sistema.",
     );
+    // Re-sonda imediatamente antes da primeira escrita: se o disco mudou desde
+    // a validação inicial, aborta sem tocar em nada.
+    if cancel.load(Ordering::Acquire) {
+        return Err(InstallError {
+            step: Some("prepare".to_string()),
+            message: "Instalação cancelada.".to_string(),
+            detail: None,
+        });
+    }
+    let fresh_probe = match probe::probe() {
+        Ok(value) => value,
+        Err(err) => {
+            return Err(step_error(
+                "prepare",
+                "Não foi possível reconfirmar os discos.",
+                err,
+            ))
+        }
+    };
+    if let Err(err) = planner::validate_storage_plan(plan, &fresh_probe) {
+        return Err(step_error(
+            "prepare",
+            "O disco mudou antes de iniciar a instalação.",
+            err,
+        ));
+    }
+
     emitter.step(
         "partition",
         5,
@@ -176,7 +203,7 @@ pub fn run_install(
     );
 
     let mounted = match emitter.with_log(|log| {
-        storage::prepare_storage(plan, &probe, password, log)
+        storage::prepare_storage(plan, &fresh_probe, password, log)
     }) {
         Ok(mounted) => mounted,
         Err(err) => {

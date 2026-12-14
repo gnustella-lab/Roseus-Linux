@@ -185,6 +185,11 @@ pub const DARK_TOKENS_CSS: &str = r#"
 @define-color TOOLTIP_TEXT #1d1d1f;
 @define-color ICON_MUTED rgba(235, 235, 245, 0.6);
 
+/* Acessibilidade: aliases de contraste AA derivados dos tokens do pack. */
+@define-color FOCUS_RING #f2a0ba;
+@define-color ROSE_TEXT #f2a0ba;
+@define-color PROGRESS_FILL #e978a0;
+
 @define-color ACCENT @ROSE;
 @define-color ACCENT_SOFT @ROSE_SOFT;
 
@@ -280,6 +285,14 @@ pub const LIGHT_TOKENS_CSS: &str = r#"
 @define-color TOOLTIP_BG #1d1d1f;
 @define-color TOOLTIP_TEXT #ffffff;
 @define-color ICON_MUTED rgba(60, 60, 67, 0.6);
+
+/* Acessibilidade: aliases de contraste AA derivados dos tokens do pack. */
+@define-color ERROR_FG #a12833;
+@define-color WARNING_FG #7a4a00;
+@define-color SUCCESS_FG #1b6a35;
+@define-color FOCUS_RING #a83e63;
+@define-color ROSE_TEXT #a83e63;
+@define-color PROGRESS_FILL #a83e63;
 
 @define-color ACCENT @ROSE;
 @define-color ACCENT_SOFT @ROSE_SOFT;
@@ -419,7 +432,7 @@ selection {
   min-height: 6px;
 }
 .setup-progress > trough > progress {
-  background-color: @ROSE;
+  background-color: @PROGRESS_FILL;
   border-radius: 999px;
 }
 progressbar > trough {
@@ -428,7 +441,7 @@ progressbar > trough {
   min-height: 6px;
 }
 progressbar > trough > progress {
-  background-color: @ACCENT;
+  background-color: @PROGRESS_FILL;
   border-radius: 999px;
 }
 .setup-log, .setup-log text {

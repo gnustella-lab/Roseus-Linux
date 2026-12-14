@@ -197,7 +197,7 @@ recolorido ser exatamente `#e978a0`.
 | `com.flectar.mail` | apps | cliente de email empacotado em `packages.chroot` |
 | `helium` | apps | navegador; cobre o PNG do `hicolor` com a paleta da distro |
 | `roseus-logo` | apps | marca, usado no `about` e no menu |
-| `distributor-logo` | apps | logo da distro (Calamares, greeter, `lsb_release`) |
+| `distributor-logo` | apps | logo da distro (instalador, greeter, `lsb_release`) |
 | `start-here` | places | botão/menu do Cinnamon |
 | `folder` | places | pasta genérica |
 | `user-home` | places | atalho da pasta pessoal |

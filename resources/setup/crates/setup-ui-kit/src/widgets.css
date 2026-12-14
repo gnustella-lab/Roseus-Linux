@@ -72,18 +72,18 @@
 
 .setup-step-marker.setup-step-current {
   background-color: alpha(@ROSE, 0.18);
-  border-color: @ROSE;
-  color: @ROSE_SOFT;
+  border-color: @ROSE_TEXT;
+  color: @ROSE_TEXT;
 }
 
 .setup-step-title.setup-step-current {
-  color: @CREAM;
+  color: @TEXT;
 }
 
 .setup-step-marker.setup-step-done {
   background-color: alpha(@GREEN, 0.16);
-  border-color: @GREEN;
-  color: @GREEN;
+  border-color: @SUCCESS_FG;
+  color: @SUCCESS_FG;
 }
 
 .setup-step-title.setup-step-done {
@@ -92,18 +92,18 @@
 
 .setup-step-marker.setup-step-error {
   background-color: alpha(@RED, 0.18);
-  border-color: @CORAL;
-  color: @CORAL;
+  border-color: @ERROR_FG;
+  color: @ERROR_FG;
 }
 
 .setup-step-title.setup-step-error {
-  color: @CORAL;
+  color: @ERROR_FG;
 }
 
 /* ---- cards ---------------------------------------------------------- */
 .setup-card-title {
   font-weight: 700;
-  color: @CREAM;
+  color: @TEXT;
 }
 
 .setup-card-subtitle {
@@ -126,31 +126,31 @@
 }
 
 .setup-callout-body {
-  color: @TEXT_2;
+  color: @TEXT;
 }
 
 .setup-callout-info {
   background-color: alpha(@ROSE, 0.07);
   border-color: alpha(@ROSE, 0.20);
-  border-left-color: @ROSE;
+  border-left-color: @ROSE_TEXT;
 }
 
 .setup-callout-warn {
   background-color: alpha(@AMBER, 0.08);
   border-color: alpha(@AMBER, 0.24);
-  border-left-color: @AMBER;
+  border-left-color: @WARNING_FG;
 }
 
 .setup-callout-danger {
   background-color: alpha(@RED, 0.10);
   border-color: alpha(@CORAL, 0.30);
-  border-left-color: @CORAL;
+  border-left-color: @ERROR_FG;
 }
 
 .setup-callout-success {
   background-color: alpha(@GREEN, 0.08);
   border-color: alpha(@GREEN, 0.24);
-  border-left-color: @GREEN;
+  border-left-color: @SUCCESS_FG;
 }
 
 /* ---- campos --------------------------------------------------------- */
@@ -169,13 +169,13 @@ entry.setup-entry {
 }
 
 entry.setup-entry:focus {
-  border-color: alpha(@ROSE, 0.65);
-  box-shadow: 0 0 0 1px alpha(@ROSE, 0.35);
+  border-color: @FOCUS_RING;
+  box-shadow: 0 0 0 1px alpha(@FOCUS_RING, 0.45);
 }
 
 entry.setup-entry.setup-field-error {
-  border-color: @CORAL;
-  box-shadow: 0 0 0 1px alpha(@CORAL, 0.30);
+  border-color: @ERROR_FG;
+  box-shadow: 0 0 0 1px alpha(@ERROR_FG, 0.35);
 }
 
 button.setup-password-toggle {
@@ -183,14 +183,14 @@ button.setup-password-toggle {
   background-color: transparent;
   border: none;
   box-shadow: none;
-  color: @ROSE_SOFT;
+  color: @ROSE_TEXT;
   font-weight: 600;
   padding: 6px 8px;
 }
 
 button.setup-password-toggle:hover {
   background-color: alpha(@ROSE, 0.10);
-  color: @ROSE_SOFT;
+  color: @ROSE_TEXT;
 }
 
 /* ---- progresso ------------------------------------------------------ */
@@ -212,7 +212,7 @@ progressbar.setup-progress-bar > trough {
 }
 
 progressbar.setup-progress-bar > trough > progress {
-  background-color: @ROSE;
+  background-color: @PROGRESS_FILL;
   border-radius: 999px;
 }
 

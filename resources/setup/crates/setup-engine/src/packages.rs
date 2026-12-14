@@ -28,6 +28,12 @@ pub const PROTECTED_PACKAGES: &[&str] = &[
     "linux-image-amd64",
     "grub-common",
     "grub2-common",
+    "grub-pc-bin",
+    "grub-efi-amd64-bin",
+    "shim-signed",
+    "efibootmgr",
+    "parted",
+    "lvm2",
     "sudo",
     "cryptsetup",
 ];

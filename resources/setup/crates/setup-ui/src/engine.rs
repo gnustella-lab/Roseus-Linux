@@ -59,9 +59,13 @@ impl EngineHandle {
 /// Resolve o binário do motor: `ROSEUS_SETUP_ENGINE`, caminho do sistema ou
 /// `roseus-setup-engine` no `PATH`.
 pub fn engine_binary_path() -> PathBuf {
-    if let Some(path) = std::env::var_os("ROSEUS_SETUP_ENGINE") {
-        if !path.is_empty() {
-            return PathBuf::from(path);
+    // Override por ambiente só existe em builds de desenvolvimento; no binário
+    // de release o caminho vem do sistema ou do PATH controlado.
+    if cfg!(debug_assertions) {
+        if let Some(path) = std::env::var_os("ROSEUS_SETUP_ENGINE") {
+            if !path.is_empty() {
+                return PathBuf::from(path);
+            }
         }
     }
     let system = PathBuf::from("/usr/libexec/roseus-setup-engine");
@@ -147,16 +151,22 @@ fn build_start_line(
 }
 
 fn find_pkexec() -> Result<PathBuf, String> {
-    if let Some(path) = std::env::var_os("ROSEUS_SETUP_PKEXEC") {
-        if !path.is_empty() {
-            return Ok(PathBuf::from(path));
+    if cfg!(debug_assertions) {
+        if let Some(path) = std::env::var_os("ROSEUS_SETUP_PKEXEC") {
+            if !path.is_empty() {
+                return Ok(PathBuf::from(path));
+            }
         }
+    }
+    let system = PathBuf::from("/usr/bin/pkexec");
+    if is_executable_file(&system) {
+        return Ok(system);
     }
     if let Some(found) = which_program("pkexec") {
         return Ok(found);
     }
     Err(
-        "O programa pkexec não foi encontrado no PATH. Reinstale o pacote pkexec ou defina ROSEUS_SETUP_PKEXEC."
+        "O programa pkexec não foi encontrado. Reinstale o pacote pkexec."
             .to_string(),
     )
 }
