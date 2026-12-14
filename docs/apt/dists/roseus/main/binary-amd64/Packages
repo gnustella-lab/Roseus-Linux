@@ -16,35 +16,25 @@ Description: Native Slint mail client
  Flectar Mail is a native desktop mail client built with Rust and Slint.
 
 Package: roseus-calculator
-Version: 1:0.3.4+update1
-Architecture: amd64
 Maintainer: Roseus Project <gnustella-lab@users.noreply.github.com>
-Installed-Size: 9832
-Depends: libc6 (>= 2.34), libglib2.0-0t64 (>= 2.79.0), libgtk-4-1 (>= 4.10), libadwaita-1-0 (>= 1.5), libgtksourceview-5-0 (>= 5.10)
-Recommends: yelp
-Suggests: yelp | gnome-user-docs
-Conflicts: gnome-calculator
+Architecture: amd64
+Version: 1:0.5.1
 Replaces: gnome-calculator
 Provides: gnome-calculator
-Homepage: https://gnustella-lab.github.io/Linux-Roseus/
+Depends: libc6 (>= 2.34), libglib2.0-0t64 (>= 2.80), libgtk-4-1 (>= 4.10), libadwaita-1-0 (>= 1.4)
+Conflicts: gnome-calculator
 Priority: optional
-Section: gnome
-Filename: pool/main/r/roseus-calculator/roseus-calculator_0.3.4+update1_amd64.deb
-Size: 1364888
-SHA256: a58f2fb93c8b1f2e37581e837cc8a43bcecfbdc3d9cca5d24b061225cdc2ce4e
-SHA1: 739a471b697bb1f15bb641a776f34b4be54bcc94
-MD5sum: 362535273e3c80db02e7fa51b65dbf92
-Description: Roseus Calculator - calculadora científica em Rust
- Calculadora com modos básico, avançado, financeiro, de programação e de
- conversão. O motor matemático é escrito em Rust e usa MPC/MPFR/GMP para
- aritmética de precisão arbitrária.
- .
- Este pacote substitui funcionalmente o gnome-calculator e fornece os
- binários roseus-calculator e gcalccmd, além do search provider do GNOME
- Shell e do Cinnamon.
+Section: math
+Filename: pool/main/r/roseus-calculator/roseus-calculator_0.5.1_amd64.deb
+Size: 213692
+SHA256: 6c0ef0898c3a4dce01e51beabbb646b6078232e5a5f18207035c6a299aaadd8d
+SHA1: 3675758ee5829aa6a2b4368c7858a49a3805332f
+MD5sum: a9cf212cdd3cdbc02aa54995cf00519d
+Description: Calculadora científica Roseus
+ Cálculos em Rust com histórico, memória e interface GTK4.
 
 Package: roseus-desktop
-Version: 0.3.4
+Version: 0.5.1
 Architecture: all
 Maintainer: Roseus Project <gnustella-lab@users.noreply.github.com>
 Depends: cinnamon, cinnamon-common, cinnamon-control-center,
@@ -55,21 +45,22 @@ Depends: cinnamon, cinnamon-common, cinnamon-control-center,
  gnome-terminal, roseus-monitor, gnome-disk-utility, roseus-disk, file-roller,
  evince, eog, pipewire, pipewire-pulse, wireplumber, pavucontrol, alsa-utils,
  bluetooth, bluez, blueman, fonts-noto, fonts-noto-color-emoji,
- fonts-liberation2, fonts-dejavu-core, fonts-firacode, fonts-cantarell,
- locales, console-setup, keyboard-configuration, tzdata, cups,
- printer-driver-all, system-config-printer, simple-scan, ufw, gufw, timeshift,
- flatpak, gnome-software, gnome-software-plugin-flatpak,
- gnome-software-plugin-fwupd, gparted, synaptic, roseus-calculator,
- flectar-mail, roseus-welcome
+ fonts-liberation2, fonts-dejavu-core, fonts-firacode, fonts-inter,
+ fonts-jetbrains-mono, fonts-cantarell, locales, console-setup,
+ keyboard-configuration, tzdata, cups, printer-driver-all,
+ system-config-printer, simple-scan, ufw, gufw, timeshift, flatpak,
+ gnome-software, gnome-software-plugin-flatpak, gnome-software-plugin-fwupd,
+ gparted, synaptic, qt5ct, qt6ct, roseus-calculator, flectar-mail,
+ roseus-welcome
 Homepage: https://roseus.stella404.tech/
 Installed-Size: 0
 Priority: optional
 Section: metapackages
-Filename: pool/main/r/roseus-desktop/roseus-desktop_0.3.4_all.deb
-Size: 2600
-SHA256: ae5b26937e257bbfa390fe591cb988680965cfc74cecda35c96d696c31731bf8
-SHA1: a778640061efd57e2b7ca69bd11d62bfd1f06641
-MD5sum: 66ac90f9088ede0b9593c5784d06a650
+Filename: pool/main/r/roseus-desktop/roseus-desktop_0.5.1_all.deb
+Size: 2628
+SHA256: 1639df4af6ab64a80c3c3434fae1785ba909fda26a1e094fb1eb5ddcf2c1c526
+SHA1: 484afb6ed3aeaf191792479206a7470a1cd7bb36
+MD5sum: 5b9e1fe6627a9a0f84e6ac658ad5776c
 Description: Roseus Linux - ambiente desktop Cinnamon e aplicativos base
  Instala o ambiente grafico da Roseus Linux: Cinnamon, LightDM com o
  greeter da distro, sessao Xorg, rede, audio (PipeWire), impressao, fontes,
@@ -83,7 +74,7 @@ Description: Roseus Linux - ambiente desktop Cinnamon e aplicativos base
  roseus-installer e roseus-dev para isso.
 
 Package: roseus-dev
-Version: 0.3.4
+Version: 0.5.1
 Architecture: all
 Maintainer: Roseus Project <gnustella-lab@users.noreply.github.com>
 Depends: build-essential, git, git-lfs, gh, curl, wget, ca-certificates, gnupg,
@@ -101,11 +92,11 @@ Homepage: https://roseus.stella404.tech/
 Installed-Size: 0
 Priority: optional
 Section: metapackages
-Filename: pool/main/r/roseus-dev/roseus-dev_0.3.4_all.deb
-Size: 2500
-SHA256: 891e306d8d7d0e0c242bfb28cbf5696229b613e77bc9a9b715bbb928b80c1feb
-SHA1: 5faba4ab74e7ba013339fdfc93aa7458bde8b0b3
-MD5sum: ae2f0aab8dfbf6713f3f2844efd28a9b
+Filename: pool/main/r/roseus-dev/roseus-dev_0.5.1_all.deb
+Size: 2504
+SHA256: a412fcadb55190b313104e08ee666f7182d0569fcf2603dca01a1cf246ef6a64
+SHA1: 9285296fa1b534ce3ca0f8dfb1ea668851dbbafb
+MD5sum: bdffa2c207d05f37577700ed94e70a72
 Description: Roseus Linux - toolchain de desenvolvimento e virtualizacao
  Toolchain completa da Roseus Linux: compiladores (gcc, clang, rustc,
  golang, JDK), interpretadores, editores, utilitarios de terminal, containers
@@ -116,19 +107,18 @@ Description: Roseus Linux - toolchain de desenvolvimento e virtualizacao
  live.
 
 Package: roseus-disk
-Version: 0.3.4
-Architecture: amd64
+Installed-Size: 864
 Maintainer: Roseus Project <gnustella-lab@users.noreply.github.com>
-Installed-Size: 904
+Architecture: amd64
+Version: 0.5.1
 Depends: libc6 (>= 2.34), libglib2.0-0t64 (>= 2.80), libgtk-4-1 (>= 4.10), libadwaita-1-0 (>= 1.4)
-Homepage: https://roseus.stella404.tech/
 Priority: optional
 Section: gnome
-Filename: pool/main/r/roseus-disk/roseus-disk_0.3.4_amd64.deb
-Size: 266844
-SHA256: b4d41e4b785d4b6f9802b362a1e67fea8ef0ae74819b04fa4fd2c4b70efbe87c
-SHA1: add2cc02f522cb133926e374e1752531c6a4d55a
-MD5sum: 38ce878ac21b4eb59d51e4b47b6b7aa5
+Filename: pool/main/r/roseus-disk/roseus-disk_0.5.1_amd64.deb
+Size: 276328
+SHA256: 214bd5942e5a4ac5db870a73883b6affaf2633d9954a8127bec04c8251e3c88e
+SHA1: d88ed31edabb88b0a28e22f24ccb9be882c26f9b
+MD5sum: 20c07e94da9c1525c262d8161e3a6a91
 Description: Uso de Disco da Roseus Linux
  Analisador de disco escrito em Rust com GTK4/libadwaita. Mostra a ocupacao de
  cada disco montado e, para a pasta que o usuario escolher, as maiores pastas e
@@ -137,9 +127,10 @@ Description: Uso de Disco da Roseus Linux
  Substitui o baobab no metapacote roseus-desktop. A varredura roda em thread
  separada e pode ser cancelada; symlink nao e seguido e hardlink e contado uma
  vez so, para o numero bater com o do gerenciador de arquivos.
+Homepage: https://roseus.stella404.tech/
 
 Package: roseus-installer
-Version: 0.3.4
+Version: 0.5.1
 Architecture: all
 Maintainer: Roseus Project <gnustella-lab@users.noreply.github.com>
 Depends: sudo, rsync, squashfs-tools, parted, gdisk, dosfstools, mtools,
@@ -152,11 +143,11 @@ Homepage: https://roseus.stella404.tech/
 Installed-Size: 0
 Priority: optional
 Section: metapackages
-Filename: pool/main/r/roseus-installer/roseus-installer_0.3.4_all.deb
+Filename: pool/main/r/roseus-installer/roseus-installer_0.5.1_all.deb
 Size: 2380
-SHA256: dd868825657c208938b35a279a87b0b9325b27b4c88dc1b3a28b583187295f35
-SHA1: f6c2a21bdc3466683f27e9965b0f0785fb87c2f6
-MD5sum: 17ed940caab83bb026f8b9dec55effc9
+SHA256: 045b50079e94ef9c1eb472a3fe79d5452ad563c8c262b113918bfdb6516e05f5
+SHA1: 2b54de423549c5c870f3fc94599b78b2ee5b50e2
+MD5sum: 4d83999ff85ade6a6feaac2bef678b92
 Description: Roseus Linux - ferramentas de instalacao, disco e boot
  Ferramentas que a Roseus Linux usa para instalar e para dar boot:
  particionamento (parted, gdisk, dosfstools, mtools), sistemas de arquivos
@@ -171,44 +162,45 @@ Description: Roseus Linux - ferramentas de instalacao, disco e boot
  --apt-recommends true, a imagem live os recebe igual.
 
 Package: roseus-monitor
-Version: 0.3.4+update1
-Architecture: amd64
+Installed-Size: 1168
 Maintainer: Roseus Project <gnustella-lab@users.noreply.github.com>
-Installed-Size: 968
+Architecture: amd64
+Version: 0.5.1
+Replaces: gnome-system-monitor
 Depends: libc6 (>= 2.34), libglib2.0-0t64 (>= 2.80), libgtk-4-1 (>= 4.10), libadwaita-1-0 (>= 1.4)
-Homepage: https://roseus.stella404.tech/
+Conflicts: gnome-system-monitor
 Priority: optional
 Section: gnome
-Filename: pool/main/r/roseus-monitor/roseus-monitor_0.3.4+update1_amd64.deb
-Size: 316228
-SHA256: dfcd45def51445300ac58cac5eb3e1dda16d478a3ece8bf3148d244af041d4c9
-SHA1: c6998651539ad4b780dcad1b55276d366a13376b
-MD5sum: 625597d051edee315324046f54c38c83
+Filename: pool/main/r/roseus-monitor/roseus-monitor_0.5.1_amd64.deb
+Size: 378964
+SHA256: 694fea1c1e20ce70e79aaf929a3db0c4876ef64f80481454e626302e6605c47a
+SHA1: 1f0f7644e874c03ea4ddd8d37566b7b03bb74c7d
+MD5sum: 392094f72c2a5db3f0711d6f1e962982
 Description: Monitor do Sistema da Roseus Linux
  Monitor de recursos escrito em Rust com GTK4/libadwaita. Mostra uso de CPU,
  memoria e swap, ocupacao dos discos e os processos que mais consomem CPU no
- momento, atualizando a cada dois segundos.
+ momento, atualizando a cada segundo.
  .
  Substitui o gnome-system-monitor no metapacote roseus-desktop. A leitura de
  /proc vem da crate sysinfo, que trata as diferencas entre kernels; o app nao
  reimplementa o parser.
+Homepage: https://roseus.stella404.tech/
 
 Package: roseus-welcome
-Version: 0.3.4
-Architecture: amd64
+Installed-Size: 720
 Maintainer: Roseus Project <gnustella-lab@users.noreply.github.com>
-Installed-Size: 632
+Architecture: amd64
+Version: 0.5.1
 Depends: libc6 (>= 2.34), libglib2.0-0t64 (>= 2.80), libgtk-4-1 (>= 4.10), libadwaita-1-0 (>= 1.4)
 Recommends: gnome-software, pkexec | policykit-1, pciutils
 Suggests: calamares, dkms, fwupd
-Homepage: https://roseus.stella404.tech/
 Priority: optional
 Section: gnome
-Filename: pool/main/r/roseus-welcome/roseus-welcome_0.3.4_amd64.deb
-Size: 271228
-SHA256: ae7db420252c5e5f92afa60baa52ccd1667c9e4748e664e7645fc654cca8ac8a
-SHA1: bd56bb5aab008c71f1139f1868e1598dd16b4cbd
-MD5sum: e74c70337bf03c743c82bcb1063beb1e
+Filename: pool/main/r/roseus-welcome/roseus-welcome_0.5.1_amd64.deb
+Size: 269748
+SHA256: 3f74bf765bf51578262f7e123153177ab85b0a2ac6a86af60302965f7b6d576e
+SHA1: f032ef166b547c1fa3335d394ae3e6338e657138
+MD5sum: c1c00e7f498285e9c4de7466b1360377
 Description: Boas-vindas à Roseus Linux
  Aplicativo de boas-vindas da Roseus Linux. Mostra a versao da distro (lida
  de /usr/lib/os-release), o estado dos drivers de video e rede da maquina,
@@ -221,4 +213,5 @@ Description: Boas-vindas à Roseus Linux
  .
  Inclui autostart em /etc/xdg/autostart para a sessao ao vivo. No sistema
  instalado o Calamares remove esse arquivo, entao a janela nao reaparece.
+Homepage: https://roseus.stella404.tech/
 
