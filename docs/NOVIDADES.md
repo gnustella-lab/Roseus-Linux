@@ -3,6 +3,15 @@
 O que muda para quem usa a distro. Para o registro tecnico completo, veja o
 [CHANGELOG](https://github.com/gnustella-lab/Roseus-Linux/blob/main/CHANGELOG.md).
 
+## 0.5.1 — 14 de dezembro de 2026
+
+**Em uma frase:** o visual da Roseus agora é o mesmo em todo lugar — no sistema, no instalador e no terminal.
+
+### O que você vai notar
+- As janelas seguem o mesmo desenho do começo ao fim: bordas em cinza neutro, azul no que está selecionado e nos links, e erro, aviso e confirmação cada um com a sua cor.
+- O laranja que sobrava em alguns cantos virou o rosa da marca, inclusive nas telas do instalador.
+- O terminal já abre com o perfil Roseus: as cores da distro e a fonte JetBrains Mono, sem precisar escolher nada.
+
 ## 0.5.0 — 13 de dezembro de 2026
 
 **Em uma frase:** o sino no alto da tela vira uma ilha que mostra as notificações.

@@ -6,7 +6,7 @@ Uma distribuição Linux baseada no Debian trixie, com Cinnamon e uma toolchain 
 desenvolvimento pronta para usar. O objetivo é simples: instalar, abrir o terminal e
 programar sem passar uma tarde configurando ambiente.
 
-**Versão:** 0.5.0 (Centifolia) · **Base:** Debian 13 trixie · **Arquitetura:** amd64
+**Versão:** 0.5.1 (Centifolia) · **Base:** Debian 13 trixie · **Arquitetura:** amd64
 
 ## Rust em primeiro lugar
 
@@ -167,9 +167,9 @@ O caminho recomendado é container, porque `live-build` precisa rodar em Debian:
 Isso gera:
 
 ```
-dist/roseus-0.5.0-amd64.iso
-dist/roseus-0.5.0-amd64.iso.sha256
-dist/roseus-0.5.0-amd64.iso.zsync   (se zsyncmake estiver instalado)
+dist/roseus-0.5.1-amd64.iso
+dist/roseus-0.5.1-amd64.iso.sha256
+dist/roseus-0.5.1-amd64.iso.zsync   (se zsyncmake estiver instalado)
 ```
 
 No host é preciso ter Docker ou Podman. O script aceita `CONTAINER_ENGINE=podman`.

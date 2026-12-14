@@ -5,7 +5,7 @@ strings:
     productName: Roseus Linux
     shortProductName: Roseus
     version: "@VERSION@"
-    shortVersion: "0.4"
+    shortVersion: "0.5"
     versionedName: "Roseus @VERSION@ (@CODENAME@)"
     shortVersionedName: "Roseus @VERSION@"
     bootloaderEntryName: Roseus
