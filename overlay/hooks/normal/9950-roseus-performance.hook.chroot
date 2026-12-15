@@ -1,0 +1,47 @@
+#!/bin/sh
+# Roseus Linux — zram configurado e serviços que só atrasam o boot mascarados.
+#
+# Roda depois da instalação dos pacotes (o zram-tools vem pelo metapacote
+# roseus-desktop). O arquivo /etc/default/zramswap é conffile do pacote; por
+# isso é escrito aqui, e não apenas no overlay, para não ser sobrescrito pelo
+# dpkg no instalo do chroot.
+set -eu
+
+mkdir -p /etc/default /etc/systemd/system
+
+cat > /etc/default/zramswap <<'EOF'
+# Roseus Linux — swap comprimido em zram.
+# zstd comprime mais que o padrão lz4; PERCENT=50 limita o dispositivo a
+# metade da RAM (o kernel só aloca o que o swap comprimido realmente usa).
+ALGO=zstd
+PERCENT=50
+PRIORITY=100
+EOF
+
+# Máscaras: symlink para /dev/null é o formato do systemd para "mascarado" e
+# funciona offline no chroot, sem depender de systemctl/daemon-reload.
+#  - NetworkManager-wait-online: segura o boot esperando rede que o desktop
+#    não precisa para abrir a sessão.
+#  - systemd-udev-settle: unidade obsoleta que só adiciona espera fixa.
+#  - cups-browsed: descoberta de impressoras de rede em background; a impressão
+#    local e a configuração manual de impressoras continuam funcionando.
+for unit in \
+	NetworkManager-wait-online.service \
+	systemd-udev-settle.service \
+	cups-browsed.service
+do
+	ln -sf /dev/null "/etc/systemd/system/$unit"
+done
+
+# Garante o enable do zramswap mesmo se o deb-systemd-helper do chroot não
+# tiver criado o link (o postinst do zram-tools normalmente cria).
+if [ -f /usr/lib/systemd/system/zramswap.service ]; then
+	mkdir -p /etc/systemd/system/multi-user.target.wants
+	ln -sf /usr/lib/systemd/system/zramswap.service \
+		/etc/systemd/system/multi-user.target.wants/zramswap.service
+fi
+
+if [ ! -s /etc/sysctl.d/90-roseus-performance.conf ]; then
+	echo "aviso: /etc/sysctl.d/90-roseus-performance.conf ausente no chroot" >&2
+fi
+echo "performance: zram (zstd, 50%) e serviços de espera mascarados"

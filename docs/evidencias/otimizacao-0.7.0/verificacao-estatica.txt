@@ -1,0 +1,109 @@
+# Roseus 0.7.0 — verificação estática local
+Data UTC: 2026-12-15T03:00:49Z
+Commit base: db9d3719e44cd5d9a0b0fa4e1dfdca965b286659a5eb14049b97e0f9278620e9
+Branch: feat/otimizacao-0.7.0
+
+== scripts/checks/performance.sh ==
+ok    overlay/includes.chroot/etc/sysctl.d/90-roseus-performance.conf
+ok    overlay/includes.chroot/etc/sysctl.d/90-roseus-performance.conf: swappiness para zram
+ok    overlay/includes.chroot/etc/sysctl.d/90-roseus-performance.conf: page-cluster para zram
+ok    overlay/includes.chroot/etc/sysctl.d/90-roseus-performance.conf: cache de dentries/inodes
+ok    overlay/includes.chroot/etc/sysctl.d/90-roseus-performance.conf: sem rajada de reclaim
+ok    overlay/includes.chroot/etc/sysctl.d/90-roseus-performance.conf: watermark de reclaim
+ok    overlay/includes.chroot/etc/systemd/journald.conf.d/10-roseus-performance.conf
+ok    overlay/includes.chroot/etc/systemd/journald.conf.d/10-roseus-performance.conf: journal comprimido
+ok    overlay/includes.chroot/etc/systemd/journald.conf.d/10-roseus-performance.conf: limite do journal persistente
+ok    overlay/includes.chroot/etc/systemd/journald.conf.d/10-roseus-performance.conf: limite do journal em memoria
+ok    overlay/includes.chroot/etc/systemd/journald.conf.d/10-roseus-performance.conf: retencao maxima
+ok    overlay/includes.chroot/etc/initramfs-tools/conf.d/99-roseus-fast.conf
+ok    overlay/includes.chroot/etc/initramfs-tools/conf.d/99-roseus-fast.conf: initramfs zstd
+ok    overlay/includes.chroot/etc/initramfs-tools/conf.d/99-roseus-fast.conf: zstd nivel 3 (descompressao mais rapida)
+ok    overlay/hooks/normal/9950-roseus-performance.hook.chroot
+ok    overlay/hooks/normal/9950-roseus-performance.hook.chroot (sintaxe sh)
+ok    overlay/hooks/normal/9950-roseus-performance.hook.chroot (executavel)
+ok    overlay/hooks/normal/9950-roseus-performance.hook.chroot: zram com zstd
+ok    overlay/hooks/normal/9950-roseus-performance.hook.chroot: zram limitado a 50% da RAM
+ok    overlay/hooks/normal/9950-roseus-performance.hook.chroot: zram como swap primario
+ok    overlay/hooks/normal/9950-roseus-performance.hook.chroot: unidade mascarada: NetworkManager-wait-online.service
+ok    overlay/hooks/normal/9950-roseus-performance.hook.chroot: unidade mascarada: systemd-udev-settle.service
+ok    overlay/hooks/normal/9950-roseus-performance.hook.chroot: unidade mascarada: cups-browsed.service
+ok    overlay/hooks/normal/9950-roseus-performance.hook.chroot: zramswap habilitado no multi-user.target
+ok    resources/metapackages/roseus-desktop/packages: metapacote roseus-desktop instala zram-tools
+ok    resources/metapackages/roseus-desktop/packages: zram-tools ativo (nao comentado)
+ok    overlay/includes.chroot/etc/default/grub.d/10-roseus.cfg: menu do GRUB em 1 s
+ok    overlay/includes.chroot/etc/default/grub.d/10-roseus.cfg: recordfail em 1 s
+ok    overlay/includes.chroot/etc/default/grub.d/10-roseus.cfg: fundo do GRUB preservado
+ok    auto/config: squashfs em zstd
+ok    auto/config: nivel zstd 6
+ok    auto/config (sintaxe sh)
+ok    resources/welcome/Cargo.toml: [profile.release]
+ok    resources/welcome/Cargo.toml: perfil release
+ok    resources/welcome/Cargo.toml: perfil release
+ok    resources/welcome/Cargo.toml: perfil release
+ok    resources/welcome/Cargo.toml: perfil release
+ok    resources/calculator/Cargo.toml: [profile.release]
+ok    resources/calculator/Cargo.toml: perfil release
+ok    resources/calculator/Cargo.toml: perfil release
+ok    resources/calculator/Cargo.toml: perfil release
+ok    resources/calculator/Cargo.toml: perfil release
+ok    resources/monitor/Cargo.toml: [profile.release]
+ok    resources/monitor/Cargo.toml: perfil release
+ok    resources/monitor/Cargo.toml: perfil release
+ok    resources/monitor/Cargo.toml: perfil release
+ok    resources/monitor/Cargo.toml: perfil release
+ok    resources/disk/Cargo.toml: [profile.release]
+ok    resources/disk/Cargo.toml: perfil release
+ok    resources/disk/Cargo.toml: perfil release
+ok    resources/disk/Cargo.toml: perfil release
+ok    resources/disk/Cargo.toml: perfil release
+ok    resources/setup/Cargo.toml: [profile.release]
+ok    resources/setup/Cargo.toml: perfil release
+ok    resources/setup/Cargo.toml: perfil release
+ok    resources/setup/Cargo.toml: perfil release
+ok    resources/setup/Cargo.toml: perfil release
+ok    resources/welcome/src/pages/drivers.rs: varredura de drivers so ao abrir a pagina
+ok    resources/welcome/src/pages/drivers.rs: sem start() incondicional no build
+ok    resources/setup/crates/setup-engine/src/unpack.rs: unsquashfs paralelo
+ok    resources/setup/crates/setup-engine/src/unpack.rs: limite de processos do unsquashfs
+ok    scripts/benchmark.sh
+ok    scripts/benchmark.sh (sintaxe)
+ok    scripts/benchmark.sh (executavel)
+rc=0
+
+== scripts/checks/novidades.sh ==
+ok    docs/NOVIDADES.md
+ok    toda versao de CHANGELOG.md tem secao em docs/NOVIDADES.md (14 versoes)
+ok    docs/NOVIDADES.md nao cita versao inexistente
+ok    docs/NOVIDADES.md sem jargao proibido
+ok    todas as 14 secoes tem "Em uma frase"
+rc=0
+
+== build-metapackages --check --audit-lists ==
+==> metapacotes Roseus 0.7.0
+    origem: /home/linuxuser/Roseus-Linux/resources/metapackages
+    modo: --check (nada será gravado)
+    ok  roseus-desktop_0.7.0_all.deb  (Depends: 70, Recommends: 0)
+    ok  roseus-dev_0.7.0_all.deb  (Depends: 85, Recommends: 0)
+    ok  roseus-installer_0.7.0_all.deb  (Depends: 26, Recommends: 5)
+
+==> conferindo contra overlay/package-lists/
+    ok  00-roseus-desktop já migrada (só 'roseus-desktop')
+    ok  10-roseus-dev já migrada (só 'roseus-dev')
+    ok  20-roseus-live já migrada (só 'roseus-installer')
+rc=0
+
+== scripts/verify.sh (resumo) ==
+verify_rc=1
+ok_count=440
+falhas (esperadas: .deb locais 0.5.1 e roseus-setup 0.7.0 ausente):
+FALHA calc: o app dentro do .deb declara 0.5.1, VERSION em 0.7.0
+FALHA roseus-welcome: .deb em 0.5.1, VERSION em 0.7.0
+FALHA roseus-monitor: .deb em 0.5.1, VERSION em 0.7.0
+FALHA roseus-disk: .deb em 0.5.1, VERSION em 0.7.0
+FALHA overlay/packages.chroot/roseus-setup_0.7.0_amd64.deb ausente
+FALHA scripts/checks/setup.sh (fragmento saiu != 0)
+FALHA overlay/packages.chroot/roseus-welcome_0.7.0_amd64.deb (ausente; rode scripts/build-welcome-deb.sh)
+FALHA scripts/checks/welcome.sh (fragmento saiu != 0)
+
+== sintaxe (scripts, auto/config, hooks, python) ==
+syntax_fail=0

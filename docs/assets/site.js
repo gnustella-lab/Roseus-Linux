@@ -1,4 +1,4 @@
-/* Roseus Linux 0.6.0: tema claro/escuro, menu mobile, cópia de comandos e
+/* Roseus Linux 0.7.0: tema claro/escuro, menu mobile, cópia de comandos e
    abertura de detalhes por âncora. O conteúdo e a navegação funcionam sem
    JavaScript; o tema padrão é o escuro definido no HTML. */
 (function () {

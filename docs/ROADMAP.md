@@ -1,5 +1,25 @@
 # Roadmap
 
+## 0.7.0 — Centifolia (desempenho)
+
+Otimizações guiadas pelo estudo do Omarchy, com harness de medição e checagem
+estática no `verify`. A validação por execução (ISO/QEMU/hardware real) segue
+como item aberto, porque esta máquina não tem Roseus instalado nem builda ISO
+localmente.
+
+- [x] Squashfs em zstd nível 6 (`auto/config`)
+- [x] Initramfs zstd nível 3 (`99-roseus-fast.conf`)
+- [x] GRUB com menu e recordfail em 1 s
+- [x] zram (`zram-tools`, zstd, 50%, prioridade 100) e sysctl de memória
+- [x] Journald limitado (64M/32M, 2 semanas)
+- [x] Mascarar NetworkManager-wait-online, systemd-udev-settle e cups-browsed
+- [x] Boas-vindas: leitura de drivers só ao abrir a página Drivers
+- [x] Instalador: `unsquashfs -processors` (até 8)
+- [x] Perfil release em `roseus-monitor` e `roseus-disk`
+- [x] `scripts/benchmark.sh` + `scripts/checks/performance.sh`
+- [ ] Medição antes/depois em QEMU BIOS/UEFI com ISO 0.7.0 e evidência anexada
+- [ ] Rodar o benchmark em hardware real (quando houver Roseus instalado)
+
 ## 0.6.0 — Centifolia (instalador Roseus)
 
 O instalador próprio da Roseus (`roseus-setup`) substitui o Calamares na

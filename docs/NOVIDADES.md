@@ -3,6 +3,17 @@
 O que muda para quem usa a distro. Para o registro técnico completo, veja o
 [CHANGELOG](https://github.com/gnustella-lab/Roseus-Linux/blob/main/CHANGELOG.md).
 
+## 0.7.0 — 14 de dezembro de 2026
+
+**Em uma frase:** o Roseus ficou mais rápido para ligar, abrir os apps e instalar, com menos trabalho acontecendo escondido.
+
+- O computador liga mais rápido: o menu de escolha do sistema aparece por 1 segundo, a tela de início não espera mais pela rede e serviços que só atrasavam a partida ficam desligados.
+- A memória passa a usar uma área comprimida como apoio, então máquinas com pouca memória demoram menos para responder.
+- O aplicativo de Boas-vindas não lê mais o hardware escondido ao abrir; essa leitura só acontece quando você entra na tela de Drivers.
+- O instalador copia o sistema usando vários núcleos ao mesmo tempo, e o Monitor do Sistema e o Uso de Disco ganharam programas menores.
+- A imagem do sistema usa uma compressão mais rápida de abrir, e os registros do sistema ficam limitados para não ocupar disco sem parar.
+- O projeto ganhou uma ferramenta de medição, `scripts/benchmark.sh`, para comparar o antes e o depois dentro da sessão Roseus.
+
 ## 0.6.0 — 14 de dezembro de 2026
 
 **Em uma frase:** a Roseus agora tem um instalador próprio, com a cara do sistema, que funciona sem internet.

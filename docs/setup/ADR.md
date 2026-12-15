@@ -6,7 +6,7 @@ Calamares. A fonte de verdade para tipos, protocolo e layout continua sendo
 [`CONTRACT.md`](CONTRACT.md); a matriz de testes de paridade está em
 [`PARITY.md`](PARITY.md).
 
-Versão de referência: `VERSION` = 0.6.0 (Debian 13 trixie, amd64, Cinnamon).
+Versão de referência: `VERSION` = 0.7.0 (Debian 13 trixie, amd64, Cinnamon).
 
 ## ADR-001 — Privilégio por `pkexec` + stdio (sem D-Bus/zbus)
 
@@ -269,7 +269,7 @@ hardware real antes de virar promessa.
 **Contexto.** Distro, metapacotes, apps e instalador precisam concordar sobre a
 versão exibida e publicada, e o repositório APT não rebaixa pacotes.
 
-**Decisão.** `VERSION` (hoje `0.6.0`) é a fonte única para a versão do
+**Decisão.** `VERSION` (hoje `0.7.0`) é a fonte única para a versão do
 `roseus-setup`, dos binários `roseus-setup`/`roseus-setup-engine`, do
 metapacote `roseus-installer` e do marcador
 `/usr/share/roseus-setup/version`. O workspace Cargo usa a mesma versão; o

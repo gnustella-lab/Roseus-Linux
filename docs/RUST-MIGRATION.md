@@ -4,7 +4,7 @@ O que a distro usa hoje, o que dá para trocar por software Rust já existente,
 o que exigiria escrita própria, e o que **não** vale a pena. Cada linha tem o
 motivo.
 
-Última revisão: 0.6.0 (2026-12-14).
+Última revisão: 0.7.0 (2026-12-14).
 
 ## Contexto: por que não reescrevemos coreutils
 
@@ -54,7 +54,7 @@ compatibilidade de terminal são as mesmas.
 
 | Hoje | Complexidade | Observação |
 |---|---|---|
-| `Calamares` (instalador) | **feito: `roseus-setup`** | Desde a 0.6.0: UI GTK4/libadwaita + motor `roseus-setup-engine` sem GTK, instalação offline, LUKS1/LVM/btrfs e GRUB BIOS/UEFI. O Calamares foi removido da imagem no cutover. |
+| `Calamares` (instalador) | **feito: `roseus-setup`** | Desde a 0.7.0: UI GTK4/libadwaita + motor `roseus-setup-engine` sem GTK, instalação offline, LUKS1/LVM/btrfs e GRUB BIOS/UEFI. O Calamares foi removido da imagem no cutover. |
 | `gnome-system-monitor` | **feito: `roseus-monitor`** | Na 0.4.0. `sysinfo` + GTK4: tela de recursos completa (CPU por núcleo, memória e swap, rede, discos) e lista de processos com busca e encerrar. |
 | `baobab` (uso de disco) | **feito: `roseus-disk`** | Na 0.4.0. Varredura em thread com cancelamento, dedupe de hardlink (bate com `du -sb`). Sem treemap: lista ordenada por tamanho. |
 | `file-roller` (arquivos) | alta | Formatos, senhas, arrastar-e-soltar, integração com Nemo. Não é um fim de semana. |

@@ -1,6 +1,6 @@
 # roseus-monitor
 
-Monitor de recursos da Roseus Linux 0.6.0, em Rust + GTK4/libadwaita.
+Monitor de recursos da Roseus Linux 0.7.0, em Rust + GTK4/libadwaita.
 Substitui o `gnome-system-monitor` no metapacote `roseus-desktop`.
 
 O binário continua sendo `roseus-monitor`, o id de aplicação é
@@ -62,7 +62,7 @@ utilizável em telas pequenas.
   uma versão diferente da que o gtk4 usa.
 - **O bloco de tokens do tema é replicado.** `welcome`, `monitor` e `disk` são
   pacotes Cargo independentes; o CSS canônico é copiado e só as regras do app
-  mudam no fim de `src/theme.rs`. A identidade 0.6.0 usa grafite `#24262a`,
+  mudam no fim de `src/theme.rs`. A identidade 0.7.0 usa grafite `#24262a`,
   rosa `#e978a0`, tinta `#0e0e10`, Inter na interface e JetBrains Mono nos
   números. O wordmark é o "r" rosa seguido de "oseus", sem ponto.
 
