@@ -5,15 +5,21 @@ Esta pasta guarda a prova de execução da 0.7.0.
 ## Já registrado
 
 - `verificacao-estatica.txt`: saída dos checks locais (sem ISO e sem toolchain
-  Rust nesta máquina). O `verify.sh` completo tem 440 itens ok; as falhas são
+  Rust nesta máquina). O `verify.sh` completo tem 437 itens ok; as falhas são
   apenas os `.deb` locais antigos (0.5.1) e o `.deb` 0.7.0 do `roseus-setup`
   que o CI compila.
 - `benchmark-host-debian-13.txt`: teste de fumaça do `scripts/benchmark.sh`
   no host de desenvolvimento (Debian 13), **não** é baseline da Roseus.
+- `qemu/`: 20 execuções reais (BIOS/UEFI × 0.6.0/0.7.0 × 5 repetições), com o
+  benchmark rodando dentro da ISO e a saída integral de cada execução.
+  `qemu/RESUMO.md` traz medianas, diferenças e leitura honesta.
+- `ci-green.txt`: runs verdes do PR #5 e a ISO final em duas partes.
 
-## Como produzir a evidência de QEMU/ISO
+## Como reproduzir a evidência de QEMU/ISO
 
-1. No CI, após o build verde da 0.7.0, baixar a ISO.
+O que foi feito nesta fase (para repetir ou estender):
+
+1. Baixar a ISO 0.7.0 do artefato do CI e a 0.6.0 das partes da release.
 2. Iniciar a ISO em QEMU (BIOS e UEFI) com `scripts/test-qemu.sh` ou com
    `qemu-system-x86_64 -enable-kvm -m 2048 -smp 2 -cdrom ...`.
 3. Dentro da sessão live, abrir o terminal e rodar:

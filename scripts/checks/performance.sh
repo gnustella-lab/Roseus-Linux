@@ -29,7 +29,6 @@ contem() {
 
 SYSCTL=overlay/includes.chroot/etc/sysctl.d/90-roseus-performance.conf
 JOURNAL=overlay/includes.chroot/etc/systemd/journald.conf.d/10-roseus-performance.conf
-INITRAMFS=overlay/includes.chroot/etc/initramfs-tools/conf.d/99-roseus-fast.conf
 HOOK=overlay/hooks/normal/9950-roseus-performance.hook.chroot
 GRUB=overlay/includes.chroot/etc/default/grub.d/10-roseus.cfg
 META=resources/metapackages/roseus-desktop/packages
@@ -48,9 +47,14 @@ contem "$JOURNAL" "SystemMaxUse=64M" "limite do journal persistente"
 contem "$JOURNAL" "RuntimeMaxUse=32M" "limite do journal em memoria"
 contem "$JOURNAL" "MaxRetentionSec=2week" "retencao maxima"
 
-exige "$INITRAMFS"
-contem "$INITRAMFS" "COMPRESS=zstd" "initramfs zstd"
-contem "$INITRAMFS" "COMPRESSLEVEL=3" "zstd nivel 3 (descompressao mais rapida)"
+# O initramfs fica no padrão do trixie (zstd nível 9). O nível 3 foi
+# medido no QEMU, não provou ganho e aumentava o initrd; não deve voltar sem
+# uma medição que mostre o contrário.
+if [ -e overlay/includes.chroot/etc/initramfs-tools/conf.d/99-roseus-fast.conf ]; then
+	erro "initramfs: override de compressão voltou; medir antes de reintroduzir"
+else
+	ok "initramfs: padrão zstd nível 9 do trixie (sem override)"
+fi
 
 exige "$HOOK"
 if sh -n "$HOOK" 2>/dev/null; then ok "$HOOK (sintaxe sh)"; else erro "$HOOK (sintaxe sh invalida)"; fi

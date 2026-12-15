@@ -1,0 +1,116 @@
+# Roseus QEMU benchmark
+date_utc=2026-12-15T06:59:47Z
+kernel=6.12.121+deb13-amd64
+boot_id=6817672a-232e-4d71-a8df-248028b5a002
+
+## script/benchmark.sh
+# Roseus Linux — benchmark
+timestamp_utc=2026-12-15T06:59:47Z
+hostname=roseus
+os=Roseus Linux 0.7.0 (Centifolia)
+kernel=6.12.121+deb13-amd64
+uptime_s=25.35
+
+## Boot / systemd
+systemd_analyze=Startup finished in 3.673s (kernel) + 16.826s (userspace) = 20.499s 
+systemd_critical_chain_end=                                      └─-.slice @1.573s
+units_running=29
+units_failed=0
+units_masked=12
+packages_installed=2602
+
+## Memória e swap
+memtotal=1498700 kB
+memavailable=661072 kB
+swaptotal=749348 kB
+swapfree=748836 kB
+swaps:
+  Filename				Type		Size		Used		Priority
+  /dev/zram0                              partition	749348		512		100
+swap_devices=
+zram_comp_algorithm=lz4 lz4hc [zstd] deflate 
+zram_disksize=767336448
+zram_mm_stat=  380928   118597   843776        0   843776        0        0        2        2
+
+## Kernel / sysctl
+vm.swappiness=180
+vm.page-cluster=0
+vm.vfs_cache_pressure=50
+vm.watermark_boost_factor=0
+vm.watermark_scale_factor=125
+
+## Journal
+journal_disk_usage=Archived and active journals take up 16M in the file system.
+
+## Processos
+process_count=188
+top_rss_kb:
+  236444 cinnamon
+  114612 roseus-welcome
+  100696 Xorg
+  87412 dockerd
+  82984 csd-xsettings
+  79292 csd-color
+
+## Apps próprios (tamanho e arranque de --version)
+roseus-welcome_binary_bytes=649736
+roseus-welcome_version_avg_ms=30,43
+roseus-calculator_binary_bytes=522672
+roseus-calculator_version_avg_ms=35,71
+roseus-monitor_binary_bytes=649736
+roseus-monitor_version_avg_ms=30,02
+roseus-disk_binary_bytes=473608
+roseus-disk_version_avg_ms=31,61
+roseus-setup_binary_bytes=809496
+roseus-setup_version_avg_ms=30,46
+
+fim
+
+## extra
+-- systemd-analyze blame (top 15)
+6.901s ldconfig.service
+5.047s live-config.service
+3.550s docker.service
+3.211s blueman-mechanism.service
+2.316s containerd.service
+ 904ms console-setup.service
+ 889ms NetworkManager.service
+ 828ms dev-sr0.device
+ 622ms accounts-daemon.service
+ 583ms dev-loop0.device
+ 578ms udisks2.service
+ 539ms polkit.service
+ 511ms lm-sensors.service
+ 481ms virtlockd.service
+ 463ms virtlogd.service
+-- zram
+enabled
+● zramswap.service - Linux zramswap setup
+     Loaded: loaded (/usr/lib/systemd/system/zramswap.service; enabled; preset: enabled)
+     Active: active (exited) since Tue 2026-12-15 03:59:36 -03; 14s ago
+ Invocation: 679c3ce559994b56bbe3f770d8e866ce
+       Docs: man:zramswap(8)
+    Process: 1362 ExecStart=/usr/sbin/zramswap start (code=exited, status=0/SUCCESS)
+   Main PID: 1362 (code=exited, status=0/SUCCESS)
+   Mem peak: 3.1M
+        CPU: 44ms
+
+dez 15 03:59:36 roseus systemd[1]: Starting zramswap.service - Linux zramswap setup...
+dez 15 03:59:36 roseus zramswap[1387]: Setting up swapspace version 1, size = 731,8 MiB (767332352 bytes)
+dez 15 03:59:36 roseus zramswap[1387]: no label, UUID=6fc03f51-fbf6-48bf-9836-48cf054de991
+dez 15 03:59:36 roseus systemd[1]: Finished zramswap.service - Linux zramswap setup.
+-- unidades mascaradas
+○ NetworkManager-wait-online.service
+     Loaded: masked (Reason: Unit NetworkManager-wait-online.service is masked.)
+     Active: inactive (dead)
+
+○ systemd-udev-settle.service
+     Loaded: masked (Reason: Unit systemd-udev-settle.service is masked.)
+     Active: inactive (dead)
+
+○ cups-browsed.service
+     Loaded: masked (Reason: Unit cups-browsed.service is masked.)
+     Active: inactive (dead)
+-- initramfs
+-rw-r--r-- 1 root root 149M dez 15 00:53 /boot/initrd.img-6.12.121+deb13-amd64
+-- failed

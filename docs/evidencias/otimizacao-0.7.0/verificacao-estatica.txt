@@ -1,6 +1,6 @@
 # Roseus 0.7.0 — verificação estática local
-Data UTC: 2026-12-15T03:45:47Z
-Commit base: 910f2e64aefc426faf83a4e437ca7db8de195956a08233ab137f3d77e837be1f
+Data UTC: 2026-12-15T07:09:10Z
+Commit base: 9c9a564a9e7f6726aba077d9b1dc353e9abd024e069c7974e54825cbfdb8dbe6
 Branch: feat/otimizacao-0.7.0
 
 == scripts/checks/performance.sh ==
@@ -15,9 +15,7 @@ ok    overlay/includes.chroot/etc/systemd/journald.conf.d/10-roseus-performance.
 ok    overlay/includes.chroot/etc/systemd/journald.conf.d/10-roseus-performance.conf: limite do journal persistente
 ok    overlay/includes.chroot/etc/systemd/journald.conf.d/10-roseus-performance.conf: limite do journal em memoria
 ok    overlay/includes.chroot/etc/systemd/journald.conf.d/10-roseus-performance.conf: retencao maxima
-ok    overlay/includes.chroot/etc/initramfs-tools/conf.d/99-roseus-fast.conf
-ok    overlay/includes.chroot/etc/initramfs-tools/conf.d/99-roseus-fast.conf: initramfs zstd
-ok    overlay/includes.chroot/etc/initramfs-tools/conf.d/99-roseus-fast.conf: zstd nivel 3 (descompressao mais rapida)
+ok    initramfs: padrão zstd nível 9 do trixie (sem override)
 ok    overlay/hooks/normal/9950-roseus-performance.hook.chroot
 ok    overlay/hooks/normal/9950-roseus-performance.hook.chroot (sintaxe sh)
 ok    overlay/hooks/normal/9950-roseus-performance.hook.chroot (executavel)
@@ -93,7 +91,7 @@ rc=0
 
 == scripts/verify.sh (resumo) ==
 verify_rc=1
-ok_count=439
+ok_count=437
 falhas (esperadas: .deb locais 0.5.1 e roseus-setup 0.7.0 ausente):
 FALHA calc: o app dentro do .deb declara 0.5.1, VERSION em 0.7.0
 FALHA roseus-welcome: .deb em 0.5.1, VERSION em 0.7.0

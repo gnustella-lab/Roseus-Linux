@@ -13,9 +13,6 @@ instalação, guiadas pelo estudo do Omarchy e medidas por um harness novo.
 
 ### Desempenho
 
-- **Initramfs em zstd nível 3** (`overlay/includes.chroot/etc/initramfs-tools/conf.d/99-roseus-fast.conf`):
-  descompacta mais rápido no primeiro estágio, tanto no live quanto no sistema
-  instalado.
 - **GRUB com 1 s de menu e 1 s de recordfail**
   (`overlay/includes.chroot/etc/default/grub.d/10-roseus.cfg`), em vez dos
   padrões de 5 s e 30 s.
@@ -44,6 +41,9 @@ instalação, guiadas pelo estudo do Omarchy e medidas por um harness novo.
 
 ### Medido e revertido
 
+- **Initramfs em zstd nível 3**: testado no QEMU (10 execuções BIOS/UEFI), não
+  mostrou ganho de boot e aumentava o initrd (155,8 MB na 0.7.0 contra 147,0 MB
+  na 0.6.0). Removido o override; o trixie já usa zstd nível 9 por padrão.
 - **Squashfs em zstd nível 6**: testado no CI (run 49451681318), gerou ISO de
   4.131.831.808 bytes contra 3.657.433.088 da 0.6.0 em xz (+13,0%), passando
   das duas partes de 1,8 GiB do workflow de release. Revertido para xz; a
@@ -58,6 +58,10 @@ instalação, guiadas pelo estudo do Omarchy e medidas por um harness novo.
   tamanho/arranque dos apps próprios; grava com `--out`.
 - **Checagem estática** `scripts/checks/performance.sh`, executada pelo
   `scripts/verify.sh`, cobrindo as otimizações e o perfil release.
+- **Validação em QEMU** BIOS e UEFI, 5 repetições por combinação contra a ISO
+  0.6.0, com resultados em `docs/evidencias/otimizacao-0.7.0/qemu/`. A medição
+  comprovou zram, sysctl, máscaras e os binários menores; o tempo de boot ficou
+  dentro da variação do QEMU.
 - **Plano e registro da força-tarefa** em `docs/OTIMIZACAO-0.7.0.md`,
   `docs/OTIMIZACAO-0.7.0-RESULTADOS.md` e `docs/evidencias/otimizacao-0.7.0/`.
 
