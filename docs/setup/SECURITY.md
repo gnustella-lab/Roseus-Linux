@@ -4,7 +4,7 @@ Documento normativo da branch `feat/instalador-roseus` para o desenho de
 segurança do `roseus-setup` / `roseus-setup-engine`. Complementa
 `docs/setup/CONTRACT.md` (decisões congeladas e protocolo), `docs/ARCHITECTURE.md`
 e `docs/SECURE-BOOT.md`. Vale para as ondas 0–3; o checklist final de revisão
-está na seção destinada a T5-06.
+está na seção 10 (T5-06).
 
 Estado na Onda 0: o motor ainda não existe; este documento fixa o contrato de
 segurança que T2 (armazenamento), T3 (orquestração), T4 (UI) e T5 (revisão e
@@ -311,8 +311,8 @@ gravação. A defesa é re-probe obrigatório e comparação estrita:
    desaparecimento do disco, o motor não tenta outro `/dev/sdX` nem reinicia o
    fluxo: emite `Error { step, message, detail }` e limpa o que tiver aberto.
 
-Isso cobre o cenário "usuário escolheu o disco A, mas antes da gravação o
-sistema renumerou para B ou alguém trocou a mídia": o motor nunca grava em um
+Isso cobre o caso em que o usuário escolheu o disco A e, antes da gravação,
+o sistema renumerou para B ou alguém trocou a mídia: o motor nunca grava em um
 dispositivo diferente do que passou pela confirmação e pelo re-probe.
 
 ## 5. Comandos sem shell

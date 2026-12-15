@@ -18,7 +18,7 @@ completo é `docs/setup/SECURITY.md`; o contrato de implementação é
   log ou mensagens de UI; `chpasswd` e `cryptsetup` as recebem por pipe.
 - **Motor não confia na UI.** Protocolo e `plan.validate()` são revalidados no
   motor root, com validação adicional de caminhos, dispositivos e strings.
-- **Re-probe e hash antes de destruir.** A identidade do disco (caminho,
+- **Re-probe e hash antes da fase destrutiva.** A identidade do disco (caminho,
   tamanho, modelo, serial/sysfs) é conferida por novo probe no início e
   imediatamente antes da fase destrutiva, com proteção TOCTOU por descritor e
   `O_NOFOLLOW`. O hash determinístico do plano (`confirmation_hash()`) é

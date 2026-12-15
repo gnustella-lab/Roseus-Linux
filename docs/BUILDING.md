@@ -245,7 +245,7 @@ e `--probe`. Se o diálogo de autenticação do `pkexec` não aparecer, confira 
 agente polkit da sessão live; a UI trata a recusa/falha como erro e não inicia o
 motor.
 
-**O motor falha ao descompactar o sistema (`unpack`)
+**O motor falha ao descompactar o sistema (`unpack`)**
 Verifique se o squashfs está em `/run/live/medium/live/filesystem.squashfs` (ou
 no caminho retornado por `/usr/libexec/roseus-setup-engine --probe`). Em builds
 antigos do live-boot o caminho era `/lib/live/mount/medium/...`. O erro aparece
@@ -265,7 +265,7 @@ Confira se `overlay/includes.chroot/usr/share/themes/Roseus/index.theme` existe 
 se `GtkTheme`/`MetacityTheme`/`IconTheme` valem `Roseus`. Sem
 `metacity-1/metacity-theme-3.xml` o Cinnamon aceita o tema na lista mas cai para o
 padrão na decoração de janela — a lista de temas não prova nada, olhe a janela.
-Erro de sintaxe no `cinnamon.css` também é silencioso: apareça em
+Erro de sintaxe no `cinnamon.css` também é silencioso: aparece em
 `~/.xsession-errors`.
 
 **O icon theme abre com ícones em branco**

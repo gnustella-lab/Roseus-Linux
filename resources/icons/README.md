@@ -73,7 +73,7 @@ não um conjunto de assets para redistribuir (ver *Licença*, abaixo).
 
 O gerador copia cada canônico para `apps/scalable/` e cria os aliases como
 symlink relativo para ele, então o menu, o dock e o painel acham o mesmo desenho
-pelo nome que cada `.desktop` pede. Três decisões que não são óbvias:
+pelo nome que cada `.desktop` pede. O gerador também cuida de três detalhes:
 
 - **só SVG, sem raster.** O GTK prefere o PNG de tamanho fixo ao SVG em
   `scalable/` (medido com `Gtk.IconTheme.lookup_icon`: um pedido de 48 px devolve

@@ -130,11 +130,11 @@
     <section class="section section-alt" id="identidade" aria-labelledby="identidade-title">
       <div class="container">
         <h2 id="identidade-title">A distro com o rosto dela</h2>
-        <p class="lead">A 0.6.0 traz o instalador próprio da Roseus: grafite sobre tinta, rosa como acento, Inter e JetBrains Mono, e um wordmark que é só o <span class="wordmark-r">r</span> — sem ponto.</p>
+        <p class="lead">A 0.6.0 traz o instalador próprio da Roseus. A identidade usa grafite sobre tinta, rosa como acento, Inter e JetBrains Mono e um wordmark com apenas o <span class="wordmark-r">r</span>, sem ponto.</p>
         <div class="tool-grid">
           <div>
             <h3>Wordmark</h3>
-            <p>O <span class="wordmark-r">r</span> em rosa <code>#e978a0</code>, sem ponto e sem ornamento, ao lado de "Roseus Linux" em Inter. Uma letra, uma cor: é a assinatura no menu, no site e no instalador.</p>
+            <p>O <span class="wordmark-r">r</span> em rosa <code>#e978a0</code>, sem ponto e sem ornamento, ao lado de "Roseus Linux" em Inter. Essa letra e essa cor aparecem no menu, no site e no instalador.</p>
           </div>
           <div>
             <h3>Tema e ícones</h3>
@@ -176,7 +176,7 @@
           <li><h3>Loja e Flatpak</h3><p>Flathub registrado no sistema e <code>gnome-software</code> na imagem.</p><span class="file">9940-roseus-flatpak.hook.chroot</span></li>
           <li><h3>Identidade e idioma</h3><p>pt_BR, teclado ABNT2, fuso America/Sao_Paulo, os-release e motd.</p><span class="file">9900-roseus-branding.hook.chroot</span></li>
         </ol>
-        <p class="note">O desktop, o desenvolvimento e o sistema live vêm dos metapacotes <code>roseus-desktop</code>, <code>roseus-dev</code> e <code>roseus-installer</code> — cada um agrega as dezenas de pacotes da sua área. <a class="text-link" href="https://github.com/gnustella-lab/Roseus-Linux/tree/main/resources/metapackages">Ver as listas dos metapacotes</a></p>
+        <p class="note">O desktop, o desenvolvimento e o sistema live vêm dos metapacotes <code>roseus-desktop</code>, <code>roseus-dev</code> e <code>roseus-installer</code>; cada um agrega as dezenas de pacotes da sua área. <a class="text-link" href="https://github.com/gnustella-lab/Roseus-Linux/tree/main/resources/metapackages">Ver as listas dos metapacotes</a></p>
       </div>
     </section>
 
@@ -256,13 +256,13 @@ sha256sum -c roseus-0.6.0-amd64.iso.sha256</code></pre>
             </li>
             <li class="is-wide">
               <h3>Atualização incremental</h3>
-              <p class="note">O build gera um <code>.zsync</code> por parte: o cliente lê a cópia antiga, compara bloco a bloco e baixa só o que mudou. A 0.6.0 ainda <strong>não</strong> publica esses arquivos no release — o gerador existe e roda, mas o upload cobre só as partes, o <code>.sha256</code> e o <code>join.sh</code>. Até lá, baixe as partes e confie no <code>.sha256</code>.</p>
+              <p class="note">O build gera um <code>.zsync</code> por parte: o cliente lê a cópia antiga, compara bloco a bloco e baixa só o que mudou. A 0.6.0 ainda <strong>não</strong> publica esses arquivos no release. O gerador existe e roda, mas o upload cobre só as partes, o <code>.sha256</code> e o <code>join.sh</code>. Até lá, baixe as partes e confie no <code>.sha256</code>.</p>
               <p class="note">Quando os <code>.zsync</code> forem publicados, use um cliente com TLS: o <code>zsync</code> 0.6.2 do Debian trixie só fala HTTP e falha com <code>failed to retrieve</code> contra o GitHub, que serve assets apenas por HTTPS. O <code>.sha256</code> continua sendo a verificação final da mídia gravada; o zsync garante o download, não o pendrive.</p>
             </li>
           </ol>
           <p class="checksum num">SHA256 em roseus-0.6.0-amd64.iso.sha256 (release v0.6.0)</p>
           <p class="note">Grave a ISO com <code>dd</code>, balenaEtcher ou Rufus em modo DD. No primeiro boot: usuário <code>roseus</code>, senha <code>live</code>, <code>sudo</code> sem senha. Instalador em Install Roseus.</p>
-          <p class="note">A mídia live usa GRUB assinado pela Debian. No sistema instalado, desative o Secure Boot no firmware para dar boot — o instalador grava o GRUB comum. <a href="https://github.com/gnustella-lab/Roseus-Linux/blob/main/docs/SECURE-BOOT.md">Como assinar com MOK, se precisar</a>.</p>
+          <p class="note">A mídia live usa GRUB assinado pela Debian. No sistema instalado, desative o Secure Boot no firmware para dar boot, porque o instalador grava o GRUB comum. <a href="https://github.com/gnustella-lab/Roseus-Linux/blob/main/docs/SECURE-BOOT.md">Como assinar com MOK, se precisar</a>.</p>
         </div>
       </div>
     </section>

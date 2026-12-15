@@ -72,7 +72,7 @@ presente). A release 0.6.0 está registrada em `CHANGELOG.md` e
   fecha durante instalação em andamento.
 - Docs de segurança alinhados ao uso real de `apt-get purge` com allowlist
   explícita e sem autoremove; QA `L-06` corrigido para LUKS1.
-- Limitação de Alongside registrada com honestidade em PARITY/QA/ARCHITECTURE.
+- Limitação de Alongside registrada em PARITY/QA/ARCHITECTURE.
 
 ## Limitações e QA ainda não executados
 

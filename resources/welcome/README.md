@@ -2,7 +2,7 @@
 
 Aplicativo de boas-vindas da **Roseus Linux 0.6.0** (edição Centifolia).
 GTK4 + libadwaita, escrito em Rust, com navegação responsiva e dados reais do
-sistema — nenhuma tela é mockup.
+sistema. Nenhuma tela é mockup.
 
 Abre sozinho na sessão ao vivo pelo autostart (`data/roseus-welcome-autostart.desktop`,
 instalado em `/etc/xdg/autostart/`) e fica no menu depois de instalar. O
@@ -42,10 +42,10 @@ particionamento e só então chama o instalador.
 
 `system::installer_available` e `system::launch_installer` preferem o
 instalador próprio: se `roseus-setup` existe no `PATH`, ele é executado
-diretamente, sem `pkexec` — a UI roda como usuário e só o motor
+diretamente, sem `pkexec`; a UI roda como usuário e só o motor
 (`roseus-setup-engine --stdio`) pede privilégio via `pkexec`. Se
-`roseus-setup` não existir, o app avisa em vez de tentar abrir outro instalador (o Calamares foi removido no cutover).
-de falhar.
+`roseus-setup` não existir, o app avisa em vez de tentar abrir outro
+instalador (o Calamares foi removido no cutover).
 
 Nada eleva privilégio ao abrir a janela. No sistema instalado, o botão vira
 “Reabrir instalador” e o texto muda para o contexto de reinstalação.

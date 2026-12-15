@@ -40,9 +40,8 @@ geradores de tema e ícones em `scripts/` (o `make theme` roda por glob
 `scripts/build-welcome-deb.sh` e o do instalador de
 `scripts/build-setup-deb.sh`; os tokens do design pack do instalador vêm de
 `scripts/gen-setup-tokens.py`. Os geradores de assets derivam da paleta de
-`gen-assets.py` e escrevem em `overlay/`, então o build continua sendo "overlay
-é a fonte da verdade" — o que muda é que parte do overlay é gerada em vez de
-escrita à mão.
+`gen-assets.py` e escrevem em `overlay/`. O `overlay/` continua sendo a fonte
+da verdade; parte dele é gerada em vez de escrita à mão.
 
 O diretório `config/` é descartável. O `overlay/` é a fonte da verdade, o que
 protege a customização de um `lb clean --all`.
@@ -92,7 +91,7 @@ para quatro folhas separadas porque o Cinnamon e o GTK não compartilham uma:
 - `gtk-4.0/gtk.css` — apps GTK4 (o `gnome-software` 48 e o próprio welcome);
 - `metacity-1/metacity-theme-3.xml` — a decoração de janela.
 
-Três decisões que parecem detalhe e não são:
+Três decisões do tema:
 
 - **`metacity-theme-3.xml` é obrigatório.** Sem ele, algumas versões do Cinnamon
   aceitam o tema na lista e caem para o tema padrão na moldura da janela: o
@@ -129,20 +128,18 @@ o próprio snapshot do design pack em `resources/setup/design/`, gerado em
 ### `roseus-welcome`
 
 O app de boas-vindas é Rust com GTK4 e libadwaita, em `resources/welcome/`
-(workspace cargo próprio, não submodule). Ele é o primeiro app da distro que
-roda antes de o usuário saber que a distro existe, e por isso carrega três
-regras de projeto:
+(workspace cargo próprio, não submodule). Ele abre antes de o usuário conhecer o
+sistema e segue três regras de projeto:
 
 - **Nenhum root implícito.** A aba Drivers lê `lspci -k`, `dkms status` e
   `fwupdmgr get-devices` por subprocesso, sem elevação. `pkexec` só é chamado no
-  clique. Um app que pede senha ao abrir treina o usuário a digitar a senha em
-  qualquer diálogo que apareça — o custo de esperar o clique é zero e o de
-  ensinar o hábito errado não tem preço.
-- **Aplicativos delega.** O botão abre o `gnome-software` pelo
+  clique. Um app que pede senha ao abrir treina o usuário a digitá-la em
+  qualquer diálogo que apareça; esperar o clique não custa nada.
+- **Aplicativos delegam.** O botão abre o `gnome-software` pelo
   `gtk::UriLauncher`/GIO em vez de manter uma lista de pacotes própria. Uma
   lista embutida no app envelhece na primeira atualização do repositório e vira
   uma segunda fonte da verdade sobre o que a distro oferece.
-- **Atalhos delega.** Ele lista os atalhos do Cinnamon e abre
+- **Atalhos delegam.** Ele lista os atalhos do Cinnamon e abre
   `cinnamon-settings keyboard`; uma tabela paralela divergiria da sessão real.
 
 O empacotamento segue o padrão dos outros apps da distro: `.deb` versionado em
@@ -168,10 +165,10 @@ usr/share/applications/install-roseus.desktop
 
 A remoção é do gatilho, não do pacote. No sistema instalado o app continua no
 menu e nos favoritos do dconf; o que sai é a reabertura a cada login. Quem
-instalou já viu a apresentação durante a instalação, e uma janela que reaparece
-todo boot é o tipo de coisa que faz o usuário remover o pacote da distro na
-primeira semana. O `cleanup` é parte do próprio instalador, então a limpeza não
-depende de outro programa continuar existindo na imagem.
+instalou já viu a apresentação durante a instalação; uma janela que reaparece a
+cada boot faz o usuário remover o pacote da distro na primeira semana. O
+`cleanup` é parte do próprio instalador, então a limpeza não depende de outro
+programa continuar existindo na imagem.
 
 ### Flatpak e a loja
 
@@ -197,7 +194,7 @@ depois.
 
 O `org.gnome.Platform` é baixado no build quando o branch que o `gnome-software`
 48 do trixie aceita está disponível; se não der, o primeiro uso baixa. O build
-não pode depender de rede para um runtime de ~1 GB — um build que falha por
+não pode depender de rede para um runtime de ~1 GB: um build que falha por
 timeout do Flathub é pior que um primeiro uso que baixa 300 MB a mais.
 
 ### Cliente de email: Flectar Mail
@@ -247,7 +244,7 @@ O script publica todo o `overlay/packages.chroot/` (nunca um subconjunto: o
 índice parcial deixa a instalação irresolvível), exporta o keyring público e
 valida a árvore com o próprio apt num sandbox sem root.
 
-Quatro detalhes que não são opcionais:
+Quatro detalhes obrigatórios:
 
 - **`docs/.nojekyll`** — sem ele o Pages roda Jekyll na árvore e descarta
   caminhos com `_` ou `.`.
@@ -306,7 +303,7 @@ Duas consequências práticas:
 
 Se um dia a publicação precisar ser automática, o caminho é um secret
 `ROSEUS_GPG_KEY` (a chave armored) mais `ROSEUS_GPG_FPR` numa variable, com o
-job protegido por `environment:` exigindo aprovação — para que assinar não seja
+job protegido por `environment:` exigindo aprovação, para que assinar não seja
 silencioso.
 
 
@@ -321,7 +318,7 @@ Três arquivos decidem o comportamento:
   `interest-noawait /usr/share/applications`, então o dpkg dispara o `postinst`
   dele ao instalar o `.desktop` do Flectar e roda `update-desktop-database`.
   Verificado no `desktop-file-utils` 0.28-1 do trixie, que está na imagem. Um
-  hook que repetisse isso seria redundante — e foi removido depois que o
+  hook que repetisse isso seria redundante, e foi removido depois que o
   mantenedor do Flectar apontou o engano no PR #622.
 - `/etc/dconf/db/local.d/00-roseus` — `org.cinnamon.desktop.applications.office.calendar`
   aponta para `flectar-mail` (antes apontava para `evolution -c calendar`, um
@@ -575,7 +572,7 @@ inicializado em hardware real até hoje, então o suporte é "não testado" ante
 ser "quebrado". O id `debian` passado ao `grub-install` existe porque o
 `grubx64.efi` assinado tem `/EFI/debian` gravado como prefixo; instalar em
 `\EFI\roseus\` cairia em prompt `grub>`. Quando o firmware é UEFI e o Secure
-Boot está ligado, o resumo do instalador mostra um aviso honesto e aponta para o
+Boot está ligado, o resumo do instalador mostra um aviso explícito e aponta para o
 guia; nenhuma chave MOK é gerada ou inscrita automaticamente.
 
 A decisão é documentar, não automatizar. O guia completo — cadeia

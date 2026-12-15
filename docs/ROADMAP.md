@@ -3,9 +3,8 @@
 ## 0.6.0 — Centifolia (instalador Roseus)
 
 O instalador próprio da Roseus (`roseus-setup`) substitui o Calamares na
-imagem. A paridade completa de QA em QEMU/hardware real continua como item
-aberto e transparente abaixo; as limitações conhecidas estão em
-`docs/setup/STATUS.md`.
+imagem. A paridade completa de QA em QEMU/hardware real continua como item em
+aberto abaixo; as limitações conhecidas estão em `docs/setup/STATUS.md`.
 
 - [x] Instalador próprio da Roseus em Rust no lugar do Calamares
   - [x] UI GTK4/libadwaita (`roseus-setup`) e motor sem GTK

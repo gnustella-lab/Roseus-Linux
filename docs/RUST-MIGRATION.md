@@ -2,7 +2,7 @@
 
 O que a distro usa hoje, o que dá para trocar por software Rust já existente,
 o que exigiria escrita própria, e o que **não** vale a pena. Cada linha tem o
-motivo, não só o veredito.
+motivo.
 
 Última revisão: 0.6.0 (2026-12-14).
 
@@ -74,7 +74,7 @@ compatibilidade de terminal são as mesmas.
 | `xdg-utils`, `x11-xserver-utils` | Scripts shell pequenos; reescrever ganha nada. |
 
 Regra geral: **reescrever a GUI de um app cujo trabalho real é feito por uma
-biblioteca C não torna a distro "Rust"** — só muda a camada que ninguém tinha
+biblioteca C não torna a distro "Rust"**; só muda a camada que ninguém tinha
 problema.
 
 ### 4. Candidatos para as próximas versões
@@ -118,7 +118,7 @@ mesmo fluxo de build dos demais apps. Três consequências práticas:
 (`welcome`, `monitor`, `disk`, `calculator` e `setup`), os `.deb` e os
 metapacotes acompanham o mesmo número. Antes, a calculadora podia declarar uma
 versão e o pacote outra; hoje um bump é uma linha em `VERSION` e o build carimba
-o resto — inclusive os dois binários do instalador
+o resto, inclusive os dois binários do instalador
 (`roseus-setup`/`roseus-setup-engine`) e o marcador
 `/usr/share/roseus-setup/version`.
 
@@ -142,8 +142,8 @@ scripts compilam com `cargo build --release --locked` quando o lock existe
   piso 1.85.
 
 O `--locked` é o que impede o build de resolver uma versão de crate diferente da
-validada no CI. Sem ele, o host compila e a release quebra — ou pior, compila
-com outra árvore de dependências e ninguém percebe. Como não há crate fora do
+validada no CI. Sem ele, o host compila e a release quebra, ou compila com outra
+árvore de dependências e ninguém percebe. Como não há crate fora do
 piso 1.85, os cinco apps compilam na mesma toolchain — não é preciso container
 com Rust mais novo nem duas cadeias de build.
 

@@ -734,11 +734,11 @@ caminho.
 770-792) e lança com nome relativo (`spawn_detached`, 798-809), mantendo
 fallback `pkexec calamares` apesar de o cutover remover o Calamares do
 repositório. O `postinst` usa `command -v update-desktop-database`/
-`gtk-update-icon-cache` pelo `PATH` (linhas 188-200). Não é escalada de
-privilégio do motor, mas é vetor de PATH hijacking na sessão do usuário/
-phishing e contraria a preferência por caminhos absolutos; o
+`gtk-update-icon-cache` pelo `PATH` (linhas 188-200). Não constitui
+escalada de privilégio do motor; é um vetor de PATH hijacking na sessão do
+usuário/phishing e contraria a preferência por caminhos absolutos; o
 `README-SECURITY.md` do pacote afirma re-probe/sysfs/O_NOFOLLOW/limites que
-não estão implementados (ver S-01..S-05, S-12, S-13), o que tambem é uma
+não estão implementados (ver S-01..S-05, S-12, S-13), o que também é uma
 inconsistência documental. O build do `.deb` está correto quanto a
 permissões (0755 root:root, sem setuid, `--root-owner-group`), versão e
 arquivos.

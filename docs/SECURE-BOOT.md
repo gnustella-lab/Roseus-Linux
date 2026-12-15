@@ -121,7 +121,7 @@ Três consequências práticas:
    isso — não é uma promessa de que quebra, é a ausência de garantia.
 
 O `--bootloader-id=debian` passado pelo motor do `roseus-setup` ao
-`grub-install` não é homenagem: o `grubx64.efi` assinado pela Debian tem
+`grub-install` existe porque o `grubx64.efi` assinado pela Debian tem
 `/EFI/debian` gravado dentro dele como prefixo. Instalar em `\EFI\roseus\` faria
 o GRUB procurar o `grub.cfg` no lugar errado e cair num prompt `grub>` em vez do
 menu. Quem instala em outro diretório precisa do GRUB próprio, assinado por conta
@@ -130,9 +130,10 @@ própria — ou seja, do caminho avançado abaixo. É por isso que a distro mant
 
 ## Caminho recomendado: desativar o Secure Boot no firmware
 
-Para a versão atual é isso. Não há ganho em brigar com MOK para instalar uma
-distro cujo suporte a Secure Boot é uma promessa de roadmap; o instalador apenas
-avisa quando o firmware está em UEFI com Secure Boot ligado.
+Para a versão atual, desative o Secure Boot no firmware. Não há ganho em
+configurar MOK para instalar uma distro cujo suporte a Secure Boot ainda está no
+roadmap; o instalador apenas avisa quando o firmware está em UEFI com Secure Boot
+ligado.
 
 1. Reinicie e entre no setup do firmware. A tecla varia por fabricante e não há
    padrão; as abaixo são as usuais (se nenhuma funcionar, procure "boot menu" ou
@@ -491,8 +492,8 @@ não boota", o que vale é `efibootmgr -v` mais o conteúdo do ESP.
   luks1` no motor do `roseus-setup`) porque é a combinação que o instalador do
   Debian testa. Para conferir o que existe no seu
   sistema: `ls /usr/lib/grub/x86_64-efi/luks2.mod /usr/lib/grub/x86_64-efi/argon2.mod`.
-  Não é um problema de Secure Boot, mas aparece junto quando alguém liga os dois.
-- **O Secure Boot não protege o que você acha que protege.** Ele garante que o
+  Isso não é um problema de Secure Boot; aparece junto quando alguém liga os dois.
+- **O Secure Boot cobre só o início do boot.** Ele garante que o
   primeiro estágio é o que a Microsoft/Debian assinaram. Não impede rootkit em
   módulo assinado com CVE, não valida o initramfs e não substitui dm-verity. É
   cadeia de boot, não integridade do sistema em execução.
@@ -513,7 +514,7 @@ privada não vai para o CI, e o que exige sigilo fica na máquina do mantenedor.
 
 Automatizar direito significaria: uma chave por instalação, gerada no primeiro boot,
 inscrita com confirmação no console, e um hook que reassina kernel e módulos a cada
-atualização. É trabalho de release própria, não de documentação — e enquanto não
+atualização. É trabalho de release própria, não de documentação, e enquanto não
 houver teste de boot com Secure Boot ligado na matriz de QA, seria automação sem
 verificação. Por isso o instalador entrega o guia, o caminho recomendado e a
-recuperação; o suporte de verdade continua no roadmap.
+recuperação; o suporte continua no roadmap.

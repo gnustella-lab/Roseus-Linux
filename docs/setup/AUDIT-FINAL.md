@@ -22,15 +22,15 @@
 ## **BLOQUEADO**
 
 O instalador novo está substancialmente implementado (seis crates, UI,
-motor, empacotamento e cutover em progresso), e os checks estáticos do
+motor, empacotamento e cutover em progresso). Os checks estáticos do
 worktree passam no que não depende de `.deb` construído. Porém **não há
-evidência de um CI verde nem de uma ISO construída com o instalador novo**, o
-HEAD commitado **não compila a UI** (o worktree tem a correção, ainda não
+evidência de um CI verde nem de uma ISO construída com o instalador novo**:
+o HEAD commitado **não compila a UI** (o worktree tem a correção, ainda não
 compilada nem commitada), falta uma capacidade **P0** da matriz de paridade
 (`Alongside`), o cutover ainda tem um bug que **recria os assets do
 Calamares** no build, há resíduos de Calamares no welcome e a matriz de QA
 obrigatória (QEMU/loop/hardware/visual/acessibilidade/segurança) **não foi
-executada** — o inventário de evidências está vazio.
+executada**. O inventário de evidências está vazio.
 
 Só é possível dizer **APROVADO PARA REVISÃO** depois de fechar os bloqueadores
 P0/P1 abaixo, commitar a árvore T5, obter um run de `build-iso` verde com
@@ -129,8 +129,8 @@ ambiente descartável (QEMU/loop/VM) com as evidências em
   faltar, a mensagem cita pacote removido. `system.rs:782-789` mantém
   `pkexec calamares` como fallback e `resources/welcome/README.md:44-48`
   o documenta; `CHANGELOG.md:62-67` afirma que os fallbacks de Calamares no
-  welcome foram removidos — não foram. Também `scripts/build-welcome-deb.sh:163`
-  mantém `Suggests: calamares` e comentários/descrição (linhas 138,176,245)
+  welcome foram removidos, mas eles permanecem. Também
+  `scripts/build-welcome-deb.sh:163` mantém `Suggests: calamares` e comentários/descrição (linhas 138,176,245)
   citando o Calamares.
   **Ação:** atualizar copy/diálogo/toasts para “instalador da Roseus”,
   remover fallback e `Suggests: calamares`, alinhar README/CHANGELOG.

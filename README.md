@@ -10,9 +10,8 @@ programar sem passar uma tarde configurando ambiente.
 
 ## Rust em primeiro lugar
 
-A Roseus prioriza Rust onde há escolha. Não é uma promessa de reescrever o
-desktop: é uma preferência declarada que decide o que entra na imagem e em que
-linguagem os apps da distro são escritos.
+A Roseus prioriza Rust onde há escolha. É uma preferência declarada que decide
+o que entra na imagem e em que linguagem os apps da distro são escritos.
 
 - **Toolchain pronta na imagem:** `rustc` e `cargo` 1.85 vêm instalados, junto
   de GCC/Clang/LLVM, para quem quer comparar ou portar código.
@@ -34,8 +33,7 @@ linguagem os apps da distro são escritos.
   Electron. É o motivo de o Flectar Mail ocupar o lugar do Thunderbird.
 
 Portar um app para Rust não é objetivo em si. O critério é o resultado: menos
-memória em repouso, abertura instantânea e menos superfície de ataque — coisas
-que a stack Rust entrega de forma mensurável.
+memória em repouso, abertura instantânea e menos superfície de ataque.
 
 ## O que vem na imagem
 

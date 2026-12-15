@@ -1,6 +1,6 @@
 # Novidades do Roseus Linux
 
-O que muda para quem usa a distro. Para o registro tecnico completo, veja o
+O que muda para quem usa a distro. Para o registro técnico completo, veja o
 [CHANGELOG](https://github.com/gnustella-lab/Roseus-Linux/blob/main/CHANGELOG.md).
 
 ## 0.6.0 — 14 de dezembro de 2026
@@ -54,7 +54,7 @@ O que muda para quem usa a distro. Para o registro tecnico completo, veja o
 - Uma varredura demorada pode ser interrompida a qualquer momento, sem fechar o programa e sem esperar até o fim.
 - A janela continua respondendo enquanto ele procura: dá para mexer nela, rolar a lista e cancelar sem travar.
 - As contas batem com as do sistema. Um mesmo arquivo não é contado duas vezes, então o total que você vê é o espaço que você realmente vai liberar.
-- Ele entra no lugar do analisador de disco antigo, e não junto: não ficam dois programas abrindo janelas diferentes para a mesma tarefa.
+- Ele entra no lugar do analisador de disco antigo: não ficam dois programas abrindo janelas diferentes para a mesma tarefa.
 - Pastas que ele não tem permissão de ler são puladas e o restante é somado normalmente. Ele não para no meio por causa disso.
 
 ### Para quem gosta de detalhes
