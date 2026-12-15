@@ -56,8 +56,8 @@ fn hero(ctx: &Ctx) -> gtk::Box {
 
     let subtitle = gtk::Label::new(Some(&format!(
         "Debian 13 trixie com Cinnamon e kernel {}. Interface em português do \
-         Brasil, drivers detectados sem root e tudo o que a distro inclui \
-         explicado sem rodeios.",
+         Brasil, drivers detectados sem root e o conteúdo da distro descrito \
+         nas outras páginas.",
         ctx.machine.kernel
     )));
     subtitle.add_css_class("hero-sub");
@@ -281,7 +281,7 @@ fn next_steps(ctx: &Ctx) -> gtk::Box {
             ctx,
             "preferences-desktop-keyboard-symbolic",
             "Atalhos",
-            "Os atalhos do Cinnamon que economizam tempo, com busca por função.",
+            "Os atalhos do Cinnamon, com busca por função.",
             "atalhos",
         ),
         -1,

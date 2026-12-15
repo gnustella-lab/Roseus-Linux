@@ -99,7 +99,7 @@ pub fn build(ctx: &AppContext) -> gtk::Widget {
             &t(pt, "Secure Boot está ativo", "Secure Boot is enabled"),
             &t(
                 pt,
-                "O sistema instalado não é compatível com Secure Boot nesta versão. Para iniciar o Roseus Linux depois de instalar, pode ser necessário desativar o Secure Boot no firmware. Veja docs/SECURE-BOOT.md.",
+                "O sistema instalado não é compatível com Secure Boot nesta versão. Para iniciar o Roseus Linux após a instalação, pode ser necessário desativar o Secure Boot no firmware. Veja docs/SECURE-BOOT.md.",
                 "The installed system is not compatible with Secure Boot in this version. To boot Roseus Linux after installation, you may need to disable Secure Boot in the firmware. See docs/SECURE-BOOT.md.",
             ),
         );

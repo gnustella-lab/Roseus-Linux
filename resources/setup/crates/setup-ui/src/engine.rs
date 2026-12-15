@@ -345,12 +345,12 @@ pub fn start_install(
 
         if !terminal.load(Ordering::SeqCst) {
             let message = match status {
-                Ok(status) if status.success() => "motor terminou sem mensagem final".to_string(),
+                Ok(status) if status.success() => "O motor terminou sem mensagem final.".to_string(),
                 Ok(status) => {
                     let detail = truncate_error(&stderr_text);
-                    format!("motor terminou com código {:?}: {detail}", status.code())
+                    format!("O motor terminou com código {:?}: {detail}", status.code())
                 }
-                Err(error) => format!("não foi possível aguardar o motor de instalação: {error}"),
+                Err(error) => format!("Não foi possível aguardar o motor de instalação: {error}"),
             };
             let _ = tx.send_blocking(EngineEvent::Failed(message));
         }

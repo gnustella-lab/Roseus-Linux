@@ -159,7 +159,7 @@ impl AppState {
                 self.swap,
             ),
             InstallMode::Alongside => {
-                return Err("O modo ao lado ainda não está disponível".to_string());
+                return Err("O modo ao lado ainda não está disponível.".to_string());
             }
             InstallMode::Manual => {
                 let root_path = self

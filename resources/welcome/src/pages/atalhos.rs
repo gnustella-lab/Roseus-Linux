@@ -125,8 +125,8 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
     body.append(&page_header(
         "TECLADO",
         "Atalhos",
-        "Os atalhos do Cinnamon que mais economizam tempo. Todos podem ser \
-         alterados em Configurações → Teclado → Atalhos.",
+        "Atalhos padrão do Cinnamon. Todos podem ser alterados em \
+         Configurações → Teclado → Atalhos.",
     ));
 
     let editor = group("Editor do Cinnamon", "");

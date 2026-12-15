@@ -144,7 +144,7 @@ pub fn build(ctx: &AppContext) -> gtk::Widget {
             ));
             let line = pick(
                 pt,
-                "Cancelamento solicitado. Aguardando o motor encerrar.",
+                "Cancelamento solicitado. Aguardando o encerramento do motor.",
                 "Cancellation requested. Waiting for the engine to stop.",
             );
             log_cancel.append_line(&line);
@@ -169,7 +169,7 @@ pub fn build(ctx: &AppContext) -> gtk::Widget {
                     let steps_line = if steps.is_empty() {
                         pick(
                             pt,
-                            "Etapas: nenhuma etapa informada.",
+                            "Etapas: nenhuma informada.",
                             "Steps: none reported.",
                         )
                     } else if pt {

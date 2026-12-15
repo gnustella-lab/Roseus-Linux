@@ -453,8 +453,8 @@ pub fn build(ctx: &AppContext) -> gtk::Widget {
     password_body.append(&password.widget());
     password_body.append(&hint_label(text(
         pt,
-        "Pelo menos 8 caracteres, com três tipos entre maiúsculas, minúsculas, números e símbolos.",
-        "At least 8 characters, with three kinds among uppercase, lowercase, numbers and symbols.",
+        "Pelo menos 8 caracteres, usando três destes tipos: maiúsculas, minúsculas, números e símbolos.",
+        "At least 8 characters, using three of these: uppercase, lowercase, numbers and symbols.",
     )));
     password_body.append(&strength_row);
     password_body.append(&confirm.widget());
