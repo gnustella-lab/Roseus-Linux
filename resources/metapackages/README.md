@@ -45,26 +45,23 @@ dois campos, e a separação não é estética:
 | Campo | Pacotes | Por quê |
 | --- | --- | --- |
 | `Depends` | parted, cryptsetup, lvm2, mdadm, e2fsprogs, xfsprogs, btrfs-progs, f2fs-tools, initramfs-tools, linux-image-amd64, grub-*, shim-signed, efibootmgr, os-prober, sudo, rsync, squashfs-tools, gdisk, dosfstools, mtools | ficam no sistema instalado |
-| `Recommends` | calamares, live-boot, live-config, live-config-systemd, live-tools | só existem na sessão live |
+| `Recommends` | roseus-setup, live-boot, live-config, live-config-systemd, live-tools | só existem na sessão live |
 
-O módulo `packages` do Calamares remove os cinco do `Recommends` no sistema
-instalado (`try_remove` em
-`overlay/includes.chroot/etc/calamares/modules/packages.conf`). Se estivessem em
-`Depends`, o apt removeria o metapacote junto — e o `autoremove` que o
-`PMApt.remove` roda logo depois purgaria tudo que entrou só como dependência
-dele: kernel, GRUB, parted, cryptsetup. O sistema instalado sairia sem
-bootloader, e o `try_remove` engole a falha com um aviso, então o Calamares
-terminaria "com sucesso".
-
-Em `Recommends` a remoção atinge só os cinco, o metapacote sobrevive com um
-Recommends não satisfeito (o apt permite) e o `autoremove` não tem o que purgar.
+O motor do instalador roseus-setup remove os cinco do `Recommends` no sistema
+instalado (`LIVE_ONLY_PACKAGES` em
+`resources/setup/crates/setup-engine/src/packages.rs`, aplicado com
+`apt-get purge -y <nomes>`, sem autoremove; a lista inclui também
+`live-boot-initramfs-tools` e nomes legados do Calamares). Se estivessem em
+`Depends`, o apt removeria o metapacote junto, deixando o sistema instalado sem
+`roseus-installer`. Em `Recommends` a remoção atinge só os pacotes live e o
+`roseus-setup`, o metapacote sobrevive com um Recommends não satisfeito (o apt
+permite) e não há `autoremove` para purgar kernel, GRUB, parted ou cryptsetup.
 A imagem live continua recebendo os cinco porque `auto/config` usa
 `--apt-recommends true`.
 
 Verificado com repositório sintético e `apt-get -s`: com `Depends`,
-`apt-get remove calamares` purga o metapacote e o autoremove seguinte leva
-kernel e GRUB; com `Recommends`, remove só o calamares e o autoremove devolve
-"0 a serem removidos".
+`apt-get purge roseus-setup` purga o metapacote junto; com `Recommends`,
+remove só o pacote live e o metapacote permanece instalado.
 
 ## Os apps fora do Debian
 

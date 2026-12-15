@@ -4,6 +4,68 @@ Todas as mudanças relevantes desta distribuição. O formato segue
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.6.0] - 2026-12-14
+
+### Roseus Linux 0.6.0 — Centifolia
+
+O instalador próprio da Roseus (`roseus-setup`) substitui o Calamares, e a
+imagem passa a ter cinco apps próprios em Rust com versão única.
+
+### Adicionado
+
+- **Instalador próprio da Roseus (`roseus-setup`)**, em Rust com GTK4 e
+  libadwaita, no lugar do Calamares. A interface (`/usr/bin/roseus-setup`,
+  application id `org.roseus.Setup`) roda sem privilégio e o motor privilegiado
+  (`/usr/libexec/roseus-setup-engine`) roda sob demanda via
+  `pkexec /usr/libexec/roseus-setup-engine --stdio`. Plano e senhas trafegam
+  somente por stdin em JSON (NDJSON); o log fica em `/var/log/roseus-setup.log`
+  (`0600`, root) e nunca contém senhas.
+- **Fluxo offline em pt_BR/en_US**: boas-vindas, idioma/região/teclado, disco,
+  opções avançadas, conta, resumo/confirmação, instalação e fim/erro. Instala a
+  partir do squashfs da mídia (`/run/live/medium/live/filesystem.squashfs`) em
+  `/target`, com ext4/btrfs/xfs/f2fs, swap, LUKS1 (senha por stdin), LVM
+  simplificado (um PV/VG/LV), GRUB BIOS (`grub-install` no disco) ou UEFI
+  (`--bootloader-id=debian`), initramfs, contas, locale, teclado, fuso,
+  hostname e remoção segura dos pacotes exclusivos do live por allowlist, sem
+  `autoremove`.
+- **Pacote `roseus-setup`** (workspace `resources/setup/` com seis crates),
+  `.deb` determinístico gerado por `scripts/build-setup-deb.sh`, alvo
+  `make setup` e inclusão no `make release-check` e no build do ISO. Inclui
+  `/usr/share/applications/install-roseus.desktop`,
+  `/usr/share/icons/hicolor/scalable/apps/roseus-setup.svg` e
+  `/usr/share/roseus-setup/version`.
+- **Design pack e acessibilidade**: tokens do `roseus-design-pack` em
+  `resources/setup/design/` (gerados em `setup-ui-kit::theme` por
+  `scripts/gen-setup-tokens.py`), tema claro/escuro, tamanho mínimo 1024×600,
+  textos sem emoji/exclamações e aviso honesto de Secure Boot no resumo.
+- **Documentação do instalador** em `docs/setup/` (contrato, ADRs, UX, design,
+  acessibilidade, paridade, segurança, QA e build) e nas seções atualizadas de
+  `README.md`, `docs/ARCHITECTURE.md`, `docs/BUILDING.md`,
+  `docs/CUSTOMIZING.md`, `docs/RUST-MIGRATION.md`, `docs/ROADMAP.md` e
+  `docs/SECURE-BOOT.md`.
+
+### Alterado
+
+- Cinco apps próprios em Rust com versão unificada por `VERSION`
+  (`welcome`, `monitor`, `disk`, `calculator` e `setup`); o
+  `make release-check` valida também o `.deb` do instalador.
+- O autostart do `roseus-welcome` e o atalho do instalador no sistema
+  instalado passam a ser removidos pelo módulo `cleanup` do
+  `roseus-setup-engine`, junto com restos de `/etc/calamares` e
+  `/usr/share/calamares` que tenham vindo do squashfs.
+- `docs/SECURE-BOOT.md` descreve o comportamento do `roseus-setup`: GRUB UEFI
+  com id `debian`, aviso de Secure Boot no resumo e nenhuma automação de MOK.
+
+### Removido
+
+- **Calamares** como instalador ativo: configuração em
+  `overlay/includes.chroot/etc/calamares/`, branding/slideshow em
+  `overlay/includes.chroot/usr/share/calamares/branding/roseus/`,
+  `scripts/gen-slideshow.py`, `resources/slideshow/`, pacote `calamares` no
+  `Recommends` do `roseus-installer` e as checagens/fallbacks de Calamares no
+  verificador e no welcome. O histórico de releases anteriores neste arquivo
+  permanece.
+
 ## [0.5.1] - 2026-12-14
 
 ### Roseus Linux 0.5.1 — Centifolia
@@ -18,7 +80,7 @@ Correção de consistência sobre a 0.5.0: o tema passa a seguir o
 - **Rosa da marca no lugar do laranja**: o laranja herdado do pack foi trocado
   por `#e978a0` no Cinnamon, no GTK e no branding do Calamares. O check de tema
   ganhou guarda no CI para o laranja não voltar.
-- **Terminal Roseus como padrão de verdade**: o perfil agora entra em
+- **Terminal Roseus definido como padrão**: o perfil agora entra em
   `ProfilesList`, então o terminal abre com a paleta ANSI dos acentos do pack e
   com a JetBrains Mono, em vez de ficar só disponível para escolher.
 - **Pipeline do Calculator documentado e validado**: o workflow usa a toolchain
@@ -76,7 +138,7 @@ Segundo utilitário em Rust, e o CI passa a compilar os três apps próprios.
 
 ## [0.3.3] - 2026-12-08
 
-Primeiro utilitário da distro reescrito em Rust, e o levantamento honesto do
+Primeiro utilitário da distro reescrito em Rust, e o levantamento do
 que mais dá para trocar.
 
 ### Adicionado
@@ -112,10 +174,10 @@ que mais dá para trocar.
 ## [0.3.2] - 2026-12-07
 
 A 0.3.1 foi construída antes de o CI saber provar que o tema de ícones chega à
-imagem. O conteúdo dela está correto — o squashfs foi inspecionado à mão e o
-desenho do Fluent com a cor da distro está lá. Mas o build daquela tag podia
-passar verde com a imagem sem tema, e isso é o tipo de garantia que precisa
-estar no build, não no trabalho de quem confere depois.
+imagem. O conteúdo dela está correto: o squashfs foi inspecionado à mão e o
+desenho do Fluent com a cor da distro está lá. O build daquela tag, porém, podia
+passar verde com a imagem sem tema. Essa garantia precisa estar no build, não
+depender de quem confere depois.
 
 ### Alterado
 
@@ -145,8 +207,8 @@ Nenhuma mudança na imagem em si: os pacotes são os mesmos da 0.3.1.
 
 ### Adicionado
 
-- **Camada Fluent no tema de ícones.** Os ícones que o usuário mais vê —
-  pastas, unidades, avisos, sessão, categorias do menu — passam a usar o
+- **Camada Fluent no tema de ícones.** Os ícones que o usuário mais vê
+  (pastas, unidades, avisos, sessão, categorias do menu) passam a usar o
   desenho do **Fluent System Icons** (MIT, da Microsoft), no tamanho nativo
   de 24px e com o traço recolorido para o rosa da distro (`#e978a0`). Os
   simbólicos ficam em `currentColor`, então o painel escuro os tinge sozinho.
@@ -172,9 +234,9 @@ Nenhuma mudança na imagem em si: os pacotes são os mesmos da 0.3.1.
 
 ## [0.3.0] - 2026-12-07
 
-Marco "Experiência de primeiro boot": a distro deixa de ser só uma seleção de
-pacotes com marca e passa a ter identidade visual própria, um app de boas-vindas
-escrito em Rust e uma loja de aplicativos funcionando no primeiro login.
+Marco "Experiência de primeiro boot": a distro ganha identidade visual própria,
+um app de boas-vindas escrito em Rust e uma loja de aplicativos funcionando no
+primeiro login.
 
 ### Adicionado
 
@@ -185,7 +247,7 @@ escrito em Rust e uma loja de aplicativos funcionando no primeiro login.
     `dkms status` e `fwupdmgr get-devices` por subprocesso; nada roda como root
     ao abrir a janela. A elevação só acontece se o usuário clicar, via `pkexec`
     ou `xdg-open`. Um app que pede senha na abertura ensina o usuário a digitar
-    a senha em qualquer coisa que apareça — o custo de esperar o clique é zero.
+    a senha em qualquer coisa que apareça; esperar o clique não custa nada.
   - **Aplicativos não inventa uma loja própria.** O botão abre o
     `gnome-software` pelo `gtk::UriLauncher`/GIO, que é o gerenciador que a
     imagem já tem. Reescrever a lista de pacotes num app da distro envelhece na
@@ -214,7 +276,7 @@ escrito em Rust e uma loja de aplicativos funcionando no primeiro login.
     `cinnamon.css` carregado. O `ButtonLayout` é `:minimize,maximize,close`,
     igual ao do dconf, para os botões não mudarem de lado conforme o tema.
   - `gtk-4.0/gtk.css` é um arquivo separado porque o GTK4 não lê o tema do
-    GTK3 — apps portados (e o próprio `gnome-software`) abririam com o Adwaita
+    GTK3: apps portados (e o próprio `gnome-software`) abririam com o Adwaita
     no meio de uma sessão Roseus.
 - **Icon theme `Roseus`** em `overlay/includes.chroot/usr/share/icons/Roseus/`,
   derivado do `mint-y-icons` 1.8.3-1 do trixie por recoloração para a paleta da
@@ -252,7 +314,7 @@ escrito em Rust e uma loja de aplicativos funcionando no primeiro login.
   - **A moldura diz o que a captura é:** tela inteira (desktop, menu, Nemo) leva
     só a borda; janela de app (welcome, Temas) leva barra de título. Vestir um
     desktop com barra de janela, como fazia a primeira versão, sugeria um
-    "Nemo" que ocupava a tela toda com o painel do Cinnamon dentro — que não
+    "Nemo" que ocupava a tela toda com o painel do Cinnamon dentro, o que não
     existe.
 - **Flatpak com Flathub registrado no sistema.** O
   `flathub.flatpakrepo` oficial é copiado para
@@ -289,7 +351,7 @@ escrito em Rust e uma loja de aplicativos funcionando no primeiro login.
 - **Dependências de build do container.** O `docker/Dockerfile` passa a instalar
   `cargo`, `rustc`, `pkg-config`, `build-essential`, `libgtk-4-dev`,
   `libadwaita-1-dev` e `librsvg2-bin`. Sem elas o build em container falhava no
-  meio, depois de baixar o chroot inteiro — o pior lugar para falhar.
+  meio, depois de baixar o chroot inteiro.
 - **`scripts/checks/*.sh`**: um fragmento de verificação por área
   (`theme.sh`, `icons.sh`, `welcome.sh`, `flatpak.sh`, `slideshow.sh`,
   `secureboot.sh`), executados por `scripts/verify.sh` em ordem alfabética
@@ -337,9 +399,9 @@ escrito em Rust e uma loja de aplicativos funcionando no primeiro login.
   firmware por um risco de chave comprometida. O caminho recomendado na 0.3.0
   continua sendo desativar o Secure Boot; o avançado está documentado com os
   comandos reais.
-- **O tema não é um fork do Mint-Y.** É um tema próprio derivado por cor das
+- **O tema é próprio, não um fork do Mint-Y.** É derivado por cor das
   folhas do Cinnamon, porque o Mint-Y muda de estrutura entre versões e um fork
-  congelado envelhece. Só os ícones partem do `mint-y-icons` — recolorir SVG é
+  congelado envelhece. Só os ícones partem do `mint-y-icons`: recolorir SVG é
   barato, reescrever um tema inteiro não.
 - **A ISO 0.3.0 ainda não foi construída nem bootada.** Toda a verificação desta
   release é estática: arquivos no lugar, YAML válido, `verify.sh` verde. O teste
@@ -470,7 +532,7 @@ ISO, e traz o Roseus Calculator como calculadora padrão da imagem.
 ### Notas
 
 - O `gnome-calculator` aparecia na imagem apenas como *Suggests* do
-  `cinnamon-settings-daemon`, que não é instalado — ou seja, a 0.1.0 saía sem
+  `cinnamon-settings-daemon`, que não é instalado; ou seja, a 0.1.0 saía sem
   calculadora nenhuma. Esta release corrige essa lacuna.
 
 ## [0.1.0] - 2026-12-03

@@ -153,7 +153,7 @@ fn parse_launch(args: &[String], invoked_as_cli: bool) -> Launch {
 fn print_help(cli: bool) {
     if cli {
         println!(
-            "gcalccmd — console compatível com a Calculadora Roseus\n\n\
+            "gcalccmd: console compatível com a Calculadora Roseus\n\n\
              Uso: gcalccmd [--degrees|--radians] [EXPRESSÃO]\n\n\
              Sem EXPRESSÃO, lê uma expressão por linha da entrada padrão.\n\
              Comandos: help, version, clear, ans, degrees, radians, quit.\n\n\
@@ -167,7 +167,7 @@ fn print_help(cli: bool) {
     }
 
     println!(
-        "roseus-calculator — calculadora da Roseus Linux\n\n\
+        "roseus-calculator: calculadora da Roseus Linux\n\n\
          Uso:\n  \
          roseus-calculator\n  \
          roseus-calculator --solve \"2 + 3 * 4\"\n  \
@@ -217,7 +217,7 @@ fn gcalccmd(mut degrees: bool, initial: Option<String>) -> i32 {
     let interactive = stdin.is_terminal();
     if interactive {
         println!(
-            "gcalccmd {} — Roseus Calculator",
+            "gcalccmd {} (Roseus Calculator)",
             env!("CARGO_PKG_VERSION")
         );
         println!("Digite help para os comandos; quit para sair.");
@@ -397,7 +397,7 @@ fn build_ui(app: &adw::Application, degrees: bool) {
     let deg_badge = gtk::ToggleButton::new();
     deg_badge.set_label("DEG");
     deg_badge.add_css_class("mode-badge");
-    deg_badge.set_tooltip_text(Some("Ângulo em graus — clique para radianos"));
+    deg_badge.set_tooltip_text(Some("Ângulo em graus (clique para radianos)"));
     deg_badge.set_active(true);
 
     let mem_badge = gtk::Label::new(Some("M"));
@@ -1569,9 +1569,9 @@ fn refresh(ui: &Rc<Ui>, calc: &Shared) {
         ui.deg_badge
             .set_label(if calc.degrees { "DEG" } else { "RAD" });
         ui.deg_badge.set_tooltip_text(Some(if calc.degrees {
-            "Ângulo em graus — clique para radianos"
+            "Ângulo em graus (clique para radianos)"
         } else {
-            "Ângulo em radianos — clique para graus"
+            "Ângulo em radianos (clique para graus)"
         }));
 
         ui.history_dirty.get()

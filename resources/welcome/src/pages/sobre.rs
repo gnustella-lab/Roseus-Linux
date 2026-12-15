@@ -38,8 +38,8 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
 
     let description = gtk::Label::new(Some(
         "Debian trixie com Cinnamon, tema e aplicativos próprios. Um sistema \
-         feito para funcionar em português do Brasil, com os dados do hardware \
-         à vista e sem pedir senha para olhar.",
+         em português do Brasil, com os dados do hardware à vista e sem pedir \
+         senha para consultá-los.",
     ));
     description.add_css_class("dim");
     description.set_xalign(0.0);

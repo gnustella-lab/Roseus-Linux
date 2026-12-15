@@ -1014,7 +1014,7 @@ fn construir_ui(app: &adw::Application) {
             }
             estado.atualizar_selo();
             if ativo {
-                estado.aviso("Atualização pausada. Retome quando quiser.");
+                estado.aviso("Atualização pausada.");
             }
         });
     }

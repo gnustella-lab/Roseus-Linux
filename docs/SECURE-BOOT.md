@@ -4,11 +4,15 @@ Este documento explica o que o UEFI Secure Boot faz, por que o ISO da Roseus ini
 com ele ligado e o sistema instalado não, e como sair de cada situação — inclusive
 da pior: a máquina que parou de dar boot depois que o Secure Boot foi ativado.
 
-Estado na 0.3.0: **Secure Boot no sistema instalado não é suportado**. A ISO inicia
-com Secure Boot ligado porque usa binários assinados pela Debian; o sistema que o
-Calamares instala não tem essa garantia. O caminho recomendado é desativar o Secure
-Boot no firmware. O caminho avançado (chave própria inscrita em MOK) funciona, mas é
-manual e por sua conta. A seção final explica por que a distro não automatiza isso.
+Estado atual (VERSION 0.6.0): **Secure Boot no
+sistema instalado não é suportado**. A ISO inicia com Secure Boot ligado porque usa
+binários assinados pela Debian; o sistema que o instalador Roseus
+(`roseus-setup`) instala não tem essa garantia. O caminho recomendado é desativar
+o Secure Boot no firmware. O caminho avançado (chave própria inscrita em MOK)
+funciona, mas é manual e por sua conta. O instalador não automatiza MOK: quando o
+firmware é UEFI e o Secure Boot está ligado, o resumo mostra um aviso explícito
+apontando para este documento. A seção final explica por que a distro não
+automatiza isso.
 
 Versões de referência (Debian 13 trixie): `shim-signed` 1.51~1+deb13u1+16.1-2~deb13u1,
 `grub-efi-amd64-signed` 1+2.12+9+deb13u4, `grub-common`/`grub2-common` 2.12,
@@ -84,10 +88,11 @@ ISO 0.1.1 do projeto: o `sha256` de `EFI/boot/bootx64.efi` é idêntico ao de
 idêntico ao de `gcdx64.efi.signed`. É literalmente a cadeia assinada da Debian,
 byte por byte. Por isso qualquer máquina com Secure Boot ligado inicia o ISO.
 
-**O sistema instalado.** O Calamares chama `grub-install --target=x86_64-efi
---efi-directory=... --bootloader-id=debian --force` e não confere o que foi
-gravado. O `grub-install` do Debian tem um caminho assinado embutido, e ele é
-condicional: só grava a cadeia com shim se encontrar
+**O sistema instalado.** O motor do `roseus-setup` (módulo `boot`) chama
+`grub-install --target=x86_64-efi --efi-directory=/boot/efi
+--bootloader-id=debian --recheck` e não confere o que foi gravado. O
+`grub-install` do Debian tem um caminho assinado embutido, e ele é condicional:
+só grava a cadeia com shim se encontrar
 `/usr/lib/grub/x86_64-efi-signed/grubx64.efi.signed` **no sistema de destino** (o
 pacote `grub-efi-amd64-signed`). Não encontrando, cai no GRUB não assinado, que o
 firmware recusa. E ele decide isso sem olhar o estado do firmware: o padrão da
@@ -102,9 +107,10 @@ Três consequências práticas:
    não verifica o resultado, e nada no build testa um boot com Secure Boot ligado.
    **Não medimos esse caminho**: o `grub-install` do trixie não roda no host de
    build (o `libdevmapper` é mais antigo que o exigido), então o que está escrito
-   aqui vem da leitura do código-fonte do `grub-install` 2.12 e do módulo
-   `bootloader` do Calamares 3.3.14, não de um boot observado.
-2. O `installEFIFallback: true` do `bootloader.conf` copia o **GRUB** para
+   aqui vem da leitura do código-fonte do `grub-install` 2.12 e do módulo `boot`
+   do `roseus-setup-engine`, não de um boot observado.
+2. O motor do `roseus-setup` também grava a cópia de fallback: após o
+   `grub-install`, `install_efi_fallback` copia `\EFI\debian\grubx64.efi` para
    `\EFI\BOOT\BOOTX64.EFI`, não o shim. Esse é o caminho que o firmware usa quando
    a entrada da NVRAM se perde (BIOS atualizada, CMOS limpo, disco movido de
    máquina). Com Secure Boot ligado esse `BOOTX64.EFI` é recusado, porque o
@@ -114,18 +120,20 @@ Três consequências práticas:
    Roseus foi inicializado até hoje. "Não suportado" aqui significa exatamente
    isso — não é uma promessa de que quebra, é a ausência de garantia.
 
-O `efiBootloaderId: "debian"` do `bootloader.conf` não é homenagem: o
-`grubx64.efi` assinado pela Debian tem `/EFI/debian` gravado dentro dele como
-prefixo. Instalar em `\EFI\roseus\` faria o GRUB procurar o `grub.cfg` no lugar
-errado e cair num prompt `grub>` em vez do menu. Quem instala em outro diretório
-precisa do GRUB próprio, assinado por conta própria — ou seja, do caminho avançado
-abaixo. O Calamares documenta esse caso no guia de deploy dele, e é a razão de a
-distro não usar "roseus" ali.
+O `--bootloader-id=debian` passado pelo motor do `roseus-setup` ao
+`grub-install` existe porque o `grubx64.efi` assinado pela Debian tem
+`/EFI/debian` gravado dentro dele como prefixo. Instalar em `\EFI\roseus\` faria
+o GRUB procurar o `grub.cfg` no lugar errado e cair num prompt `grub>` em vez do
+menu. Quem instala em outro diretório precisa do GRUB próprio, assinado por conta
+própria — ou seja, do caminho avançado abaixo. É por isso que a distro mantém o id
+`debian` no ESP.
 
 ## Caminho recomendado: desativar o Secure Boot no firmware
 
-Para a 0.3.0 é isso. Não há ganho em brigar com MOK para instalar uma distro cujo
-suporte a Secure Boot é uma promessa de roadmap.
+Para a versão atual, desative o Secure Boot no firmware. Não há ganho em
+configurar MOK para instalar uma distro cujo suporte a Secure Boot ainda está no
+roadmap; o instalador apenas avisa quando o firmware está em UEFI com Secure Boot
+ligado.
 
 1. Reinicie e entre no setup do firmware. A tecla varia por fabricante e não há
    padrão; as abaixo são as usuais (se nenhuma funcionar, procure "boot menu" ou
@@ -470,26 +478,27 @@ não boota", o que vale é `efibootmgr -v` mais o conteúdo do ESP.
   injetar estado no kernel que volta. Se você ligou o Secure Boot por segurança e
   hiberna, saiba que está confiando em algo fora da cadeia. O caminho sem surpresa
   é Secure Boot desligado, ou não hibernar.
-- **O caminho de fallback que o Calamares grava está errado para Secure Boot.**
-  `\EFI\BOOT\BOOTX64.EFI` recebe o GRUB, não o shim. Enquanto a entrada da NVRAM
-  existir, ninguém nota; no dia em que ela se perde (atualização de BIOS, disco
-  movido, CMOS limpo), o firmware recusa o fallback. O conserto está na seção
-  anterior.
+- **O caminho de fallback que o motor do `roseus-setup` grava está errado para
+  Secure Boot.** `\EFI\BOOT\BOOTX64.EFI` recebe o GRUB
+  (`\EFI\debian\grubx64.efi`), não o shim. Enquanto a entrada da NVRAM existir,
+  ninguém nota; no dia em que ela se perde (atualização de BIOS, disco movido,
+  CMOS limpo), o firmware recusa o fallback. O conserto está na seção anterior.
 - **LUKS2/Argon2 e o GRUB assinado.** O GRUB 2.12 sabe ler LUKS2 com PBKDF2 e
   Argon2 (módulos `luks2` e `argon2`), mas quem manda no boot com Secure Boot é a
   imagem de GRUB que a Debian assinou, com a lista de módulos que ela escolheu —
   não a que você tem em `/usr/lib/grub/x86_64-efi/`. Se o `/boot` criptografado usar
   Argon2 e a imagem assinada não trouxer o módulo, o GRUB não abre a partição e o
-  boot para antes do kernel. A distro usa LUKS1 (`luksGeneration: luks1`) porque é
-  a combinação que o instalador do Debian testa. Para conferir o que existe no seu
+  boot para antes do kernel. A distro usa LUKS1 (`cryptsetup luksFormat --type
+  luks1` no motor do `roseus-setup`) porque é a combinação que o instalador do
+  Debian testa. Para conferir o que existe no seu
   sistema: `ls /usr/lib/grub/x86_64-efi/luks2.mod /usr/lib/grub/x86_64-efi/argon2.mod`.
-  Não é um problema de Secure Boot, mas aparece junto quando alguém liga os dois.
-- **O Secure Boot não protege o que você acha que protege.** Ele garante que o
+  Isso não é um problema de Secure Boot; aparece junto quando alguém liga os dois.
+- **O Secure Boot cobre só o início do boot.** Ele garante que o
   primeiro estágio é o que a Microsoft/Debian assinaram. Não impede rootkit em
   módulo assinado com CVE, não valida o initramfs e não substitui dm-verity. É
   cadeia de boot, não integridade do sistema em execução.
 
-## Por que a 0.3.0 documenta e não automatiza
+## Por que o instalador documenta e não automatiza
 
 Seria possível fazer o instalador gerar um par de chaves, assinar o kernel e
 inscrever a chave via MOK durante a instalação. Isso exigiria que o build carregasse
@@ -505,7 +514,7 @@ privada não vai para o CI, e o que exige sigilo fica na máquina do mantenedor.
 
 Automatizar direito significaria: uma chave por instalação, gerada no primeiro boot,
 inscrita com confirmação no console, e um hook que reassina kernel e módulos a cada
-atualização. É trabalho de release própria, não de documentação — e enquanto não
+atualização. É trabalho de release própria, não de documentação, e enquanto não
 houver teste de boot com Secure Boot ligado na matriz de QA, seria automação sem
-verificação. Por isso a 0.3.0 entrega o guia, o caminho recomendado e a recuperação;
-o suporte de verdade continua no roadmap.
+verificação. Por isso o instalador entrega o guia, o caminho recomendado e a
+recuperação; o suporte continua no roadmap.

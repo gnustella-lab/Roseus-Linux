@@ -402,10 +402,12 @@ for chave in 'export QT_QPA_PLATFORMTHEME=qt5ct' 'export SAL_USE_VCLPLUGIN=gtk3'
 	fi
 done
 
-# --- branding do Calamares: mesma paleta nas telas do instalador --------
-# O instalador tambem e vitrine do produto: o laranja antigo nao pode voltar
-# no SidebarBackgroundCurrent (aba ativa) nem nos slides. -I ignora os PNG,
-# que sao binarios e nao carregam hexadecimal de texto.
+# --- branding do Calamares (legado; removido no cutover) -------------------
+# O Calamares foi removido do overlay em T5-02 e o instalador roseus-setup tem
+# tema proprio validado por setup.sh/gen-setup-tokens.py. Se algum resquicio
+# do branding antigo ainda existir durante a transicao, ele nao pode trazer o
+# laranja legado de volta; a ausencia em si e cobrada em setup.sh. -I ignora os
+# PNG, que sao binarios e nao carregam hexadecimal de texto.
 CALAMARES=overlay/includes.chroot/usr/share/calamares/branding
 if [ -d "$CALAMARES" ]; then
 	legado=0
@@ -416,7 +418,7 @@ if [ -d "$CALAMARES" ]; then
 	done < <(grep -r -l -I -i -E '#(ff6a2b|f25a18|ff8a57)' "$CALAMARES")
 	[ "$legado" -eq 0 ] && printf 'ok    branding do Calamares sem laranja legado\n'
 else
-	erro "$CALAMARES" "ausente: o instalador cai no branding padrao do Calamares"
+	printf 'ok    branding do Calamares ausente (instalador roseus-setup)\n'
 fi
 
 # Os pacotes que fazem as configs valerem precisam estar no metapacote.

@@ -1,6 +1,38 @@
 # Roadmap
 
-## 0.3.2 — Centifolia (atual)
+## 0.6.0 — Centifolia (instalador Roseus)
+
+O instalador próprio da Roseus (`roseus-setup`) substitui o Calamares na
+imagem. A paridade completa de QA em QEMU/hardware real continua como item em
+aberto abaixo; as limitações conhecidas estão em `docs/setup/STATUS.md`.
+
+- [x] Instalador próprio da Roseus em Rust no lugar do Calamares
+  - [x] UI GTK4/libadwaita (`roseus-setup`) e motor sem GTK
+        (`roseus-setup-engine`), pacote `roseus-setup`
+  - [x] Instalação offline a partir do squashfs da mídia, sem rede obrigatória
+  - [x] Fluxo pt_BR/en_US em oito etapas, validação, confirmação destrutiva,
+        progresso, log e cancelamento antes do commit
+  - [x] Disco: EraseDisk (BIOS/UEFI), Manual com partições existentes,
+        ext4/btrfs/xfs/f2fs, swap, LUKS1, LVM simplificado, GRUB BIOS/UEFI,
+        initramfs, contas e configuração do sistema
+  - [x] Privilégio mínimo: UI sem root e motor via
+        `pkexec /usr/libexec/roseus-setup-engine --stdio`, senhas só por stdin,
+        log `/var/log/roseus-setup.log` em `0600`
+  - [x] Remoção segura de `calamares`/`live-*` no alvo por allowlist, sem
+        `autoremove`, e limpeza do autostart do welcome e restos do Calamares
+  - [x] Design pack, tokens, acessibilidade e aviso de Secure Boot
+        (`docs/setup/`)
+  - [x] Cutover: remoção do Calamares do repositório, do metapacote e da
+        imagem (`overlay/includes.chroot/etc/calamares`, branding/slideshow,
+        `scripts/gen-slideshow.py` e pacote nos `Recommends`)
+  - [ ] Matriz de QA em QEMU BIOS/UEFI e loop devices com evidências
+        registradas (`docs/setup/QA.md`)
+  - [ ] Matriz visual 4×2×2 e checklist de acessibilidade completos em
+        hardware/sessão real
+  - [ ] Validação em hardware real (Secure Boot desligado, Wi-Fi, suspensão) e
+        traduções completas além de pt_BR/en_US
+
+## 0.3.2 — Centifolia (concluído)
 
 Correção de processo sobre a 0.3.1, sem mudança na imagem: o build passou a
 provar que o icon theme chega ao squashfs, em vez de depender de inspeção
@@ -131,7 +163,7 @@ com Flathub no primeiro login.
 
 - [ ] Matriz de QA em hardware real (Intel, AMD, NVIDIA, Wi-Fi)
 - [ ] Upgrade path entre releases
-- [ ] Traduções do instalador e do welcome
+- [ ] Traduções completas do instalador e do welcome para outros idiomas
 - [ ] Site, fórum e política de suporte
 - [ ] Repositório de pacotes com builds reprodutíveis
 
@@ -139,7 +171,6 @@ com Flathub no primeiro login.
 
 - Fork de pacotes do Debian sem necessidade
 - Suporte a arquiteturas sem pipeline de teste
-- Instalador próprio fora do Calamares
 
 ## Problemas conhecidos
 

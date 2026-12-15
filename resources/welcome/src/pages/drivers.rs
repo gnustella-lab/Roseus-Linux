@@ -44,7 +44,7 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
         "HARDWARE",
         "Drivers",
         "O que a máquina tem e qual driver está em uso. A leitura roda em \
-         segundo plano, sem root e sem interromper a janela.",
+         segundo plano, sem root e sem travar a janela.",
     );
     titles.set_hexpand(true);
     header.append(&titles);

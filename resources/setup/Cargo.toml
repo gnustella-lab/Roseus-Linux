@@ -1,0 +1,19 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/setup-plan",
+    "crates/setup-ipc",
+    "crates/setup-i18n",
+    "crates/setup-ui-kit",
+    "crates/setup-engine",
+    "crates/setup-ui",
+]
+
+# Perfil de release compartilhado pelos binarios do instalador (mesmo criterio
+# de resources/welcome, disk e monitor: binario pequeno, sem simbolos).
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

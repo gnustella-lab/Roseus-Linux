@@ -4,7 +4,7 @@
 # Roda dentro do chroot do live-build (root), na etapa hooks/normal. O remote e
 # criado com --system de proposito: um remote por usuario so apareceria depois
 # do primeiro login, e a loja (gnome-software) abriria vazia no primeiro boot.
-# Com --system o Flathub ja esta listado para todo usuario que o Calamares criar.
+# Com --system o Flathub ja esta listado para todo usuario que o instalador criar.
 #
 # O arquivo .flatpakrepo vem do overlay (etc/flatpak/remotes.d/) e e a copia
 # oficial de https://dl.flathub.org/repo/flathub.flatpakrepo, com a GPGKey

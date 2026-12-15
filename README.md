@@ -6,25 +6,26 @@ Uma distribuição Linux baseada no Debian trixie, com Cinnamon e uma toolchain 
 desenvolvimento pronta para usar. O objetivo é simples: instalar, abrir o terminal e
 programar sem passar uma tarde configurando ambiente.
 
-**Versão:** 0.5.1 (Centifolia) · **Base:** Debian 13 trixie · **Arquitetura:** amd64
+**Versão:** 0.6.0 (Centifolia) · **Base:** Debian 13 trixie · **Arquitetura:** amd64
 
 ## Rust em primeiro lugar
 
-A Roseus prioriza Rust onde há escolha. Não é uma promessa de reescrever o
-desktop: é uma preferência declarada que decide o que entra na imagem e em que
-linguagem os apps da distro são escritos.
+A Roseus prioriza Rust onde há escolha. É uma preferência declarada que decide
+o que entra na imagem e em que linguagem os apps da distro são escritos.
 
 - **Toolchain pronta na imagem:** `rustc` e `cargo` 1.85 vêm instalados, junto
   de GCC/Clang/LLVM, para quem quer comparar ou portar código.
-- **Aplicativos próprios em Rust:** os três utilitários da distro —
-  `roseus-welcome`, `roseus-monitor` e `roseus-disk` — são Rust com GTK4 e
-  libadwaita, e a calculadora padrão (Roseus Calculator) também é Rust. A fonte
-  dos quatro vive neste repositório, em `resources/`.
-- **Build travado:** cada app declara `rust-version = "1.85"` e versiona o
-  `Cargo.lock`; os scripts compilam com `cargo build --release --locked`, sobre
+- **Aplicativos próprios em Rust:** os cinco apps da distro —
+  `roseus-welcome`, `roseus-monitor`, `roseus-disk`, a calculadora padrão
+  (Roseus Calculator) e o instalador (`roseus-setup` + motor
+  `roseus-setup-engine`) — são Rust com GTK4 e libadwaita. A fonte dos cinco
+  vive neste repositório, em `resources/`.
+- **Build travado:** cada app declara `rust-version = "1.85"` e fixa as
+  dependências no `Cargo.lock` (o workspace do instalador gera/valida o lock no
+  CI); os scripts compilam com `--locked` quando o lock está versionado, sobre
   gtk4 0.10.3 (feature `v4_10`) e libadwaita 0.8.1 (feature `v1_4`). É o que
   evita que o build local e o da release resolvam árvores diferentes.
-- **Versão única:** `VERSION` é a fonte da verdade. Os `Cargo.toml` dos quatro
+- **Versão única:** `VERSION` é a fonte da verdade. Os `Cargo.toml` dos cinco
   apps, os `.deb` e os metapacotes acompanham o mesmo número — não existe
   versão paralela de aplicativo para dessincronizar.
 - **Escolha de apps de terceiros:** quando existe um cliente nativo em Rust que
@@ -32,8 +33,7 @@ linguagem os apps da distro são escritos.
   Electron. É o motivo de o Flectar Mail ocupar o lugar do Thunderbird.
 
 Portar um app para Rust não é objetivo em si. O critério é o resultado: menos
-memória em repouso, abertura instantânea e menos superfície de ataque — coisas
-que a stack Rust entrega de forma mensurável.
+memória em repouso, abertura instantânea e menos superfície de ataque.
 
 ## O que vem na imagem
 
@@ -55,8 +55,11 @@ que a stack Rust entrega de forma mensurável.
   com a fonte em `resources/calculator/`.
 - **Flatpak com Flathub registrado no sistema** e `gnome-software` na imagem: a
   loja abre com o Flathub listado e instala aplicativos sem `apt`.
-- Calamares como instalador gráfico, com branding Roseus e slideshow das telas
-  do sistema.
+- **`roseus-setup`** como instalador gráfico em Rust/GTK4/libadwaita: fluxo
+  offline em português (ou inglês), particionamento, LUKS1/LVM/btrfs, GRUB
+  BIOS/UEFI e remoção dos pacotes live. A interface roda sem privilégio e chama
+  o motor `roseus-setup-engine` via `pkexec`; o log fica em
+  `/var/log/roseus-setup.log`.
 - Helium como navegador padrão, além de Flectar Mail, LibreOffice, VLC e mpv.
 - Flectar Mail como cliente de email padrão (`mailto:`), escrito em Rust com UI
   Slint e renderização de HTML própria (Blitz), sem WebView. No lugar do
@@ -113,6 +116,7 @@ gpg --show-keys --with-fingerprint /etc/apt/keyrings/roseus-archive-keyring.gpg
 │   ├── monitor/             fonte do roseus-monitor (workspace cargo, Rust/GTK4)
 │   ├── disk/                fonte do roseus-disk (workspace cargo, Rust/GTK4)
 │   ├── calculator/          fonte do Roseus Calculator (cargo, Rust/GTK4)
+│   ├── setup/               fonte do roseus-setup (workspace cargo, Rust/GTK4)
 │   └── metapackages/        listas que geram roseus-desktop/dev/installer
 ├── scripts/
 │   ├── build.sh             gera metapacotes e .debs, roda lb build, empacota o ISO
@@ -121,12 +125,13 @@ gpg --show-keys --with-fingerprint /etc/apt/keyrings/roseus-archive-keyring.gpg
 │   ├── build-monitor-deb.sh   compila o roseus-monitor e gera o .deb
 │   ├── build-disk-deb.sh      compila o roseus-disk e gera o .deb
 │   ├── build-calculator-deb.sh  compila resources/calculator e gera o .deb
-│   ├── gen-slideshow.py     monta o slideshow do Calamares a partir das capturas
+│   ├── build-setup-deb.sh   compila resources/setup e gera o .deb do instalador
+│   ├── gen-setup-tokens.py  gera/valida os tokens do design pack no tema do instalador
 │   ├── repo-publish.sh      publica e assina o repositório em docs/apt/
 │   ├── fetch-flectar-mail.sh  baixa o .deb do Flectar (release ou CI)
 │   ├── make-zsync.sh        gera .zsync de um arquivo, se zsyncmake existir
 │   ├── docker-build.sh      build completo dentro de container
-│   ├── gen-assets.py        gera wallpaper, logos e imagens do Calamares
+│   ├── gen-assets.py        gera wallpaper, logos e ícones da marca
 │   ├── test-qemu.sh         inicializa o ISO no QEMU
 │   ├── checks/              fragmentos de verificação por área
 │   └── verify.sh            valida scripts, assets, chaves e YAML
@@ -134,20 +139,19 @@ gpg --show-keys --with-fingerprint /etc/apt/keyrings/roseus-archive-keyring.gpg
 │   ├── package-lists/       listas por domínio (as três primeiras delegam
 │   │                        aos metapacotes)
 │   ├── packages.chroot/     .deb locais: welcome, monitor, disk, calculator,
-│   │                        Flectar e metapacotes
+│   │                        setup, Flectar e metapacotes
 │   ├── archives/            repositórios externos (Helium, Roseus)
 │   ├── hooks/normal/        hooks executados no chroot
 │   └── includes.chroot/     arquivos copiados para o rootfs
-│       ├── etc/calamares/   settings e módulos do instalador
 │       ├── etc/flatpak/     flathub.flatpakrepo (remote de sistema)
 │       ├── etc/lightdm/     autologin/sessão e greeter
 │       ├── etc/dconf/       tema, ícones e wallpaper padrão do Cinnamon
 │       └── usr/share/
 │           ├── themes/Roseus/   tema Cinnamon/GTK/metacity
 │           ├── icons/Roseus/    icon theme da distro
-│           ├── backgrounds/roseus/  wallpaper padrão
-│           └── calamares/branding/roseus/  marca, imagens e slideshow
+│           └── backgrounds/roseus/  wallpaper padrão
 └── docs/                    site (GitHub Pages), arquitetura e roadmap
+    ├── setup/               contratos, design, UX, QA e segurança do instalador
     └── apt/                 repositório APT publicado e assinado
 ```
 
@@ -167,9 +171,9 @@ O caminho recomendado é container, porque `live-build` precisa rodar em Debian:
 Isso gera:
 
 ```
-dist/roseus-0.5.1-amd64.iso
-dist/roseus-0.5.1-amd64.iso.sha256
-dist/roseus-0.5.1-amd64.iso.zsync   (se zsyncmake estiver instalado)
+dist/roseus-0.6.0-amd64.iso
+dist/roseus-0.6.0-amd64.iso.sha256
+dist/roseus-0.6.0-amd64.iso.zsync   (se zsyncmake estiver instalado)
 ```
 
 No host é preciso ter Docker ou Podman. O script aceita `CONTAINER_ENGINE=podman`.
@@ -201,22 +205,25 @@ No sistema live:
 - usuário: `roseus`
 - senha: `live`
 - `sudo` sem senha
-- instalador: menu de aplicativos → **Install Roseus**, ou `pkexec calamares`
+- instalador: menu de aplicativos → **Install Roseus**, ou `roseus-setup`
 
-Para depurar o instalador, abra um terminal e rode `pkexec calamares -d`; o log fica
-em `/var/log/calamares.log`.
+Para diagnosticar o instalador, rode `roseus-setup` num terminal; a interface
+mostra o log e as mensagens de erro, e o motor grava o registro em
+`/var/log/roseus-setup.log` (root, `0600`). Para inspecionar os discos sem
+abrir a janela: `/usr/libexec/roseus-setup-engine --probe`.
 
 ## Comandos
 
 | Comando | O que faz |
 | --- | --- |
-| `make assets` | Regenera wallpaper, logos e imagens do instalador |
+| `make assets` | Regenera wallpaper, logos e ícones da marca |
 | `make welcome` | Compila o `roseus-welcome` e gera o `.deb` da imagem |
 | `make monitor` | Compila o `roseus-monitor` e gera o `.deb` da imagem |
 | `./scripts/build-disk-deb.sh` | Compila o `roseus-disk` e gera o `.deb` da imagem |
 | `make theme` | Roda os geradores de tema e ícones que existirem em `scripts/` |
 | `make metapackages` | Gera os três metapacotes em `overlay/packages.chroot/` |
 | `make calculator` | Compila `resources/calculator` e gera o `.deb` da imagem |
+| `make setup` | Compila o instalador `roseus-setup` (UI + motor) e gera o `.deb` da imagem |
 | `make flectar` | Baixa o `.deb` do Flectar Mail (release ou artefato do CI) |
 | `make config` | Gera os metapacotes, roda `lb config` e aplica o overlay |
 | `make build` | Gera o ISO (precisa de root) |
@@ -225,14 +232,15 @@ em `/var/log/calamares.log`.
 | `make test` | Inicializa o ISO existente no QEMU |
 | `make clean` | Remove artefatos de build |
 
-Todos os builds de app usam `cargo build --release --locked`: o `Cargo.lock` é
-versionado, então a resolução de crates não muda entre máquinas.
+Os builds de app usam `cargo build --release --locked` quando o `Cargo.lock` está
+versionado — no workspace do instalador o lock é gerado/validado no CI —, então a
+resolução de crates não muda entre máquinas.
 
-O `make release-check` é o último passo antes de taguear: ele confere que a
-seção `[VERSION]` existe no `CHANGELOG` (o workflow extrai as notas dela), que
-o welcome e os metapacotes estão na versão do `VERSION`, que a calculadora e o
-Flectar estão presentes e que as listas e chaves existem. Não usa rede, GPG nem
-`lb build`.
+O `make release-check` é o último passo antes de taguear: ele roda o `verify`,
+compila e confere que os `.deb` de welcome, monitor, disk, calculator, setup e
+metapacotes estão na versão do `VERSION`, que o Flectar está presente e que as
+listas e chaves existem; também exige a seção `[VERSION]` no `CHANGELOG` (o
+workflow extrai as notas dela). Não usa rede, GPG nem `lb build`.
 
 Publicar o repositório (fora do `make`, porque exige a chave GPG):
 
@@ -259,23 +267,25 @@ depende dele.
 - **Scripts de build:** use `overlay/hooks/normal/*.hook.chroot`. Não rode
   `update-desktop-database`: o `desktop-file-utils` já tem trigger dpkg para o
   cache de aplicativos, e o `verify.sh` reprova hook que faça isso.
-- **Instalador:** `overlay/includes.chroot/etc/calamares/`.
+- **Instalador:** o código vive em `resources/setup/` (UI, motor e crates);
+  telas e copy em `docs/setup/UX.md`; design pack e tokens em
+  `resources/setup/design/` e `docs/setup/DESIGN.md`; build com `make setup`.
 - **Tema e ícones:** o tema vive em
   `overlay/includes.chroot/usr/share/themes/Roseus/` e o icon theme em
   `overlay/includes.chroot/usr/share/icons/Roseus/`. Ambos derivam da paleta de
   `scripts/gen-assets.py` — tinta, grafite e rosa. Trocar a cor da distro é
   editar a paleta e regerar (veja [docs/CUSTOMIZING.md](docs/CUSTOMIZING.md)).
 - **Boas-vindas:** as páginas do `roseus-welcome` ficam em
-  `resources/welcome/`. O autostart só existe no live; o Calamares o remove no
-  sistema instalado.
+  `resources/welcome/`. O autostart só existe no live; o módulo `cleanup` do
+  `roseus-setup-engine` o remove no sistema instalado.
 - **Apps próprios:** o código de cada um fica em `resources/<app>/`; a UI fala
   pt-BR e foi desenhada para funcionar a partir de 1024 × 600.
 - **Marca:** o wordmark é o `r` em rosa `#e978a0`, sem ponto, ao lado de
-  "Roseus Linux" em Inter. Edite `scripts/gen-assets.py` e `branding.desc.in`,
-  depois `make assets`.
+  "Roseus Linux" em Inter. Edite `scripts/gen-assets.py` e rode `make assets`;
+  o ícone do instalador é `resources/setup/data/roseus-setup.svg`.
 - **Versão:** altere `VERSION` e `CODENAME`; o build propaga para os-release,
-  Calamares, versão dos metapacotes e dos `.deb`, e os `Cargo.toml` dos apps
-  acompanham o mesmo número. Depois de bumpar, publique o repositório **antes**
+  nome do ISO, versão dos metapacotes e dos `.deb`, e os `Cargo.toml` dos
+  cinco apps acompanham o mesmo número. Depois de bumpar, publique o repositório **antes**
   de anunciar a release: o apt não rebaixa, então um repo atrasado deixa o
   sistema instalado sem atualização e sem mensagem de erro.
 
@@ -291,6 +301,7 @@ Detalhes em [docs/CUSTOMIZING.md](docs/CUSTOMIZING.md).
 - [Customização](docs/CUSTOMIZING.md)
 - [Secure Boot](docs/SECURE-BOOT.md)
 - [Roadmap](docs/ROADMAP.md)
+- [Instalador Roseus — contratos e design](docs/setup/CONTRACT.md)
 
 ## Licença
 

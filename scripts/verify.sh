@@ -246,18 +246,12 @@ else
 fi
 
 for f in \
-	overlay/includes.chroot/usr/share/calamares/branding/roseus/logo.png \
-	overlay/includes.chroot/usr/share/calamares/branding/roseus/productIcon.png \
-	overlay/includes.chroot/usr/share/calamares/branding/roseus/welcome.png \
 	overlay/includes.chroot/usr/share/backgrounds/roseus/roseus-seda.png \
 	overlay/includes.chroot/usr/share/backgrounds/roseus/roseus-wallpaper.png \
 	overlay/bootloaders/grub-pc/splash.png \
 	overlay/bootloaders/syslinux_common/splash.png \
 	overlay/includes.chroot/boot/grub/roseus-wallpaper.png \
 	overlay/includes.chroot/etc/default/grub.d/10-roseus.cfg \
-	overlay/includes.chroot/etc/calamares/settings.conf \
-	overlay/includes.chroot/etc/calamares/modules/unpackfs.conf \
-	overlay/includes.chroot/etc/calamares/modules/packages.conf \
 	overlay/includes.chroot/etc/xdg/mimeapps.list \
 	overlay/archives/helium.list \
 	overlay/archives/helium.key; do
@@ -317,36 +311,16 @@ else
 	fail=1
 fi
 
-# O python3 do PATH pode ser um venv sem PyYAML (acontece nesta maquina), e o
-# bloco inteiro de validacao YAML era pulado com um "aviso" que ninguem le.
-# Procura um interpretador que tenha o modulo antes de desistir: um YAML
-# invalido no Calamares so aparece na hora de instalar, com o instalador morto.
-YAML_PYTHON=""
-for candidate in python3 /usr/bin/python3; do
-	if "$candidate" -c 'import yaml' >/dev/null 2>&1; then
-		YAML_PYTHON="$candidate"
-		break
-	fi
-done
-if [ -n "$YAML_PYTHON" ]; then
-	while IFS= read -r cfg; do
-		if "$YAML_PYTHON" -c 'import sys, yaml; yaml.safe_load(open(sys.argv[1]))' "$cfg" 2>/dev/null; then
-			printf 'ok    %s (yaml)\n' "$cfg"
-		else
-			printf 'FALHA %s (yaml invalido)\n' "$cfg"
-			fail=1
-		fi
-	done < <(find overlay/includes.chroot/etc/calamares overlay/includes.chroot/usr/share/calamares/branding -type f \( -name '*.conf' -o -name '*.desc.in' \))
-else
-	echo "aviso: nenhum python3 com PyYAML; validacao YAML ignorada"
-fi
+# O Calamares foi removido no cutover (T5-02); nao ha mais arquivos/YAML de
+# configuracao dele para validar aqui. O instalador proprio roseus-setup e
+# validado em scripts/checks/setup.sh, chamado explicitamente mais abaixo.
 
 # ---------------------------------------------------------------------------
 # 0.3.0 — experiencia de primeiro boot
 #
 # O que da para provar SEM construir o ISO mora aqui. Cada area que cresceu
 # nesta release ganhou um fragmento proprio em scripts/checks/ (theme.sh,
-# icons.sh, welcome.sh, flatpak.sh, slideshow.sh, secureboot.sh) com a
+# icons.sh, welcome.sh, flatpak.sh, secureboot.sh, setup.sh) com a
 # validacao profunda; este bloco guarda os invariantes que um release nao pode
 # quebrar em silencio, com a mensagem dizendo o que quebrou e por que importa.
 # ---------------------------------------------------------------------------
@@ -570,38 +544,9 @@ else
 	fail=1
 fi
 
-# O slideshow e a unica coisa que o usuario ve enquanto o Calamares escreve o
-# disco. Menos de 3 slides e uma tela parada; um PNG que o show.qml nao
-# referencia e peso morto na imagem que nunca aparece.
-SLIDES_DIR="overlay/includes.chroot/usr/share/calamares/branding/roseus/slides"
-SHOW_QML="overlay/includes.chroot/usr/share/calamares/branding/roseus/show.qml"
-# Coleta por loop, nao por glob direto no array: um glob sem match viraria a
-# string literal 'slide-*.png' e a contagem mentiria que existe 1 slide.
-slides=()
-for slide in "$SLIDES_DIR"/slide-*.png; do
-	[ -f "$slide" ] && slides+=("$slide")
-done
-if [ ${#slides[@]} -ge 3 ]; then
-	printf 'ok    %s (%d slides PNG)\n' "$SLIDES_DIR" "${#slides[@]}"
-else
-	printf 'FALHA %s (%d slides PNG; esperado >= 3)\n' "$SLIDES_DIR" "${#slides[@]}"
-	fail=1
-fi
-if [ -s "$SHOW_QML" ]; then
-	for slide in "${slides[@]}"; do
-		slide_nome="$(basename "$slide")"
-		if grep -qF "$slide_nome" "$SHOW_QML"; then
-			printf 'ok    show.qml referencia %s\n' "$slide_nome"
-		else
-			printf 'FALHA %s nao referencia %s (o slide existe mas nunca aparece)\n' \
-				"$SHOW_QML" "$slide_nome"
-			fail=1
-		fi
-	done
-else
-	printf 'FALHA %s (ausente ou vazio)\n' "$SHOW_QML"
-	fail=1
-fi
+# O slideshow do Calamares foi removido junto com o Calamares no cutover
+# (T5-02). O instalador roseus-setup tem UI propria, validada em
+# scripts/checks/setup.sh (chamado abaixo).
 
 # Secure Boot nesta release e documentacao, nao automacao (assinar exigiria
 # guardar uma chave MOK no build). Entao o que o release pode exigir e que o
@@ -640,6 +585,28 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# Instalador proprio: roseus-setup
+#
+# O roseus-setup substitui o Calamares. O fragmento scripts/checks/setup.sh
+# cobre .deb, versao, .desktop, icone, engine sem shell, tokens e ausencia de
+# resquicios do Calamares. Executado aqui explicitamente para o check aparecer
+# sempre no log do verify; o loop de fragmentos abaixo pula este arquivo para
+# nao roda-lo duas vezes.
+# ---------------------------------------------------------------------------
+if [ -s scripts/checks/setup.sh ]; then
+	printf '\n== scripts/checks/setup.sh ==\n'
+	if bash scripts/checks/setup.sh; then
+		printf 'ok    scripts/checks/setup.sh (fragmento)\n'
+	else
+		printf 'FALHA scripts/checks/setup.sh (fragmento saiu != 0)\n'
+		fail=1
+	fi
+else
+	printf 'FALHA scripts/checks/setup.sh (ausente)\n'
+	fail=1
+fi
+
+# ---------------------------------------------------------------------------
 # Fragmentos por area
 #
 # Cada agente que adiciona funcionalidade deixa um scripts/checks/<area>.sh
@@ -658,6 +625,7 @@ fi
 # ---------------------------------------------------------------------------
 checks=()
 for check in scripts/checks/*.sh; do
+	[ "$check" = "scripts/checks/setup.sh" ] && continue
 	[ -f "$check" ] && checks+=("$check")
 done
 if [ ${#checks[@]} -eq 0 ]; then

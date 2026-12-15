@@ -135,7 +135,7 @@ install -m 0644 "$SRC/data/org.roseus.Welcome.desktop" \
 	"$TREE/usr/share/applications/org.roseus.Welcome.desktop"
 install -m 0644 "$SRC/data/org.roseus.Welcome.svg" \
 	"$TREE/usr/share/icons/hicolor/scalable/apps/org.roseus.Welcome.svg"
-# O autostart e da SESSAO LIVE. O modulo shellprocess do Calamares remove este
+# O autostart e da SESSAO LIVE. O motor do instalador (cleanup.rs) remove este
 # arquivo no sistema instalado, para a janela nao reaparecer a cada login. Ele
 # viaja no pacote (e nao no overlay) porque assim o .deb instalado por `apt
 # install roseus-welcome` num sistema qualquer tambem se comporta como o live.
@@ -160,7 +160,7 @@ Maintainer: Roseus Project <gnustella-lab@users.noreply.github.com>
 Installed-Size: $(du -sk --exclude=DEBIAN "$TREE" | cut -f1)
 Depends: libc6 (>= 2.34), libglib2.0-0t64 (>= 2.80), libgtk-4-1 (>= 4.10), libadwaita-1-0 (>= 1.4)
 Recommends: gnome-software, pkexec | policykit-1, pciutils
-Suggests: calamares, dkms, fwupd
+Suggests: dkms, fwupd
 Homepage: https://roseus.stella404.tech/
 Description: Boas-vindas à Roseus Linux
  Aplicativo de boas-vindas da Roseus Linux. Mostra a versao da distro (lida
@@ -173,7 +173,7 @@ Description: Boas-vindas à Roseus Linux
  instalado e nenhuma senha e pedida ao abrir a janela.
  .
  Inclui autostart em /etc/xdg/autostart para a sessao ao vivo. No sistema
- instalado o Calamares remove esse arquivo, entao a janela nao reaparece.
+ instalado o instalador roseus-setup remove esse arquivo, entao a janela nao reaparece.
 EOF
 
 # postinst/prerm: o cache de icones e de aplicativos precisa ser atualizado
@@ -242,7 +242,7 @@ EOF
 	echo "  * Aplicativo de boas-vindas da Roseus Linux."
 	echo "  * Paginas Inicio, Drivers, Aplicativos, Atalhos e Sobre."
 	echo "  * Deteccao de drivers somente leitura (lspci -k, dkms, fwupd)."
-	echo "  * Autostart da sessao live; o Calamares remove no sistema instalado."
+	echo "  * Autostart da sessao live; o instalador roseus-setup remove no sistema instalado."
 	echo
 	printf ' -- Roseus Project <gnustella-lab@users.noreply.github.com>  %s\n' \
 		"$(date -u -R -d "@$EPOCH")"

@@ -1,0 +1,12 @@
+[package]
+name = "setup-ui-kit"
+version = "0.6.0"
+edition = "2021"
+rust-version = "1.85"
+description = "Kit de widgets GTK4/libadwaita do instalador Roseus"
+license = "MIT"
+publish = false
+
+[dependencies]
+gtk = { package = "gtk4", version = "0.10.3", default-features = false, features = ["v4_10"] }
+libadwaita = { version = "0.8.1", default-features = false, features = ["v1_4"] }

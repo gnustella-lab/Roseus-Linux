@@ -3,8 +3,9 @@
 // Contrato do app: abrir a janela NUNCA eleva privilégio. Tudo aqui é
 // subprocesso de consulta (lspci -k, dkms status, fwupdmgr get-devices)
 // rodando como o usuário, ou leitura direta de /proc e /usr/lib/os-release.
-// As únicas ações que precisam de root (instalador, atualização de firmware)
-// só disparam depois de um clique e via pkexec.
+// As únicas ações que precisam de root (instalação, atualização de firmware)
+// só disparam depois de um clique; o instalador próprio eleva privilégio apenas
+// no motor; o Calamares foi removido no cutover.
 use std::path::Path;
 use std::process::{Command, Stdio};
 use std::sync::mpsc::Sender;
@@ -767,22 +768,17 @@ fn scan(sender: Sender<DriverReport>) {
 }
 
 pub fn installer_available() -> bool {
-    which("calamares").is_some()
+    which("roseus-setup").is_some()
 }
 
-/// Abre o instalador. É a única chamada do app que eleva privilégio, e só
-/// acontece a partir de um clique confirmado.
+/// Abre o instalador `roseus-setup` sem pkexec: a UI roda como o usuário e
+/// somente o motor pede privilégio, no momento de iniciar a instalação.
+/// Sempre parte de um clique confirmado.
 pub fn launch_installer() -> Result<(), String> {
-    if !installer_available() {
-        return Err("o instalador Calamares não está instalado nesta imagem".into());
+    if which("roseus-setup").is_some() {
+        return spawn_detached(&["roseus-setup"]);
     }
-    if which("pkexec").is_none() {
-        return Err(
-            "o pkexec não está instalado; o instalador precisa dele para pedir a senha de administrador"
-                .into(),
-        );
-    }
-    spawn_detached(&["pkexec", "calamares"])
+    Err("o instalador roseus-setup não está instalado nesta imagem".into())
 }
 
 pub fn launch_program(argv: &[&str]) -> Result<(), String> {
@@ -823,21 +819,21 @@ mod tests {
         let text = r#"
 # comentário
 NAME="Roseus Linux"
-PRETTY_NAME="Roseus Linux 0.5.1 (Centifolia)"
-VERSION_ID="0.5.1"
+PRETTY_NAME="Roseus Linux 0.6.0 (Centifolia)"
+VERSION_ID="0.6.0"
 VERSION_CODENAME='Centifolia'
 ID_LIKE=debian
 HOME_URL="https://roseus.stella404.tech/"
 SOMETHING=else
 "#;
         let os = parse_os_release(text);
-        assert_eq!(os.pretty, "Roseus Linux 0.5.1 (Centifolia)");
+        assert_eq!(os.pretty, "Roseus Linux 0.6.0 (Centifolia)");
         assert_eq!(os.name, "Roseus Linux");
-        assert_eq!(os.version_id, "0.5.1");
+        assert_eq!(os.version_id, "0.6.0");
         assert_eq!(os.codename, "Centifolia");
         assert_eq!(os.id_like, "debian");
         assert!(os.is_roseus());
-        assert_eq!(os.version_line(), "0.5.1 · Centifolia");
+        assert_eq!(os.version_line(), "0.6.0 · Centifolia");
         assert_eq!(os.base_line(), "Debian 13 trixie");
     }
 

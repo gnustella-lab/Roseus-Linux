@@ -3,24 +3,26 @@
 # Este arquivo é o campo Recommends. O apt instala Recommends por padrão e
 # auto/config passa --apt-recommends true, então a imagem live recebe estes
 # cinco pacotes exatamente como recebia pela lista 20-roseus-live.list.chroot.
+# roseus-setup é o instalador próprio da Roseus; live-* dá suporte à sessão
+# ao vivo. O Calamares foi removido no cutover (Onda 3).
 #
-# Eles NÃO podem estar em Depends. O `try_remove` do módulo `packages` do
-# Calamares (overlay/includes.chroot/etc/calamares/modules/packages.conf) tenta
-# removê-los do sistema instalado, e o apt responde removendo também o pacote
-# que depende deles — este metapacote. Pior: o PMApt.remove roda `autoremove`
-# logo depois, e o autoremove purga tudo que entrou só como dependência do
-# metapacote: kernel, GRUB, parted, cryptsetup. A máquina instalada fica sem
-# bootloader, e o `try_remove` engole qualquer erro com um aviso, então o
-# Calamares termina "com sucesso".
+# Eles NÃO podem estar em Depends. O motor do instalador
+# (resources/setup/crates/setup-engine/src/packages.rs, allowlist
+# LIVE_ONLY_PACKAGES) purga no sistema instalado os pacotes exclusivos do live
+# com `apt-get purge -y <nomes>`, sem autoremove: roseus-setup, live-boot,
+# live-boot-initramfs-tools, live-config, live-config-systemd e live-tools
+# (além de nomes legados do Calamares). Se estivessem em Depends, o apt
+# removeria também o metapacote que depende deles — este pacote — e o sistema
+# instalado ficaria sem roseus-installer.
 #
-# Em Recommends a remoção atinge só o calamares/live-*; o metapacote continua
-# instalado com um Recommends não satisfeito, que o apt permite, e o autoremove
-# não tem o que purgar. Verificado com repositório sintético e apt simulado.
+# Em Recommends a remoção atinge só os pacotes live/roseus-setup; o metapacote
+# continua instalado com um Recommends não satisfeito, que o apt permite, e
+# não há autoremove para purgar kernel, GRUB, parted ou cryptsetup.
 #
 # Se algum dia auto/config passar a usar --apt-recommends false, estes nomes
 # precisam voltar a uma package-list explícita (ou o instalador some da ISO).
 
-calamares
+roseus-setup
 live-boot
 live-config
 live-config-systemd

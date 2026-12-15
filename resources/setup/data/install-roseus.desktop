@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Install Roseus
+Name[pt_BR]=Instalar Roseus
+Comment=Install Roseus Linux on this computer
+Comment[pt_BR]=Instalar o Roseus Linux neste computador
+Exec=roseus-setup
+Icon=roseus-setup
+Terminal=false
+Categories=System;
+Keywords=install;roseus;setup;

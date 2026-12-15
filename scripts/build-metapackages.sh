@@ -347,8 +347,8 @@ particionamento (parted, gdisk, dosfstools, mtools), sistemas de arquivos
 LVM, mdadm), initramfs, kernel e GRUB (BIOS e UEFI, com shim para Secure
 Boot).
 .
-O Calamares e o suporte a live (live-boot, live-config, live-tools) vem por
-Recommends. O modulo packages do Calamares remove esses pacotes do sistema
+O instalador roseus-setup e o suporte a live (live-boot, live-config, live-tools) vem por
+Recommends. O motor do instalador remove esses pacotes do sistema
 instalado e, se estivessem em Depends, o apt removeria este metapacote junto e
 o autoremove seguinte purgaria kernel e GRUB. Como o build usa
 --apt-recommends true, a imagem live os recebe igual."

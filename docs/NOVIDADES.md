@@ -1,7 +1,20 @@
 # Novidades do Roseus Linux
 
-O que muda para quem usa a distro. Para o registro tecnico completo, veja o
+O que muda para quem usa a distro. Para o registro técnico completo, veja o
 [CHANGELOG](https://github.com/gnustella-lab/Roseus-Linux/blob/main/CHANGELOG.md).
+
+## 0.6.0 — 14 de dezembro de 2026
+
+**Em uma frase:** a Roseus agora tem um instalador próprio, com a cara do sistema, que funciona sem internet.
+
+- O Roseus ganha um instalador próprio, com a mesma aparência do sistema e
+  telas em português e inglês, sem precisar de internet para instalar.
+- O instalador novo cuida de escolher o disco, o idioma e a conta, avisa com
+  clareza o que será apagado e permite criptografar o disco ou escolher outro
+  formato de arquivos.
+- O instalador antigo sai de cena. No lugar dele entra um programa da própria
+  Roseus, que também remove do sistema instalado os restos da sessão de teste e
+  deixa as boas-vindas fora da abertura automática.
 
 ## 0.5.1 — 14 de dezembro de 2026
 
@@ -41,7 +54,7 @@ O que muda para quem usa a distro. Para o registro tecnico completo, veja o
 - Uma varredura demorada pode ser interrompida a qualquer momento, sem fechar o programa e sem esperar até o fim.
 - A janela continua respondendo enquanto ele procura: dá para mexer nela, rolar a lista e cancelar sem travar.
 - As contas batem com as do sistema. Um mesmo arquivo não é contado duas vezes, então o total que você vê é o espaço que você realmente vai liberar.
-- Ele entra no lugar do analisador de disco antigo, e não junto: não ficam dois programas abrindo janelas diferentes para a mesma tarefa.
+- Ele entra no lugar do analisador de disco antigo: não ficam dois programas abrindo janelas diferentes para a mesma tarefa.
 - Pastas que ele não tem permissão de ler são puladas e o restante é somado normalmente. Ele não para no meio por causa disso.
 
 ### Para quem gosta de detalhes

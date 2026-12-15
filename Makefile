@@ -2,7 +2,7 @@ VERSION := $(shell cat VERSION)
 ISO := dist/roseus-$(VERSION)-amd64.iso
 PYTHON ?= python3
 
-.PHONY: all assets welcome monitor theme config build verify test release-check clean distclean help calculator flectar metapackages
+.PHONY: all assets welcome monitor theme config build verify test release-check clean distclean help calculator flectar metapackages disk setup
 
 all: build
 
@@ -78,6 +78,10 @@ calculator:
 disk:
 	./scripts/build-disk-deb.sh
 
+.PHONY: setup
+setup:
+	./scripts/build-setup-deb.sh
+
 flectar:
 	./scripts/fetch-flectar-mail.sh
 
@@ -105,7 +109,7 @@ test:
 # a chave GPG e e manual por decisao (scripts/repo-publish.sh, fora do make).
 # Aqui so roda a verificacao, gera os .deb e confere que tudo que o CI vai
 # empacotar existe. Sem rede, sem GPG, sem lb build.
-release-check: welcome calculator monitor disk metapackages
+release-check: welcome calculator monitor disk setup metapackages
 	$(MAKE) verify
 	@set -eu; fail=0; \
 	need() { \
@@ -161,6 +165,7 @@ release-check: welcome calculator monitor disk metapackages
 	deb_ok roseus-calculator amd64 "1:$$ver"; \
 	deb_ok roseus-monitor amd64 "$$ver"; \
 	deb_ok roseus-disk amd64 "$$ver"; \
+	deb_ok roseus-setup amd64 "$$ver"; \
 	deb_any flectar-mail; \
 	for list in overlay/package-lists/*.list.chroot; do need "$$list"; done; \
 	need overlay/archives/roseus.key; \
@@ -185,6 +190,7 @@ help:
 		'make theme         Regenera o tema e o icon theme a partir dos geradores' \
 		'make metapackages  Gera os metapacotes roseus-desktop/dev/installer' \
 		'make calculator    Gera o .deb do Roseus Calculator para a imagem' \
+		'make setup         Compila o instalador Roseus e gera o .deb da imagem' \
 		'make flectar       Baixa o .deb do Flectar Mail (cliente de email)' \
 		'make config        Configura o live-build e aplica o overlay' \
 		'make build         Gera o ISO em dist/' \
