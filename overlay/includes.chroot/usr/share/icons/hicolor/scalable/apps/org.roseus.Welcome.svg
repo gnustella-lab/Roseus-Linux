@@ -1,25 +1,37 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Boas-vindas à Roseus">
-  <title>Boas-vindas à Roseus</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
   <defs>
-    <linearGradient id="tile" x1="0" y1="0" x2=".85" y2="1">
-      <stop offset="0" stop-color="#34363b"/>
-      <stop offset=".55" stop-color="#24262a"/>
-      <stop offset="1" stop-color="#16171a"/>
+    <linearGradient id="bg" x1="0" y1="0" x2=".3" y2="1">
+      <stop offset="0" stop-color="#1A1A1E"/>
+      <stop offset="1" stop-color="#08080A"/>
     </linearGradient>
-    <linearGradient id="rose" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#f2a0ba"/>
-      <stop offset="1" stop-color="#e978a0"/>
+    <linearGradient id="petal" x1="0" y1="0" x2=".5" y2="1">
+      <stop offset="0" stop-color="#FFACCA"/>
+      <stop offset="1" stop-color="#CD427E"/>
+    </linearGradient>
+    <linearGradient id="petalIn" x1="0" y1="0" x2=".5" y2="1">
+      <stop offset="0" stop-color="#FFD3E3"/>
+      <stop offset="1" stop-color="#E978A0"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".14"/>
+      <stop offset=".55" stop-color="#FFFFFF" stop-opacity="0"/>
     </linearGradient>
   </defs>
-  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#tile)"/>
-  <rect x="4.75" y="4.75" width="118.5" height="118.5" rx="27.25" fill="none" stroke="#e978a0" stroke-opacity=".36" stroke-width="1.5"/>
-  <path d="M32 6.6h64" fill="none" stroke="#f7f3ed" stroke-opacity=".10" stroke-width="1.5" stroke-linecap="round"/>
-  <path d="M64 66 C54 54 53 37 64 23 C75 37 74 54 64 66 Z" fill="url(#rose)" transform="rotate(0 64 66)"/>
-  <path d="M64 66 C54 54 53 37 64 23 C75 37 74 54 64 66 Z" fill="url(#rose)" transform="rotate(72 64 66)"/>
-  <path d="M64 66 C54 54 53 37 64 23 C75 37 74 54 64 66 Z" fill="url(#rose)" transform="rotate(144 64 66)"/>
-  <path d="M64 66 C54 54 53 37 64 23 C75 37 74 54 64 66 Z" fill="url(#rose)" transform="rotate(216 64 66)"/>
-  <path d="M64 66 C54 54 53 37 64 23 C75 37 74 54 64 66 Z" fill="url(#rose)" transform="rotate(288 64 66)"/>
-  <circle cx="64" cy="66" r="10.5" fill="#f7f3ed"/>
-  <circle cx="64" cy="66" r="4.6" fill="#a83e63"/>
+  <rect width="96" height="96" rx="22" fill="url(#bg)"/>
+  <rect x="1.2" y="1.2" width="93.6" height="93.6" rx="21" fill="none" stroke="url(#rim)" stroke-width="2"/>
+  <g fill="url(#petal)">
+    <path d="M48 51C36 44 34 29 48 16C62 29 60 44 48 51Z"/>
+    <path d="M48 51C36 44 34 29 48 16C62 29 60 44 48 51Z" transform="rotate(72 48 51)"/>
+    <path d="M48 51C36 44 34 29 48 16C62 29 60 44 48 51Z" transform="rotate(144 48 51)"/>
+    <path d="M48 51C36 44 34 29 48 16C62 29 60 44 48 51Z" transform="rotate(216 48 51)"/>
+    <path d="M48 51C36 44 34 29 48 16C62 29 60 44 48 51Z" transform="rotate(288 48 51)"/>
+  </g>
+  <g fill="url(#petalIn)">
+    <path d="M48 51C40 46 38 36 48 26C58 36 56 46 48 51Z" transform="rotate(36 48 51)"/>
+    <path d="M48 51C40 46 38 36 48 26C58 36 56 46 48 51Z" transform="rotate(108 48 51)"/>
+    <path d="M48 51C40 46 38 36 48 26C58 36 56 46 48 51Z" transform="rotate(180 48 51)"/>
+    <path d="M48 51C40 46 38 36 48 26C58 36 56 46 48 51Z" transform="rotate(252 48 51)"/>
+    <path d="M48 51C40 46 38 36 48 26C58 36 56 46 48 51Z" transform="rotate(324 48 51)"/>
+  </g>
+  <circle cx="48" cy="51" r="3.6" fill="#BB316E"/>
 </svg>

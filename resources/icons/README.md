@@ -94,14 +94,14 @@ pelo nome que cada `.desktop` pede. O gerador também cuida de três detalhes:
 
 Os apps em Rust da distro usam uma família própria de ícones 128×128: tile
 grafite arredondado com aro rosa, glifo em creme e rosa e um detalhe de marca
-por app (rosa para Boas-vindas, monitor com pulso para Monitor, anel de
+por app (marca da distro para Boas-vindas, monitor com pulso para Monitor, anel de
 ocupação para Uso de Disco, teclado de calculadora para Calculator e seta
 sobre base para o instalador roseus-setup). As fontes canônicas e as cópias
 que precisam ficar em sincronia:
 
 | app | fonte canônica | cópias sincronizadas |
 | --- | --- | --- |
-| Boas-vindas | `resources/welcome/data/org.roseus.Welcome.svg` | `resources/icons/src/org.roseus.Welcome.svg`, `src/pack/welcome.svg`, `overlay/.../Roseus/apps/scalable/`, `overlay/.../hicolor/scalable/apps/`, `docs/assets/apps/welcome.svg` |
+| Boas-vindas (mesma marca da distro, `roseus-mark.svg`) | `resources/welcome/data/org.roseus.Welcome.svg` | `resources/icons/src/org.roseus.Welcome.svg`, `src/pack/welcome.svg`, `overlay/.../Roseus/apps/scalable/`, `overlay/.../hicolor/scalable/apps/`, `docs/assets/apps/welcome.svg` |
 | Monitor | `resources/icons/src/org.roseus.Monitor.svg` | `src/pack/monitor.svg`, `overlay/.../Roseus/apps/scalable/`, `overlay/.../hicolor/scalable/apps/`, `docs/assets/apps/monitor.svg` |
 | Uso de Disco | `resources/icons/src/pack/disk.svg` | `overlay/.../Roseus/apps/scalable/org.roseus.Disk.svg`, `docs/assets/apps/disk.svg` |
 | Calculator | `resources/icons/src/pack/calculator.svg` | `resources/icons/src/org.roseus.Calculator.svg`, `overlay/.../Roseus/apps/scalable/`, `docs/assets/apps/calculator.svg` |

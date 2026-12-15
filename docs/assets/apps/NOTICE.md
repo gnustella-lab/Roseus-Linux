@@ -6,7 +6,8 @@ com nomes próprios:
 - `setup.svg`: cópia de `resources/setup/data/roseus-setup.svg` (instalador
   Roseus). Projeto Roseus Linux sob licença MIT.
 - `welcome.svg`: cópia de `resources/welcome/data/org.roseus.Welcome.svg`
-  (Boas-vindas). Projeto Roseus Linux sob licença MIT.
+  (Boas-vindas), que é o mesmo `roseus-mark.svg` da distro. Projeto Roseus
+  Linux sob licença MIT.
 - `monitor.svg`: cópia de `resources/icons/src/org.roseus.Monitor.svg` (mesma
   fonte de `resources/icons/src/pack/monitor.svg`).
 - `calculator.svg`: cópia de `resources/icons/src/org.roseus.Calculator.svg`

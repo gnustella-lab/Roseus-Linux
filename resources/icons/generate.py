@@ -403,16 +403,9 @@ def app_tile_svg(title: str, aria: str, body: str) -> str:
 
 
 def icon_welcome() -> str:
-    petals = "\n  ".join(
-        '<path d="M64 66 C54 54 53 37 64 23 C75 37 74 54 64 66 Z" '
-        'fill="url(#rose)" transform="rotate(%d 64 66)"/>' % (i * 72)
-        for i in range(5)
-    )
-    body = petals + (
-        '\n  <circle cx="64" cy="66" r="10.5" fill="#f7f3ed"/>'
-        '\n  <circle cx="64" cy="66" r="4.6" fill="#a83e63"/>'
-    )
-    return app_tile_svg("Boas-vindas à Roseus", "Boas-vindas à Roseus", body)
+    # Boas-vindas usa o mesmo icone da distro (roseus-mark.svg na raiz).
+    raiz = Path(__file__).resolve().parents[2]
+    return (raiz / "roseus-mark.svg").read_text(encoding="utf-8")
 
 
 def icon_calculator() -> str:
