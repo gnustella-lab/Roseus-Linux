@@ -10,6 +10,9 @@ VOLUME="ROSEUS_$(printf '%s' "$VERSION" | tr '.' '_')"
 rm -rf config/archives config/binary config/bootstrap config/chroot \
 	config/common config/source config/rootfs config/preseed
 
+# Squashfs permanece xz (padrão do live-build): o teste no CI com zstd nível 6
+# levou a ISO de 3,65 GB para 4,13 GB (+13%), o que passa das duas partes de
+# 1,8 GiB usadas pela release; a compressão rápida fica no initramfs (zstd 3).
 lb config noauto \
 	--mode debian \
 	--distribution trixie \

@@ -4,6 +4,72 @@ Todas as mudanças relevantes desta distribuição. O formato segue
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.7.0] - 2026-12-14
+
+### Roseus Linux 0.7.0 — Centifolia (desempenho)
+
+Otimizações de desempenho no caminho crítico de boot, sessão, memória e
+instalação, guiadas pelo estudo do Omarchy e medidas por um harness novo.
+
+### Desempenho
+
+- **GRUB com 1 s de menu e 1 s de recordfail**
+  (`overlay/includes.chroot/etc/default/grub.d/10-roseus.cfg`), em vez dos
+  padrões de 5 s e 30 s.
+- **zram como swap primário** (`zram-tools` no `roseus-desktop`, configurado
+  pelo hook `9950-roseus-performance.hook.chroot`): `ALGO=zstd`, `PERCENT=50`,
+  `PRIORITY=100`, com `zramswap.service` habilitado no `multi-user.target`.
+- **Sysctl de memória para zram**
+  (`overlay/includes.chroot/etc/sysctl.d/90-roseus-performance.conf`):
+  `vm.swappiness=180`, `vm.page-cluster=0`, `vm.vfs_cache_pressure=50`,
+  `vm.watermark_boost_factor=0`, `vm.watermark_scale_factor=125`.
+- **Journald limitado e comprimido**
+  (`overlay/includes.chroot/etc/systemd/journald.conf.d/10-roseus-performance.conf`):
+  64 MiB persistentes, 32 MiB em memória, retenção de 2 semanas.
+- **Serviços de espera mascarados** pelo hook de performance:
+  `NetworkManager-wait-online.service`, `systemd-udev-settle.service` e
+  `cups-browsed.service` (impressoras locais e configuração manual continuam).
+- **Boas-vindas com leitura de drivers preguiçosa**: `lspci`, `dkms` e
+  `fwupdmgr` só rodam quando a página Drivers fica visível, não em toda
+  abertura do app (`resources/welcome/src/pages/drivers.rs`).
+- **Instalador com `unsquashfs -processors`**: a extração do squashfs usa até
+  8 processos de descompressão conforme a CPU disponível
+  (`resources/setup/crates/setup-engine/src/unpack.rs`).
+- **Perfil release nos apps que faltavam**: `lto = true`, `codegen-units = 1`,
+  `strip = true`, `panic = "abort"` e `opt-level = "s"` em `roseus-monitor` e
+  `roseus-disk`, alinhados aos demais apps.
+
+### Medido e revertido
+
+- **Initramfs em zstd nível 3**: testado no QEMU (10 execuções BIOS/UEFI), não
+  mostrou ganho de boot e aumentava o initrd (155,8 MB na 0.7.0 contra 147,0 MB
+  na 0.6.0). Removido o override; o trixie já usa zstd nível 9 por padrão.
+- **Squashfs em zstd nível 6**: testado no CI (run 49451681318), gerou ISO de
+  4.131.831.808 bytes contra 3.657.433.088 da 0.6.0 em xz (+13,0%), passando
+  das duas partes de 1,8 GiB do workflow de release. Revertido para xz; a
+  compressão rápida ficou no initramfs (zstd nível 3). A ISO final 0.7.0 em xz
+  ficou em 3.674.210.304 bytes (+0,46%), ainda em duas partes.
+  `scripts/checks/performance.sh` guarda a regressão.
+
+### Adicionado
+
+- **Harness de benchmark** `scripts/benchmark.sh`: coleta tempo de boot,
+  `systemd-analyze`, unidades, memória, swap/zram, sysctl, journal, processos e
+  tamanho/arranque dos apps próprios; grava com `--out`.
+- **Checagem estática** `scripts/checks/performance.sh`, executada pelo
+  `scripts/verify.sh`, cobrindo as otimizações e o perfil release.
+- **Validação em QEMU** BIOS e UEFI, 5 repetições por combinação contra a ISO
+  0.6.0, com resultados em `docs/evidencias/otimizacao-0.7.0/qemu/`. A medição
+  comprovou zram, sysctl, máscaras e os binários menores; o tempo de boot ficou
+  dentro da variação do QEMU.
+- **Plano e registro da força-tarefa** em `docs/OTIMIZACAO-0.7.0.md`,
+  `docs/OTIMIZACAO-0.7.0-RESULTADOS.md` e `docs/evidencias/otimizacao-0.7.0/`.
+
+### Alterado
+
+- Versão unificada 0.7.0 em `VERSION`, Cargo.toml/Cargo.lock de primeira parte,
+  documentação, site e metapacotes.
+
 ## [0.6.0] - 2026-12-14
 
 ### Roseus Linux 0.6.0 — Centifolia

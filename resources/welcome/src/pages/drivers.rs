@@ -3,7 +3,7 @@
 // A varredura roda numa thread e envia um retrato por etapa (lspci, dkms,
 // fwupd); o spinner some quando o último chega. Nada aqui usa sudo, pkexec ou
 // polkit: as sugestões de instalação são texto para o usuário copiar.
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::mpsc::{self, Receiver, TryRecvError};
 use std::time::Duration;
@@ -144,7 +144,22 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
         refresh.connect_clicked(move |_| start());
     }
 
-    start();
+    // A leitura de hardware (lspci/dkms/fwupdmgr) só começa quando a página
+    // Drivers fica visível. Antes ela disparava em toda abertura do app, mesmo
+    // com a janela em Início; em máquinas com fwupd isso custa I/O e CPU sem
+    // que ninguém esteja olhando o diagnóstico.
+    let started = Rc::new(Cell::new(false));
+    let trigger = start.clone();
+    ctx.stack.connect_visible_child_name_notify(move |stack| {
+        if stack
+            .visible_child_name()
+            .map(|name| name.as_str() == "drivers")
+            .unwrap_or(false)
+            && !started.replace(true)
+        {
+            trigger();
+        }
+    });
 
     scrollable(&body).upcast()
 }

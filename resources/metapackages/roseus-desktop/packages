@@ -53,6 +53,10 @@ pipewire-pulse
 wireplumber
 pavucontrol
 alsa-utils
+# Swap comprimido em zram (zstd, 50% da RAM) configurado em
+# overlay/hooks/normal/9950-roseus-performance.hook.chroot. Ajuda máquinas
+# com pouca RAM sem gravar swap no disco o tempo todo.
+zram-tools
 bluetooth
 bluez
 blueman

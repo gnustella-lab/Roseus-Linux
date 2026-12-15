@@ -15,6 +15,19 @@ const REQUIRED_TARGET_FILES: &[&str] = &[
     "usr/bin/apt-get",
 ];
 
+/// Número de processos de descompressão usados pelo unsquashfs.
+///
+/// O padrão do unsquashfs é um processo; em imagens grandes (a Roseus tem
+/// milhares de arquivos) paralelizar a descompressão reduz o tempo de
+/// instalação. Limitado a 8 para não disputar CPU com o resto da UI/engine em
+/// máquinas com muitos núcleos.
+fn unpack_processors() -> usize {
+    std::thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(1)
+        .clamp(1, 8)
+}
+
 /// Extrai o squashfs para `target`, que já deve estar montado e vazio (ou
 /// conter apenas o que pode ser sobrescrito), registrando cada linha da saída
 /// em `log`. Respeita `cancel` entre linhas e valida o resultado final com
@@ -47,7 +60,16 @@ pub fn unpack_squashfs(
     let squashfs_arg = squashfs
         .to_str()
         .ok_or_else(|| "caminho do squashfs não é UTF-8".to_string())?;
-    let args = ["-f", "-no-progress", "-d", target_arg, squashfs_arg];
+    let processors = unpack_processors().to_string();
+    let args = [
+        "-f",
+        "-no-progress",
+        "-processors",
+        processors.as_str(),
+        "-d",
+        target_arg,
+        squashfs_arg,
+    ];
 
     let mut forward = |line: &str| log(line.to_string());
     crate::exec::run_streaming(UNSQUASHFS, &args, None, &mut forward, Some(cancel))?;
@@ -172,6 +194,12 @@ mod tests {
 
         let error = result.expect_err("squashfs ausente deve falhar");
         assert!(error.contains("squashfs"), "erro inesperado: {error}");
+    }
+
+    #[test]
+    fn processors_is_within_supported_range() {
+        let processors = unpack_processors();
+        assert!((1..=8).contains(&processors), "processors={processors}");
     }
 
     #[test]

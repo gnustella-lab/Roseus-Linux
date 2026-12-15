@@ -1,0 +1,27 @@
+# Roseus Linux 0.7.0 — evidência de CI (GitHub Actions)
+# PR #5: https://github.com/gnustella-lab/Roseus-Linux/pull/5
+
+run 49451681318 (squashfs zstd nível 6 — medido e revertido) — SUCCESS
+  Gerar os .deb dos apps Rust: unpack 158 passed, setup-plan 22, setup-i18n 8, setup-ipc 9, setup-ui-kit 4, setup-ui 15, engine 158 (total do workspace 224+)
+  Verificar configuracao (verify.sh): ok
+  Gerar ISO: ok
+  ISO: dist/roseus-0.7.0-amd64.iso (4131831808 bytes)
+  pacotes no manifesto: 2602
+  artefato roseus-iso: 4121575989 bytes
+  Comparativo ISO 0.6.0 (release v0.6.0): 3657433088 bytes (part00 1887436800 + part01 1769996288)
+  → +13,0% e 3 partes de 1,8 GiB: squashfs zstd revertido para xz.
+
+run 49457626536 (versão final, squashfs xz) — SUCCESS
+  Gerar os .deb dos apps Rust: unpack 158 passed, 0 failed
+  Verificar configuracao (verify.sh): ok
+  Gerar ISO: ok
+  ISO: dist/roseus-0.7.0-amd64.iso (3674210304 bytes)
+  pacotes no manifesto: 2602
+  artefato roseus-iso: 3670218029 bytes
+  → +16.777.216 bytes (+0,46%) vs 0.6.0; duas partes:
+     part00 = 1.887.436.800 bytes
+     part01 = 1.786.773.504 bytes (abaixo de 1.800 MiB)
+
+URLs:
+  https://github.com/gnustella-lab/Roseus-Linux/actions/runs/49451681318
+  https://github.com/gnustella-lab/Roseus-Linux/actions/runs/49457626536

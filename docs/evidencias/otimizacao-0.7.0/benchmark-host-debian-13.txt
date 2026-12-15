@@ -1,0 +1,53 @@
+# Roseus Linux — benchmark
+timestamp_utc=2026-12-15T03:00:53Z
+hostname=linuxpc
+os=Debian GNU/Linux 13 (trixie)
+kernel=6.12.121+deb13-amd64
+uptime_s=286632.79
+
+## Boot / systemd
+systemd_analyze=Startup finished in 4.365s (firmware) + 11.902s (loader) + 4.406s (kernel) + 11.585s (userspace) = 32.260s 
+systemd_critical_chain_end=                              └─dev-disk-by\x2duuid-B2A6\x2dBE41.device @1.168s
+units_running=25
+units_failed=0
+units_masked=7
+packages_installed=1632
+
+## Memória e swap
+memtotal=3807744 kB
+memavailable=1959260 kB
+swaptotal=3983356 kB
+swapfree=1544940 kB
+swaps:
+  Filename				Type		Size		Used		Priority
+  /dev/sdb3                               partition	3983356		2438416		-2
+zram=ausente
+
+## Kernel / sysctl
+vm.swappiness=60
+vm.page-cluster=3
+vm.vfs_cache_pressure=100
+vm.watermark_boost_factor=15000
+vm.watermark_scale_factor=10
+
+## Journal
+journal_disk_usage=Archived and active journals take up 24M in the file system.
+
+## Processos
+process_count=228
+top_rss_kb:
+  704796 opencode-cli
+  138424 opencode-rune
+  98080 gnome-shell
+  49520 fwupd
+  28148 opencode-pty
+  22108 localsearch-3
+
+## Apps próprios (tamanho e arranque de --version)
+roseus-welcome_binary=ausente
+roseus-calculator_binary=ausente
+roseus-monitor_binary=ausente
+roseus-disk_binary=ausente
+roseus-setup_binary=ausente
+
+fim

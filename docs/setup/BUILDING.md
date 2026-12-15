@@ -29,7 +29,7 @@ O workspace está implementado: `setup-engine` é o motor privilegiado sem GTK
 (`roseus-setup`); `setup-plan`, `setup-ipc`, `setup-i18n` e `setup-ui-kit`
 concentram plano/validação, protocolo NDJSON, catálogo pt_BR/en_US e tema/widgets.
 Todos os Cargo.toml declaram `edition = "2021"`, `rust-version = "1.85"` e a
-versão atual de `VERSION` (0.6.0).
+versão atual de `VERSION` (0.7.0).
 
 ## Pré-requisitos de build
 

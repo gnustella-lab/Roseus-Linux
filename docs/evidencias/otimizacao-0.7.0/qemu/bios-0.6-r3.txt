@@ -1,0 +1,119 @@
+# Roseus QEMU benchmark
+date_utc=2026-12-15T06:58:37Z
+kernel=6.12.121+deb13-amd64
+boot_id=ed4991a0-f8fb-4a35-af07-e1e38e4a612e
+
+## script/benchmark.sh
+# Roseus Linux — benchmark
+timestamp_utc=2026-12-15T06:58:37Z
+hostname=roseus
+os=Roseus Linux 0.6.0 (Centifolia)
+kernel=6.12.121+deb13-amd64
+uptime_s=25.46
+
+## Boot / systemd
+systemd_analyze=Startup finished in 4.347s (kernel) + 17.694s (userspace) = 22.042s 
+systemd_critical_chain_end=                                      └─-.slice @1.763s
+units_running=30
+units_failed=0
+units_masked=9
+packages_installed=2601
+
+## Memória e swap
+memtotal=1504836 kB
+memavailable=844404 kB
+swaptotal=0 kB
+swapfree=0 kB
+swaps:
+  Filename				Type		Size		Used		Priority
+swap_devices=
+zram=ausente
+
+## Kernel / sysctl
+vm.swappiness=60
+vm.page-cluster=3
+vm.vfs_cache_pressure=100
+vm.watermark_boost_factor=15000
+vm.watermark_scale_factor=10
+
+## Journal
+journal_disk_usage=Archived and active journals take up 16M in the file system.
+
+## Processos
+process_count=180
+top_rss_kb:
+  153576 cinnamon
+  95196 Xorg
+  88584 dockerd
+  82228 csd-xsettings
+  79576 csd-media-keys
+  78172 csd-wacom
+
+## Apps próprios (tamanho e arranque de --version)
+roseus-welcome_binary_bytes=649736
+roseus-welcome_version_avg_ms=36,77
+roseus-calculator_binary_bytes=522672
+roseus-calculator_version_avg_ms=30,03
+roseus-monitor_binary_bytes=1140104
+roseus-monitor_version_avg_ms=35,28
+roseus-disk_binary_bytes=848464
+roseus-disk_version_avg_ms=33,43
+roseus-setup_binary_bytes=809496
+roseus-setup_version_avg_ms=31,01
+
+fim
+
+## extra
+-- systemd-analyze blame (top 15)
+7.211s ldconfig.service
+5.296s live-config.service
+3.818s docker.service
+2.656s blueman-mechanism.service
+2.165s containerd.service
+1.176s console-setup.service
+1.136s dev-sr0.device
+ 974ms dev-loop0.device
+ 747ms NetworkManager.service
+ 663ms NetworkManager-wait-online.service
+ 580ms accounts-daemon.service
+ 557ms lvm2-monitor.service
+ 530ms udisks2.service
+ 479ms systemd-modules-load.service
+ 438ms ModemManager.service
+-- zram
+not-found
+Unit zramswap.service could not be found.
+-- unidades mascaradas
+● NetworkManager-wait-online.service - Network Manager Wait Online
+     Loaded: loaded (/usr/lib/systemd/system/NetworkManager-wait-online.service; enabled; preset: enabled)
+     Active: active (exited) since Tue 2026-12-15 03:58:28 -03; 12s ago
+ Invocation: 7c89d0eabdcf4736a9ba3a76ec954be4
+       Docs: man:NetworkManager-wait-online.service(8)
+    Process: 1423 ExecStart=/usr/bin/nm-online -s -q (code=exited, status=0/SUCCESS)
+   Main PID: 1423 (code=exited, status=0/SUCCESS)
+   Mem peak: 2.2M
+        CPU: 36ms
+
+dez 15 03:58:28 roseus systemd[1]: Starting NetworkManager-wait-online.service - Network Manager Wait Online...
+dez 15 03:58:28 roseus systemd[1]: Finished NetworkManager-wait-online.service - Network Manager Wait Online.
+
+○ systemd-udev-settle.service - Wait for udev To Complete Device Initialization
+     Loaded: loaded (/usr/lib/systemd/system/systemd-udev-settle.service; static)
+     Active: inactive (dead)
+       Docs: man:systemd-udev-settle.service(8)
+
+● cups-browsed.service - Make remote CUPS printers available locally
+     Loaded: loaded (/usr/lib/systemd/system/cups-browsed.service; enabled; preset: enabled)
+     Active: active (running) since Tue 2026-12-15 03:58:28 -03; 12s ago
+ Invocation: 47028a2384b8462f8e40370ac76e45c3
+   Main PID: 1445 (cups-browsed)
+      Tasks: 4 (limit: 1569)
+     Memory: 5M (peak: 5.3M)
+        CPU: 54ms
+     CGroup: /system.slice/cups-browsed.service
+             └─1445 /usr/sbin/cups-browsed
+
+dez 15 03:58:28 roseus systemd[1]: Started cups-browsed.service - Make remote CUPS printers available locally.
+-- initramfs
+-rw-r--r-- 1 root root 141M dez 14 22:44 /boot/initrd.img-6.12.121+deb13-amd64
+-- failed

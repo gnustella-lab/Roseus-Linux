@@ -64,7 +64,7 @@ Opcoes:
 Exemplos:
   scripts/qa-setup-qemu.sh --dry-run
   scripts/qa-setup-qemu.sh --uefi --ram 1536 --dry-run
-  scripts/qa-setup-qemu.sh --fresh dist/roseus-0.6.0-amd64.iso
+  scripts/qa-setup-qemu.sh --fresh dist/roseus-0.7.0-amd64.iso
   scripts/qa-setup-qemu.sh --boot disk --uefi --workdir "$HOME/.cache/roseus-setup-qa"
 EOF
 }
