@@ -3,10 +3,9 @@
 O que muda para quem usa a distro. Para o registro tecnico completo, veja o
 [CHANGELOG](https://github.com/gnustella-lab/Roseus-Linux/blob/main/CHANGELOG.md).
 
-## Em desenvolvimento — instalador próprio da Roseus
+## 0.6.0 — 14 de dezembro de 2026
 
-Ainda não é uma versão publicada: é o que está sendo preparado para a próxima
-atualização da distro.
+**Em uma frase:** a Roseus agora tem um instalador próprio, com a cara do sistema, que funciona sem internet.
 
 - O Roseus ganha um instalador próprio, com a mesma aparência do sistema e
   telas em português e inglês, sem precisar de internet para instalar.

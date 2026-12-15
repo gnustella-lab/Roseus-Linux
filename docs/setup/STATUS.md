@@ -1,7 +1,9 @@
 # Estado da entrega — instalador Roseus (`roseus-setup`)
 
-Branch: `feat/instalador-roseus` (sem tag, sem release, sem publicação APT).
-Último commit validado pelo CI: `f4dd3a2`.
+Documento da validação que antecedeu o bump de versão para 0.6.0 (as evidências
+abaixo foram coletadas sobre a base 0.5.1, com o código do instalador já
+presente). A release 0.6.0 está registrada em `CHANGELOG.md` e
+`docs/NOVIDADES.md`; a publicação do repositório APT continua manual.
 
 ## Evidência de CI
 

@@ -1,6 +1,6 @@
 [package]
 name = "setup-ipc"
-version = "0.5.1"
+version = "0.6.0"
 edition = "2021"
 rust-version = "1.85"
 description = "Protocolo NDJSON por stdio entre a UI e o motor do instalador Roseus"

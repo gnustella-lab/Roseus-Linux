@@ -1,10 +1,11 @@
 # Roadmap
 
-## Em desenvolvimento — instalador Roseus (`roseus-setup`)
+## 0.6.0 — Centifolia (instalador Roseus)
 
-Na branch `feat/instalador-roseus`, sobre a base 0.5.1. **Ainda não é release
-publicado**: sem tag, sem nota de release com data e sem promessa de paridade
-até o QA em QEMU/hardware real ser executado.
+O instalador próprio da Roseus (`roseus-setup`) substitui o Calamares na
+imagem. A paridade completa de QA em QEMU/hardware real continua como item
+aberto e transparente abaixo; as limitações conhecidas estão em
+`docs/setup/STATUS.md`.
 
 - [x] Instalador próprio da Roseus em Rust no lugar do Calamares
   - [x] UI GTK4/libadwaita (`roseus-setup`) e motor sem GTK

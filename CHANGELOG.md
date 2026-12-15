@@ -4,13 +4,12 @@ Todas as mudanças relevantes desta distribuição. O formato segue
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## [Não lançado]
+## [0.6.0] - 2026-12-14
 
-### Em desenvolvimento — instalador Roseus (`roseus-setup`)
+### Roseus Linux 0.6.0 — Centifolia
 
-Trabalho na branch `feat/instalador-roseus` sobre a base 0.5.1. Ainda não é
-release publicado nem tem tag; a versão e a data entram quando o cutover for
-validado.
+O instalador próprio da Roseus (`roseus-setup`) substitui o Calamares, e a
+imagem passa a ter cinco apps próprios em Rust com versão única.
 
 ### Adicionado
 

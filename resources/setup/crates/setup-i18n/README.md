@@ -2,7 +2,7 @@
 
 Catálogo compartilhado de textos do instalador Roseus (`roseus-setup`).
 Crate Rust puro, sem dependências, `edition = "2021"`, `rust-version = "1.85"`,
-versão `0.5.1`.
+versão `0.6.0`.
 
 O catálogo estático traz `pt_BR` (padrão da live) e `en_US` em
 `src/catalog.rs`. Não há arquivos de tradução em runtime nem build script.

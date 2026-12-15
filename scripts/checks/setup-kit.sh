@@ -17,7 +17,8 @@ done
 
 if [[ -f "$kit/Cargo.toml" ]]; then
   grep -q '^name = "setup-ui-kit"' "$kit/Cargo.toml" || falha 'Cargo.toml sem name = "setup-ui-kit"'
-  grep -q '^version = "0\.5\.1"' "$kit/Cargo.toml" || falha 'Cargo.toml sem version = "0.5.1"'
+  versao_kit="$(tr -d '[:space:]' < "$raiz/VERSION")"
+  grep -q "^version = \"${versao_kit}\"$" "$kit/Cargo.toml" || falha "Cargo.toml sem version = \"${versao_kit}\""
   grep -q '^edition = "2021"' "$kit/Cargo.toml" || falha 'Cargo.toml sem edition = "2021"'
   grep -q '^rust-version = "1\.85"' "$kit/Cargo.toml" || falha 'Cargo.toml sem rust-version = "1.85"'
   grep -q 'package = "gtk4", version = "0\.10\.3"' "$kit/Cargo.toml" || falha 'Cargo.toml sem gtk4 0.10.3'

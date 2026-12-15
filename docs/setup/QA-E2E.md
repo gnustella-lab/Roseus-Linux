@@ -262,7 +262,7 @@ evidências de QEMU/loop/hardware correspondentes.
 | PAR-SYSTEM-BASE | P1 | Unidade/estática (`system.rs`); sem boot instalado | **Não executado E2E** |
 | PAR-ALONGSIDE-NTFS | P1 | Unidade/estática; sem disco NTFS/Windows virtual | **Não executado E2E**; limitação conhecida (shrink NTFS sem `ntfsresize`) |
 | PAR-MANUAL-EXISTING | P1 | Unidade de planner/storage; sem loop E2E | **Não executado E2E**; limitação conhecida de escopo |
-| PAR-SEC-SB-INSTALLED | P1 | Não suportado na 0.5.1; apenas documentação/estática; sem hardware | **Não testado**; limitação conhecida |
+| PAR-SEC-SB-INSTALLED | P1 | Não suportado na 0.6.0; apenas documentação/estática; sem hardware | **Não testado**; limitação conhecida |
 | PAR-SEC-MEMORY | P1 | Revisão de código; sem teste de zeroização (Rust `String`) | **Não testado**; limitação conhecida |
 | PAR-SEC-WIPE | P1 | Revisão/estática; sem teste forense de recuperação | **Não testado**; limitação conhecida (limpeza lógica) |
 

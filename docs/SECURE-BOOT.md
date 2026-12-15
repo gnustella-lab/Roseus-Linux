@@ -4,7 +4,7 @@ Este documento explica o que o UEFI Secure Boot faz, por que o ISO da Roseus ini
 com ele ligado e o sistema instalado não, e como sair de cada situação — inclusive
 da pior: a máquina que parou de dar boot depois que o Secure Boot foi ativado.
 
-Estado atual (VERSION 0.5.1; branch `feat/instalador-roseus`): **Secure Boot no
+Estado atual (VERSION 0.6.0): **Secure Boot no
 sistema instalado não é suportado**. A ISO inicia com Secure Boot ligado porque usa
 binários assinados pela Debian; o sistema que o instalador Roseus
 (`roseus-setup`) instala não tem essa garantia. O caminho recomendado é desativar
