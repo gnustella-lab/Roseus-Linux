@@ -552,7 +552,7 @@ sudo apt update &amp;&amp; sudo apt install roseus-desktop</code></pre>
             </div>
             <h3>Ligar, abrir e instalar mais rápido</h3>
             <p>A 0.7.0 tira trabalho do caminho crítico: o menu do GRUB aparece por 1 segundo, a rede não segura mais o boot, serviços de espera ficam desligados e a memória usa uma área comprimida como apoio em máquinas com pouca RAM.</p>
-            <p>A imagem e o instalador usam uma compressão mais rápida de abrir, e o <code>roseus-setup</code> extrai o sistema usando vários núcleos ao mesmo tempo.</p>
+            <p>O primeiro estágio do boot usa uma compressão que descompacta mais rápido, e o <code>roseus-setup</code> extrai o sistema usando vários núcleos ao mesmo tempo.</p>
           </article>
 
           <div class="news-list">
@@ -562,7 +562,7 @@ sudo apt update &amp;&amp; sudo apt install roseus-desktop</code></pre>
             </article>
             <article class="news-item">
               <h3>Registros sob controle</h3>
-              <p>Os registros do sistema ficam comprimidos e limitados, e o plano de fundo do sistema usa compressão mais leve para descompactar no primeiro boot.</p>
+              <p>Os registros do sistema ficam comprimidos e limitados para não ocupar disco sem parar, e o primeiro estágio do boot descompacta mais rápido.</p>
             </article>
             <article class="news-item">
               <h3>Medição aberta</h3>

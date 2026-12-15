@@ -10,9 +10,9 @@ VOLUME="ROSEUS_$(printf '%s' "$VERSION" | tr '.' '_')"
 rm -rf config/archives config/binary config/bootstrap config/chroot \
 	config/common config/source config/rootfs config/preseed
 
-# Squashfs em zstd nível 6: descomprime bem mais rápido que o xz padrão no
-# boot live e na extração do instalador; o ISO cresce um pouco, o que é
-# aceitável para o caminho crítico de primeiro boot/instalação.
+# Squashfs permanece xz (padrão do live-build): o teste no CI com zstd nível 6
+# levou a ISO de 3,65 GB para 4,13 GB (+13%), o que passa das duas partes de
+# 1,8 GiB usadas pela release; a compressão rápida fica no initramfs (zstd 3).
 lb config noauto \
 	--mode debian \
 	--distribution trixie \
@@ -32,8 +32,6 @@ lb config noauto \
 	--iso-publisher "Roseus Project" \
 	--iso-volume "$VOLUME" \
 	--apt-indices false \
-	--chroot-squashfs-compression-type zstd \
-	--chroot-squashfs-compression-level 6 \
 	--checksums sha256 \
 	--mirror-bootstrap "http://deb.debian.org/debian" \
 	--mirror-chroot "http://deb.debian.org/debian" \

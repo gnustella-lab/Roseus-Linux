@@ -13,9 +13,6 @@ instalação, guiadas pelo estudo do Omarchy e medidas por um harness novo.
 
 ### Desempenho
 
-- **Squashfs em zstd nível 6** no `auto/config` (era xz): descompressão mais
-  rápida no boot live e na extração do instalador, com custo de tamanho da ISO
-  a medir no CI.
 - **Initramfs em zstd nível 3** (`overlay/includes.chroot/etc/initramfs-tools/conf.d/99-roseus-fast.conf`):
   descompacta mais rápido no primeiro estágio, tanto no live quanto no sistema
   instalado.
@@ -44,6 +41,14 @@ instalação, guiadas pelo estudo do Omarchy e medidas por um harness novo.
 - **Perfil release nos apps que faltavam**: `lto = true`, `codegen-units = 1`,
   `strip = true`, `panic = "abort"` e `opt-level = "s"` em `roseus-monitor` e
   `roseus-disk`, alinhados aos demais apps.
+
+### Medido e revertido
+
+- **Squashfs em zstd nível 6**: testado no CI (run 49451681318), gerou ISO de
+  4.131.831.808 bytes contra 3.652.886.592 da 0.6.0 em xz (+13,1%), passando
+  das duas partes de 1,8 GiB do workflow de release. Revertido para xz; a
+  compressão rápida ficou no initramfs (zstd nível 3). `scripts/checks/performance.sh`
+  guarda a regressão.
 
 ### Adicionado
 

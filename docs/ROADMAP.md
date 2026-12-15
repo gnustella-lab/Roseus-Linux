@@ -7,8 +7,8 @@ estática no `verify`. A validação por execução (ISO/QEMU/hardware real) seg
 como item aberto, porque esta máquina não tem Roseus instalado nem builda ISO
 localmente.
 
-- [x] Squashfs em zstd nível 6 (`auto/config`)
 - [x] Initramfs zstd nível 3 (`99-roseus-fast.conf`)
+- [x] Squashfs xz preservado após medição: zstd nível 6 gerou ISO 4,13 GB (3 partes) contra 3,65 GB (+13,1%)
 - [x] GRUB com menu e recordfail em 1 s
 - [x] zram (`zram-tools`, zstd, 50%, prioridade 100) e sysctl de memória
 - [x] Journald limitado (64M/32M, 2 semanas)

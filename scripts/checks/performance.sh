@@ -74,8 +74,14 @@ contem "$GRUB" "GRUB_TIMEOUT=1" "menu do GRUB em 1 s"
 contem "$GRUB" "GRUB_RECORDFAIL_TIMEOUT=1" "recordfail em 1 s"
 contem "$GRUB" 'GRUB_BACKGROUND="/boot/grub/roseus-wallpaper.png"' "fundo do GRUB preservado"
 
-contem auto/config "--chroot-squashfs-compression-type zstd" "squashfs em zstd"
-contem auto/config "--chroot-squashfs-compression-level 6" "nivel zstd 6"
+# O squashfs fica em xz: o teste com zstd nivel 6 no CI gerou ISO de 4,13 GB
+# (3 partes), acima do layout de 2 partes da release. A checagem impede que a
+# opcao volte sem revisar o split/tamanho.
+if grep -q -- '--chroot-squashfs-compression-type' auto/config; then
+	erro "auto/config: compressao de squashfs mudou; revalidar tamanho da ISO e o split de 2 partes"
+else
+	ok "auto/config: squashfs no padrao xz (ISO cabe em 2 partes)"
+fi
 if sh -n auto/config 2>/dev/null; then ok "auto/config (sintaxe sh)"; else erro "auto/config (sintaxe sh invalida)"; fi
 
 for cargo in resources/welcome/Cargo.toml resources/calculator/Cargo.toml resources/monitor/Cargo.toml resources/disk/Cargo.toml resources/setup/Cargo.toml; do

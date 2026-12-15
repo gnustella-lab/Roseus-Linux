@@ -25,7 +25,7 @@ ausência do `.deb` do `roseus-setup` 0.7.0, que o CI compila — ver
 
 | # | Área | Mudança | Arquivo |
 |---|---|---|---|
-| 1 | Imagem | Squashfs em zstd nível 6 no lugar do xz padrão (descompressão mais rápida no live e no instalador) | `auto/config` |
+| 1 | Imagem | Squashfs mantido em xz após medição no CI: zstd nível 6 gerou ISO de 4,13 GB (+13,1%), 3 partes, contra 3,65 GB da 0.6.0; a validação em `scripts/checks/performance.sh` impede a volta sem revisar o split | `auto/config` |
 | 2 | Boot | Initramfs zstd nível 3 (trixie usa zstd nível 9 por padrão) | `overlay/includes.chroot/etc/initramfs-tools/conf.d/99-roseus-fast.conf` |
 | 3 | Boot | GRUB com `GRUB_TIMEOUT=1` e `GRUB_RECORDFAIL_TIMEOUT=1` (eram 5 s e 30 s) | `overlay/includes.chroot/etc/default/grub.d/10-roseus.cfg` |
 | 4 | Memória | `zram-tools` no `roseus-desktop`; `ALGO=zstd`, `PERCENT=50`, `PRIORITY=100`; `zramswap.service` habilitado | `resources/metapackages/roseus-desktop/packages`, `overlay/hooks/normal/9950-roseus-performance.hook.chroot` |
@@ -41,9 +41,11 @@ ausência do `.deb` do `roseus-setup` 0.7.0, que o CI compila — ver
 
 ### Decisões de trade-off
 
-- **zstd no squashfs**: aumenta um pouco o tamanho da ISO em troca de boot live
-  e extração do instalador bem mais rápidos. O nível 6 é o meio-termo; o CI
-  deve medir tamanho da ISO e tempo de extração na primeira construção 0.7.0.
+- **zstd no squashfs (revertido)**: o CI mostrou que o nível 6 levava a ISO de
+  3.652.886.592 para 4.131.831.808 bytes (+13,1%), virando 3 partes e quebrando
+  o layout de 2 partes do workflow de release (o `COMO-JUNTAR.txt` gerado só
+  cobre 2 partes). Revertido para xz; o initramfs continua em zstd nível 3, que
+  não muda o tamanho da ISO de forma relevante.
 - **zram como swap primário**: `PERCENT=50` e prioridade 100; o instalador
   continua podendo criar swap em partição/arquivo. O alerta do estudo Omarchy
   (zram cheio sem transbordo) permanece documentado: em máquinas com pouca RAM,
@@ -57,7 +59,7 @@ ausência do `.deb` do `roseus-setup` 0.7.0, que o CI compila — ver
 
 ## Verificação executada
 
-1. `bash scripts/checks/performance.sh` — 64 itens ok, rc=0.
+1. `bash scripts/checks/performance.sh` — 63 itens ok, rc=0.
 2. `bash scripts/checks/novidades.sh` — 14 versões, sem jargão, rc=0.
 3. `bash scripts/checks/theme.sh`, `icons.sh`, `island.sh`, `secureboot.sh`,
    `flatpak.sh`, `setup-kit.sh` — todos rc=0.
@@ -79,6 +81,23 @@ ausência do `.deb` do `roseus-setup` 0.7.0, que o CI compila — ver
 Logs: `docs/evidencias/otimizacao-0.7.0/verificacao-estatica.txt` e
 `docs/evidencias/otimizacao-0.7.0/benchmark-host-debian-13.txt`.
 
+## CI (GitHub Actions)
+
+- PR #5 (run 49451681318) **verde**: todos os passos passaram, incluindo
+  "Gerar os .deb dos apps Rust" (testes de todos os crates: `unpack` 158 passou
+  com o novo teste `processors_is_within_supported_range`, mais setup-plan,
+  i18n, ipc, ui, engine, welcome, monitor, disk), `verify.sh`, geração da ISO
+  e conferência do manifesto (2602 pacotes) e do tema no squashfs.
+- Medição real desse run: ISO 0.7.0 com zstd nível 6 = **4.131.831.808 bytes**
+  (artefato zip 4.121.575.989 bytes) contra ISO 0.6.0 em xz do run
+  49446919442 = **3.652.886.592 bytes** (artefato zip 3.652.886.592 bytes
+  conforme API). Aumento de +13,1% e mudança de 2 para 3 partes de 1,8 GiB.
+  Por isso o squashfs voltou para xz; o próximo run valida a ISO final em
+  2 partes e o tamanho esperado (~3,65 GB).
+- `zram-tools` foi confirmado presente no índice do trixie pelo
+  `build-metapackages.sh --verify-index`; os metapacotes 0.7.0 são gerados e
+  validados no CI.
+
 ## Pendências (execução real)
 
 - Construir a ISO 0.7.0 no GitHub Actions (o workflow já compila os cinco
@@ -92,8 +111,9 @@ Logs: `docs/evidencias/otimizacao-0.7.0/verificacao-estatica.txt` e
 - Rodar a matriz de QA do instalador (`docs/setup/QA.md`) e o teste de
   instalação em loop/QEMU; a validação em hardware real continua limitada à
   disponibilidade de uma máquina com Roseus.
-- Se a ISO zstd ficar grande demais para o split de 1,8 GiB por parte, ajustar
-  `--chroot-squashfs-compression-level` (5 ou 4) — decisão guiada pela medição.
+- Reconfirmar no próximo run de CI que a ISO 0.7.0 (xz) segue abaixo de
+  3,77 GB (duas partes de 1,8 GiB). Se um dia o layout de release passar a
+  suportar 3 partes, reavaliar zstd no squashfs com medição de boot/instalação.
 
 ## Rollback
 

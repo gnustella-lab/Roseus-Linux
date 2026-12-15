@@ -1,6 +1,6 @@
 # Roseus 0.7.0 — verificação estática local
-Data UTC: 2026-12-15T03:00:49Z
-Commit base: db9d3719e44cd5d9a0b0fa4e1dfdca965b286659a5eb14049b97e0f9278620e9
+Data UTC: 2026-12-15T03:45:47Z
+Commit base: 910f2e64aefc426faf83a4e437ca7db8de195956a08233ab137f3d77e837be1f
 Branch: feat/otimizacao-0.7.0
 
 == scripts/checks/performance.sh ==
@@ -33,8 +33,7 @@ ok    resources/metapackages/roseus-desktop/packages: zram-tools ativo (nao come
 ok    overlay/includes.chroot/etc/default/grub.d/10-roseus.cfg: menu do GRUB em 1 s
 ok    overlay/includes.chroot/etc/default/grub.d/10-roseus.cfg: recordfail em 1 s
 ok    overlay/includes.chroot/etc/default/grub.d/10-roseus.cfg: fundo do GRUB preservado
-ok    auto/config: squashfs em zstd
-ok    auto/config: nivel zstd 6
+ok    auto/config: squashfs no padrao xz (ISO cabe em 2 partes)
 ok    auto/config (sintaxe sh)
 ok    resources/welcome/Cargo.toml: [profile.release]
 ok    resources/welcome/Cargo.toml: perfil release
@@ -94,7 +93,7 @@ rc=0
 
 == scripts/verify.sh (resumo) ==
 verify_rc=1
-ok_count=440
+ok_count=439
 falhas (esperadas: .deb locais 0.5.1 e roseus-setup 0.7.0 ausente):
 FALHA calc: o app dentro do .deb declara 0.5.1, VERSION em 0.7.0
 FALHA roseus-welcome: .deb em 0.5.1, VERSION em 0.7.0
