@@ -92,6 +92,7 @@ pre,
 .mono {
   font-family: var(--font-mono);
   font-variant-ligatures: none;
+  font-variant-numeric: tabular-nums;
 }
 
 code {
@@ -195,7 +196,7 @@ pre code {
   color: var(--roseus-rose);
   font-family: var(--font-display);
   font-size: 1.75rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 0.9;
   letter-spacing: -0.04em;
 }
@@ -207,12 +208,10 @@ pre code {
 }
 
 .brand-version {
-  padding: 2px 8px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--r-pill);
-  color: var(--text-2);
+  color: var(--text-3);
   font-size: var(--fs-11);
   line-height: 1.5;
+  font-variant-numeric: tabular-nums;
 }
 
 .brand:hover .brand-name {
@@ -296,13 +295,12 @@ pre code {
 .eyebrow {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 0 0 22px;
+  gap: 8px;
+  margin: 0 0 24px;
   color: var(--text-2);
   font-family: var(--font-mono);
   font-size: var(--fs-12);
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  letter-spacing: 0;
 }
 
 .eyebrow-dot {
@@ -323,7 +321,7 @@ pre code {
 
 .hero-lead {
   max-width: 54ch;
-  margin: 22px 0 0;
+  margin: 24px 0 0;
   color: var(--text-2);
   font-size: var(--lead-size);
   line-height: 1.5;
@@ -333,7 +331,7 @@ pre code {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 30px;
+  margin-top: 32px;
 }
 
 .btn {
@@ -356,12 +354,8 @@ pre code {
     transform var(--dur-fast) var(--ease-out);
 }
 
-.btn:hover {
-  transform: translateY(-1px);
-}
-
 .btn:active {
-  transform: translateY(0);
+  transform: scale(0.98);
 }
 
 .btn-primary {
@@ -401,16 +395,16 @@ pre code {
 }
 
 .hero-facts div + div {
-  padding-left: 14px;
+  padding-left: 16px;
   border-left: 1px solid var(--separator);
 }
 
 .hero-facts dt {
   color: var(--text-2);
   font-family: var(--font-mono);
-  font-size: var(--fs-10);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
+  font-size: var(--fs-11);
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
 .hero-facts dd {
@@ -422,7 +416,7 @@ pre code {
 }
 
 .hero-meta {
-  margin: 18px 0 0;
+  margin: 20px 0 0;
   color: var(--text-2);
   font-size: 0.8125rem;
   line-height: 1.55;
@@ -456,8 +450,8 @@ pre code {
   display: flex;
   align-items: center;
   gap: 12px;
-  height: 34px;
-  padding: 0 14px;
+  height: 36px;
+  padding: 0 16px;
   background: var(--bg-chrome);
   border-bottom: 1px solid var(--border);
 }
@@ -477,11 +471,11 @@ pre code {
 
 .window-title {
   flex: 1;
-  padding-right: 46px;
+  padding-right: 48px;
   color: var(--text-2);
   font-size: var(--fs-11);
   text-align: center;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
 }
 
 .window img {
@@ -535,15 +529,15 @@ pre code {
 .marker-index {
   color: var(--roseus-rose);
   font-size: var(--fs-12);
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .marker-label {
   color: var(--text-2);
-  font-size: var(--fs-11);
-  font-weight: 600;
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
 .section-body {
@@ -629,14 +623,14 @@ pre code {
 
 .spec-table {
   width: 100%;
-  margin-top: 18px;
+  margin-top: 16px;
   border-collapse: collapse;
   border-top: 1px solid var(--border);
 }
 
 .spec-table th,
 .spec-table td {
-  padding: 12px 14px 12px 0;
+  padding: 12px 16px 12px 0;
   border-bottom: 1px solid var(--separator);
   text-align: left;
   vertical-align: top;
@@ -664,7 +658,7 @@ pre code {
 }
 
 .table-scroll {
-  margin: 18px 0 20px;
+  margin: 16px 0 20px;
   overflow-x: auto;
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
@@ -694,10 +688,9 @@ pre code {
 .data-table thead th {
   background: var(--bg-chrome);
   color: var(--text-2);
-  font-size: var(--fs-11);
-  font-weight: 600;
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
 .data-table td {
@@ -719,7 +712,7 @@ pre code {
 
 .checks {
   display: grid;
-  gap: 10px;
+  gap: 8px;
   margin: 16px 0 20px;
   list-style: none;
 }
@@ -789,8 +782,8 @@ pre code {
   display: grid;
   grid-template-columns: 26px minmax(0, 1fr);
   column-gap: 12px;
-  row-gap: 2px;
-  padding: 11px 0;
+  row-gap: 4px;
+  padding: 12px 0;
   border-bottom: 1px solid var(--separator);
   counter-increment: flow;
 }
@@ -833,12 +826,11 @@ pre code {
 }
 
 .panel-kicker {
-  margin: 0 0 6px;
+  margin: 0 0 8px;
   color: var(--text-2);
-  font-size: var(--fs-11);
-  font-weight: 600;
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
 .section-body .note-panel h3 {
@@ -871,7 +863,7 @@ pre code {
 
 .feature-group {
   min-width: 0;
-  padding: 20px 0 10px;
+  padding: 20px 0 12px;
   border-top: 1px solid var(--border);
 }
 
@@ -896,19 +888,19 @@ pre code {
 
 .tool-group {
   min-width: 0;
-  padding: 18px 0 20px;
+  padding: 20px 0;
   border-top: 1px solid var(--border);
 }
 
 .tool-group h3 {
-  margin: 0 0 10px;
+  margin: 0 0 12px;
   font-size: 1.0625rem;
 }
 
 .tool-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 8px;
+  gap: 8px;
 }
 
 .tool-list code {
@@ -943,14 +935,14 @@ pre code {
 
 .swatch {
   display: grid;
-  gap: 5px;
+  gap: 4px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--separator);
 }
 
 .swatch-chip {
   display: block;
-  height: 42px;
+  height: 40px;
   border: 1px solid var(--border-strong);
   border-radius: var(--r-md);
   background: var(--swatch);
@@ -978,7 +970,7 @@ pre code {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 14px;
+  gap: 16px;
   margin: 0;
   padding: 20px;
   border: 1px solid var(--border);
@@ -996,7 +988,7 @@ pre code {
 .brand-figure figcaption {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .brand-line {
@@ -1021,21 +1013,20 @@ pre code {
 }
 
 .token-list div {
-  padding: 15px 0;
+  padding: 16px 0;
   border-top: 1px solid var(--border);
 }
 
 .token-list dt {
   color: var(--text);
   font-family: var(--font-mono);
-  font-size: var(--fs-11);
-  font-weight: 600;
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
 .token-list dd {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   color: var(--text-2);
   font-size: 0.9375rem;
   line-height: 1.55;
@@ -1054,16 +1045,15 @@ pre code {
   align-items: baseline;
   justify-content: space-between;
   gap: 16px;
-  padding: 10px 0;
+  padding: 12px 0;
   border-bottom: 1px solid var(--separator);
 }
 
 .boot-facts dt {
   color: var(--text-2);
   font-family: var(--font-mono);
-  font-size: var(--fs-11);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  letter-spacing: 0;
 }
 
 .boot-facts dd {
@@ -1111,9 +1101,9 @@ pre code {
 .artifact {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 3px 20px;
+  gap: 4px 20px;
   align-items: center;
-  padding: 14px 6px;
+  padding: 16px 8px;
   border-radius: var(--r-sm);
   color: var(--text);
   transition: background-color var(--dur-fast) var(--ease-out);
@@ -1161,7 +1151,7 @@ pre code {
 }
 
 .code-block {
-  margin: 10px 0 14px;
+  margin: 12px 0 16px;
   overflow: hidden;
   border: 1px solid var(--border-strong);
   border-radius: var(--r-lg);
@@ -1173,12 +1163,11 @@ pre code {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 7px 10px 7px 14px;
+  padding: 8px 12px 8px 16px;
   border-bottom: 1px solid var(--border);
   color: var(--text-2);
   font-size: var(--fs-11);
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
+  letter-spacing: 0;
 }
 
 .code-block pre {
@@ -1232,19 +1221,17 @@ pre code {
 }
 
 .fingerprint-label {
-  margin: 20px 0 6px;
+  margin: 20px 0 8px;
   color: var(--text-2);
-  font-family: var(--font-mono);
-  font-size: var(--fs-11);
-  font-weight: 600;
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
 .fingerprint {
   max-width: 68ch;
   margin: 0 0 16px;
-  padding: 12px 14px;
+  padding: 12px 16px;
   border: 1px solid var(--border);
   border-radius: var(--r-md);
   background: var(--bg-window);
@@ -1258,7 +1245,7 @@ pre code {
 /* Roadmap */
 
 .roadmap {
-  margin: 28px 0 18px;
+  margin: 28px 0 20px;
   padding: 0;
   list-style: none;
   border-top: 1px solid var(--border);
@@ -1288,26 +1275,34 @@ pre code {
 .status {
   display: inline-flex;
   align-items: center;
-  padding: 3px 8px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--r-pill);
+  gap: 6px;
   color: var(--text-2);
-  font-size: var(--fs-10);
-  font-weight: 600;
-  letter-spacing: var(--tracking-wide);
+  font-family: var(--font-mono);
+  font-size: var(--fs-11);
+  font-weight: 400;
+  letter-spacing: 0;
   line-height: 1.4;
-  text-transform: uppercase;
+}
+
+.status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-3);
+  flex: none;
 }
 
 .status-current {
-  border-color: var(--roseus-rose);
-  background: var(--roseus-rose);
-  color: var(--roseus-ink);
+  color: var(--text);
 }
 
-.status-next {
-  border-color: color-mix(in srgb, var(--blue-soft) 55%, transparent);
-  color: var(--blue-soft);
+.status-current::before {
+  background: var(--roseus-rose);
+}
+
+.status-next::before {
+  background: var(--blue-soft);
 }
 
 .roadmap-body {
@@ -1343,8 +1338,8 @@ pre code {
 .doc-card {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  padding: 16px 4px 18px;
+  gap: 4px;
+  padding: 16px 8px 20px;
   border-radius: var(--r-sm);
   color: var(--text);
   transition: background-color var(--dur-fast) var(--ease-out);
@@ -1372,7 +1367,7 @@ pre code {
 }
 
 .doc-desc {
-  margin-top: 3px;
+  margin-top: 4px;
   color: var(--text-2);
   font-size: 0.875rem;
   line-height: 1.5;
@@ -1429,7 +1424,8 @@ pre code {
   margin: 0;
   color: var(--text-2);
   font-size: var(--fs-11);
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Responsive */
@@ -1621,7 +1617,7 @@ pre code {
 
   .eyebrow {
     font-size: var(--fs-11);
-    letter-spacing: 0.02em;
+    letter-spacing: 0;
   }
 
   .section-body .note-panel {
