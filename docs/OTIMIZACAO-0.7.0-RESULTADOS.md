@@ -42,10 +42,10 @@ ausência do `.deb` do `roseus-setup` 0.7.0, que o CI compila — ver
 ### Decisões de trade-off
 
 - **zstd no squashfs (revertido)**: o CI mostrou que o nível 6 levava a ISO de
-  3.652.886.592 para 4.131.831.808 bytes (+13,1%), virando 3 partes e quebrando
+  3.657.433.088 para 4.131.831.808 bytes (+13,0%), virando 3 partes e quebrando
   o layout de 2 partes do workflow de release (o `COMO-JUNTAR.txt` gerado só
-  cobre 2 partes). Revertido para xz; o initramfs continua em zstd nível 3, que
-  não muda o tamanho da ISO de forma relevante.
+  cobre 2 partes). Revertido para xz; o initramfs continua em zstd nível 3, e a
+  ISO final ficou em 3.674.210.304 bytes (+0,46%).
 - **zram como swap primário**: `PERCENT=50` e prioridade 100; o instalador
   continua podendo criar swap em partição/arquivo. O alerta do estudo Omarchy
   (zram cheio sem transbordo) permanece documentado: em máquinas com pouca RAM,
@@ -83,20 +83,23 @@ Logs: `docs/evidencias/otimizacao-0.7.0/verificacao-estatica.txt` e
 
 ## CI (GitHub Actions)
 
-- PR #5 (run 49451681318) **verde**: todos os passos passaram, incluindo
-  "Gerar os .deb dos apps Rust" (testes de todos os crates: `unpack` 158 passou
-  com o novo teste `processors_is_within_supported_range`, mais setup-plan,
-  i18n, ipc, ui, engine, welcome, monitor, disk), `verify.sh`, geração da ISO
-  e conferência do manifesto (2602 pacotes) e do tema no squashfs.
-- Medição real desse run: ISO 0.7.0 com zstd nível 6 = **4.131.831.808 bytes**
-  (artefato zip 4.121.575.989 bytes) contra ISO 0.6.0 em xz do run
-  49446919442 = **3.652.886.592 bytes** (artefato zip 3.652.886.592 bytes
-  conforme API). Aumento de +13,1% e mudança de 2 para 3 partes de 1,8 GiB.
-  Por isso o squashfs voltou para xz; o próximo run valida a ISO final em
-  2 partes e o tamanho esperado (~3,65 GB).
+- PR #5, run **49451681318** (primeira versão, squashfs zstd 6) **verde**:
+  "Gerar os .deb dos apps Rust" passou em todos os crates (com `unpack` 158
+  testes, incluindo `processors_is_within_supported_range`), `verify.sh`,
+  geração da ISO e conferência do manifesto (2602 pacotes) e do tema.
+  Medição: ISO 0.7.0 = **4.131.831.808 bytes** (4.121.575.989 no artefato zip)
+  contra a ISO 0.6.0 = **3.657.433.088 bytes** (soma das partes da release
+  v0.6.0; artefato zip 3.652.886.592): +13,0% e 3 partes de 1,8 GiB em vez de
+  2. O squashfs foi revertido para xz.
+- PR #5, run **49457626536** (versão final, squashfs xz) **verde**:
+  `unpack` 158 testes ok, `verify.sh` ok, ISO gerada e conferida com 2602
+  pacotes. Medição: ISO 0.7.0 = **3.674.210.304 bytes** (artefato zip
+  3.670.218.029) contra 3.657.433.088 da 0.6.0 = **+0,46%**, ainda em duas
+  partes de até 1,8 GiB (parte 00 = 1.887.436.800; parte 01 = 1.786.773.504).
 - `zram-tools` foi confirmado presente no índice do trixie pelo
   `build-metapackages.sh --verify-index`; os metapacotes 0.7.0 são gerados e
   validados no CI.
+- Evidência resumida: `docs/evidencias/otimizacao-0.7.0/ci-green.txt`.
 
 ## Pendências (execução real)
 

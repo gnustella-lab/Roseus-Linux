@@ -45,10 +45,11 @@ instalação, guiadas pelo estudo do Omarchy e medidas por um harness novo.
 ### Medido e revertido
 
 - **Squashfs em zstd nível 6**: testado no CI (run 49451681318), gerou ISO de
-  4.131.831.808 bytes contra 3.652.886.592 da 0.6.0 em xz (+13,1%), passando
+  4.131.831.808 bytes contra 3.657.433.088 da 0.6.0 em xz (+13,0%), passando
   das duas partes de 1,8 GiB do workflow de release. Revertido para xz; a
-  compressão rápida ficou no initramfs (zstd nível 3). `scripts/checks/performance.sh`
-  guarda a regressão.
+  compressão rápida ficou no initramfs (zstd nível 3). A ISO final 0.7.0 em xz
+  ficou em 3.674.210.304 bytes (+0,46%), ainda em duas partes.
+  `scripts/checks/performance.sh` guarda a regressão.
 
 ### Adicionado
 
