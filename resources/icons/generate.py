@@ -369,50 +369,77 @@ def icon_network_workgroup() -> str:
     return svg(body, "Rede local")
 
 
-def icon_welcome() -> str:
-    body = tile() + rose_layers(23, 25, 12.5)
-    # brilho discreto no canto, para ler como "boas-vindas"
-    body += (
-        '<path d="M36 10.5v6M33 13.5h6" fill="none" stroke="%s" stroke-width="1.8" '
-        'stroke-linecap="round"/>'
-        % _hex(ROSE_LIGHT)
+APP_TILE_DEFS = (
+    '<defs>\n'
+    '    <linearGradient id="tile" x1="0" y1="0" x2=".85" y2="1">\n'
+    '      <stop offset="0" stop-color="#34363b"/>\n'
+    '      <stop offset=".55" stop-color="#24262a"/>\n'
+    '      <stop offset="1" stop-color="#16171a"/>\n'
+    '    </linearGradient>\n'
+    '    <linearGradient id="rose" x1="0" y1="0" x2="0" y2="1">\n'
+    '      <stop offset="0" stop-color="#f2a0ba"/>\n'
+    '      <stop offset="1" stop-color="#e978a0"/>\n'
+    '    </linearGradient>\n'
+    '  </defs>\n'
+    '  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#tile)"/>\n'
+    '  <rect x="4.75" y="4.75" width="118.5" height="118.5" rx="27.25" fill="none" '
+    'stroke="#e978a0" stroke-opacity=".36" stroke-width="1.5"/>\n'
+    '  <path d="M32 6.6h64" fill="none" stroke="#f7f3ed" stroke-opacity=".10" '
+    'stroke-width="1.5" stroke-linecap="round"/>'
+)
+
+
+def app_tile_svg(title: str, aria: str, body: str) -> str:
+    """Icone de app Roseus na familia 128x128 (tile grafite + glifo)."""
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" '
+        'viewBox="0 0 128 128" role="img" aria-label="%s">\n'
+        '  <title>%s</title>\n'
+        '  %s\n'
+        '  %s\n'
+        '</svg>\n' % (aria, title, APP_TILE_DEFS, body)
     )
-    return svg(body, "Boas-vindas a Roseus")
+
+
+def icon_welcome() -> str:
+    petals = "\n  ".join(
+        '<path d="M64 66 C54 54 53 37 64 23 C75 37 74 54 64 66 Z" '
+        'fill="url(#rose)" transform="rotate(%d 64 66)"/>' % (i * 72)
+        for i in range(5)
+    )
+    body = petals + (
+        '\n  <circle cx="64" cy="66" r="10.5" fill="#f7f3ed"/>'
+        '\n  <circle cx="64" cy="66" r="4.6" fill="#a83e63"/>'
+    )
+    return app_tile_svg("Boas-vindas à Roseus", "Boas-vindas à Roseus", body)
 
 
 def icon_calculator() -> str:
     keys = []
-    for row in range(3):
-        for col in range(3):
-            keys.append(
-                '<rect x="%.1f" y="%.1f" width="6.2" height="4.6" rx="1.4" fill="%s"/>'
-                % (12.2 + col * 8.2, 23.6 + row * 5.6, _hex(ROSE_DEEP))
-            )
+    for row, y in enumerate((54, 72, 90)):
+        for col, x in enumerate((47, 68)):
+            fill = "url(#rose)" if (row == 2 and col == 1) else "#24262a"
+            keys.append('<rect x="%d" y="%d" width="13" height="12" rx="4" fill="%s"/>' % (x, y, fill))
     body = (
-        tile()
-        + '<rect x="10.5" y="8.5" width="27" height="32" rx="4" fill="%s"/>' % _hex(CREAM)
-        + '<rect x="13" y="11.4" width="22" height="8.2" rx="2" fill="%s"/>' % _hex(PLUM_DARK)
-        + '<path fill="none" d="M15.6 15.5h6.5" stroke="%s" stroke-width="2" stroke-linecap="round"/>' % _hex(ROSE)
-        + "".join(keys)
+        '<rect x="34" y="16" width="60" height="96" rx="14" fill="#f7f3ed"/>\n'
+        '  <rect x="43" y="26" width="42" height="20" rx="5" fill="#181a1d"/>\n'
+        '  <path d="M55 34h18M55 41h18" fill="none" stroke="#e978a0" stroke-width="4" '
+        'stroke-linecap="round"/>\n  ' + "\n  ".join(keys)
     )
-    return svg(body, "Roseus Calculator")
+    return app_tile_svg("Roseus Calculator", "Roseus Calculator", body)
 
 
 def icon_monitor() -> str:
-    # monitor de atividade: tela cream sobre o tile, traco de pulso em rose.
-    # O traco e' a unica coisa colorida dentro da tela, para ler como grafico
-    # mesmo em 16 px (as barras viram ruido nesse tamanho).
     body = (
-        tile()
-        + '<rect x="8.5" y="9.5" width="31" height="22.5" rx="3.2" fill="%s"/>' % _hex(CREAM)
-        + '<rect x="11" y="12" width="26" height="17.5" rx="1.8" fill="%s"/>' % _hex(PLUM_DARK)
-        + '<path fill="none" d="M12.5 21.5h4.5l1.9-5.4 2.6 10.2 2.1-7.2 1.4 2.4h10.5" '
-          'stroke="%s" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
-        % _hex(ROSE)
-        + '<rect x="21.8" y="32" width="4.4" height="6.2" fill="%s"/>' % _hex(ROSE_DEEP)
-        + '<rect x="15.5" y="38.4" width="17" height="2.8" rx="1.4" fill="%s"/>' % _hex(ROSE)
+        '<rect x="24" y="27" width="80" height="54" rx="12" fill="#141518" '
+        'stroke="#f7f3ed" stroke-width="6"/>\n'
+        '  <path d="M37 56h10l6-15 8 28 8-20 5 7h17" fill="none" stroke="url(#rose)" '
+        'stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>\n'
+        '  <path d="M64 86v9M42 101h44" fill="none" stroke="#f7f3ed" stroke-width="7" '
+        'stroke-linecap="round"/>'
     )
-    return svg(body, "Monitor do Sistema")
+    return app_tile_svg("Monitor do Sistema", "Monitor do Sistema", body)
 
 
 def icon_mail() -> str:

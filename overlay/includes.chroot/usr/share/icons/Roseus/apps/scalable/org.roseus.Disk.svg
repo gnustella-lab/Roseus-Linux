@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Uso de Disco">
+  <title>Uso de Disco</title>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2=".85" y2="1">
+      <stop offset="0" stop-color="#34363b"/>
+      <stop offset=".55" stop-color="#24262a"/>
+      <stop offset="1" stop-color="#16171a"/>
+    </linearGradient>
+    <linearGradient id="rose" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2a0ba"/>
+      <stop offset="1" stop-color="#e978a0"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#tile)"/>
+  <rect x="4.75" y="4.75" width="118.5" height="118.5" rx="27.25" fill="none" stroke="#e978a0" stroke-opacity=".36" stroke-width="1.5"/>
+  <path d="M32 6.6h64" fill="none" stroke="#f7f3ed" stroke-opacity=".10" stroke-width="1.5" stroke-linecap="round"/>
+  <circle cx="64" cy="64" r="38" fill="none" stroke="#f7f3ed" stroke-width="5"/>
+  <circle cx="64" cy="64" r="23" fill="none" stroke="#3b3e45" stroke-width="11"/>
+  <circle cx="64" cy="64" r="23" fill="none" stroke="url(#rose)" stroke-width="11" stroke-linecap="round" stroke-dasharray="90 145" transform="rotate(-90 64 64)"/>
+  <circle cx="64" cy="64" r="8.5" fill="#f7f3ed"/>
+  <circle cx="64" cy="64" r="3.2" fill="#24262a"/>
+</svg>

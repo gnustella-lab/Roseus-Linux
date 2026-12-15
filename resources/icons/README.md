@@ -90,6 +90,30 @@ pelo nome que cada `.desktop` pede. O gerador também cuida de três detalhes:
   são apagados pelo mesmo passo que já limpava links quebrados; os nomes
   continuam cobertos pelos aliases em `scalable/`.
 
+## Ícones próprios dos cinco apps Roseus
+
+Os apps em Rust da distro usam uma família própria de ícones 128×128: tile
+grafite arredondado com aro rosa, glifo em creme e rosa e um detalhe de marca
+por app (rosa para Boas-vindas, monitor com pulso para Monitor, anel de
+ocupação para Uso de Disco, teclado de calculadora para Calculator e seta
+sobre base para o instalador roseus-setup). As fontes canônicas e as cópias
+que precisam ficar em sincronia:
+
+| app | fonte canônica | cópias sincronizadas |
+| --- | --- | --- |
+| Boas-vindas | `resources/welcome/data/org.roseus.Welcome.svg` | `resources/icons/src/org.roseus.Welcome.svg`, `src/pack/welcome.svg`, `overlay/.../Roseus/apps/scalable/`, `overlay/.../hicolor/scalable/apps/`, `docs/assets/apps/welcome.svg` |
+| Monitor | `resources/icons/src/org.roseus.Monitor.svg` | `src/pack/monitor.svg`, `overlay/.../Roseus/apps/scalable/`, `overlay/.../hicolor/scalable/apps/`, `docs/assets/apps/monitor.svg` |
+| Uso de Disco | `resources/icons/src/pack/disk.svg` | `overlay/.../Roseus/apps/scalable/org.roseus.Disk.svg`, `docs/assets/apps/disk.svg` |
+| Calculator | `resources/icons/src/pack/calculator.svg` | `resources/icons/src/org.roseus.Calculator.svg`, `overlay/.../Roseus/apps/scalable/`, `docs/assets/apps/calculator.svg` |
+| Instalador | `resources/setup/data/roseus-setup.svg` | `src/pack/setup.svg`, `overlay/.../Roseus/apps/scalable/roseus-setup.svg`, `docs/assets/apps/setup.svg` |
+
+Os PNGs fixos dos ícones próprios em `overlay/.../Roseus/apps/<tamanho>/` são
+rasterizados a partir do SVG; se mudar um SVG, regenere os PNGs (com
+`rsvg-convert` ou outro renderizador SVG) ou remova os fixos para o GTK usar o
+scalable. `resources/icons/launchers.py` aplica os SVGs de `src/pack/` às
+cópias do tema no build; `generate.py` reproduz os SVGs de Welcome, Monitor e
+Calculator em `src/`.
+
 ## Como regenerar
 
 A base é grande (~70 MB de `.deb`, ~126 MB extraídos) e **não** é versionada.

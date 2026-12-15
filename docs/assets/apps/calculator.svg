@@ -1,15 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" role="img" aria-label="Roseus Calculator">
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Roseus Calculator">
   <title>Roseus Calculator</title>
   <defs>
-    <linearGradient id="plum" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#1a0f16"/>
-      <stop offset="1" stop-color="#3a1d2d"/>
+    <linearGradient id="tile" x1="0" y1="0" x2=".85" y2="1">
+      <stop offset="0" stop-color="#34363b"/>
+      <stop offset=".55" stop-color="#24262a"/>
+      <stop offset="1" stop-color="#16171a"/>
     </linearGradient>
-    <linearGradient id="rose" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#8e2f5a"/>
-      <stop offset="1" stop-color="#3a1d2d"/>
+    <linearGradient id="rose" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2a0ba"/>
+      <stop offset="1" stop-color="#e978a0"/>
     </linearGradient>
   </defs>
-<rect x="2" y="2" width="44" height="44" rx="10.0" fill="url(#plum)" stroke="#8e2f5a" stroke-width="1.2"/><rect x="10.5" y="8.5" width="27" height="32" rx="4" fill="#f7f0f2"/><rect x="13" y="11.4" width="22" height="8.2" rx="2" fill="#1a0f16"/><path fill="none" d="M15.6 15.5h6.5" stroke="#e978a0" stroke-width="2" stroke-linecap="round"/><rect x="12.2" y="23.6" width="6.2" height="4.6" rx="1.4" fill="#8e2f5a"/><rect x="20.4" y="23.6" width="6.2" height="4.6" rx="1.4" fill="#8e2f5a"/><rect x="28.6" y="23.6" width="6.2" height="4.6" rx="1.4" fill="#8e2f5a"/><rect x="12.2" y="29.2" width="6.2" height="4.6" rx="1.4" fill="#8e2f5a"/><rect x="20.4" y="29.2" width="6.2" height="4.6" rx="1.4" fill="#8e2f5a"/><rect x="28.6" y="29.2" width="6.2" height="4.6" rx="1.4" fill="#8e2f5a"/><rect x="12.2" y="34.8" width="6.2" height="4.6" rx="1.4" fill="#8e2f5a"/><rect x="20.4" y="34.8" width="6.2" height="4.6" rx="1.4" fill="#8e2f5a"/><rect x="28.6" y="34.8" width="6.2" height="4.6" rx="1.4" fill="#8e2f5a"/>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#tile)"/>
+  <rect x="4.75" y="4.75" width="118.5" height="118.5" rx="27.25" fill="none" stroke="#e978a0" stroke-opacity=".36" stroke-width="1.5"/>
+  <path d="M32 6.6h64" fill="none" stroke="#f7f3ed" stroke-opacity=".10" stroke-width="1.5" stroke-linecap="round"/>
+  <rect x="34" y="16" width="60" height="96" rx="14" fill="#f7f3ed"/>
+  <rect x="43" y="26" width="42" height="20" rx="5" fill="#181a1d"/>
+  <path d="M55 34h18M55 41h18" fill="none" stroke="#e978a0" stroke-width="4" stroke-linecap="round"/>
+  <rect x="47" y="54" width="13" height="12" rx="4" fill="#24262a"/>
+  <rect x="68" y="54" width="13" height="12" rx="4" fill="#24262a"/>
+  <rect x="47" y="72" width="13" height="12" rx="4" fill="#24262a"/>
+  <rect x="68" y="72" width="13" height="12" rx="4" fill="#24262a"/>
+  <rect x="47" y="90" width="13" height="12" rx="4" fill="#24262a"/>
+  <rect x="68" y="90" width="13" height="12" rx="4" fill="url(#rose)"/>
 </svg>

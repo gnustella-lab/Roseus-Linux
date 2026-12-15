@@ -12,6 +12,8 @@ FLUENT = ROOT / 'vendor/fluent-svg-icons'
 
 # Nomes do Icon= e aliases usados pelas janelas (StartupWMClass e app-id).
 APPS = {
+    'welcome': 'org.roseus.Welcome roseus-welcome',
+    'setup': 'roseus-setup install-roseus',
     'calculator': 'org.roseus.Calculator roseus-calculator gnome-calculator accessories-calculator',
     'monitor': 'org.roseus.Monitor roseus-monitor',
     'disk': 'org.roseus.Disk roseus-disk',
@@ -45,7 +47,6 @@ COLORS = {
 }
 # (cor, nome do glifo, nomes pedidos pelo Cinnamon e pelos aplicativos)
 TILES = '''
-rose arrow_download install-roseus roseus-setup
 blue usb_stick blueman-device
 blue wifi_1 cs-network
 plum headphones cs-sound
@@ -151,7 +152,7 @@ def tile(color, name):
 
 
 def designs():
-    yield 'org.roseus.Welcome roseus-welcome roseus roseus-logo distributor-logo start-here', (ROOT / 'roseus-mark.svg').read_text()
+    yield 'roseus roseus-logo distributor-logo start-here', (ROOT / 'roseus-mark.svg').read_text()
     for source, names in APPS.items():
         yield names, (PACK / f'{source}.svg').read_text()
     for row in TILES.strip().splitlines():

@@ -7,9 +7,16 @@ com nomes próprios:
   Roseus). Projeto Roseus Linux sob licença MIT.
 - `welcome.svg`: cópia de `resources/welcome/data/org.roseus.Welcome.svg`
   (Boas-vindas). Projeto Roseus Linux sob licença MIT.
-- `monitor.svg`: cópia de `resources/icons/src/org.roseus.Monitor.svg`.
-- `calculator.svg`: cópia de `resources/icons/src/org.roseus.Calculator.svg`.
+- `monitor.svg`: cópia de `resources/icons/src/org.roseus.Monitor.svg` (mesma
+  fonte de `resources/icons/src/pack/monitor.svg`).
+- `calculator.svg`: cópia de `resources/icons/src/org.roseus.Calculator.svg`
+  (mesma fonte de `resources/icons/src/pack/calculator.svg`).
 - `disk.svg`: cópia de `resources/icons/src/pack/disk.svg`.
+
+Os cinco ícones foram redesenhados como uma família 128×128 própria da
+Roseus (tile grafite, aro rosa e glifo creme/rosa), com as fontes em
+`resources/icons/src/` e cópias sincronizadas no tema, no hicolor dos
+pacotes e neste site.
 
 Os ícones do tema Roseus em `resources/icons/` são derivados do
 `mint-y-icons` 1.8.3-1 (ícones CC-BY-SA-4, de Alexey Varfolomeev e Sam

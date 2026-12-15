@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Instalador Roseus">
+  <title>Instalador Roseus</title>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2=".85" y2="1">
+      <stop offset="0" stop-color="#34363b"/>
+      <stop offset=".55" stop-color="#24262a"/>
+      <stop offset="1" stop-color="#16171a"/>
+    </linearGradient>
+    <linearGradient id="rose" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2a0ba"/>
+      <stop offset="1" stop-color="#e978a0"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#tile)"/>
+  <rect x="4.75" y="4.75" width="118.5" height="118.5" rx="27.25" fill="none" stroke="#e978a0" stroke-opacity=".36" stroke-width="1.5"/>
+  <path d="M32 6.6h64" fill="none" stroke="#f7f3ed" stroke-opacity=".10" stroke-width="1.5" stroke-linecap="round"/>
+  <rect x="59" y="22" width="10" height="62" rx="5" fill="url(#rose)"/>
+  <path d="M41 57 64 80 87 57" fill="none" stroke="url(#rose)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="26" y="88" width="76" height="22" rx="11" fill="#f7f3ed"/>
+  <rect x="37" y="96" width="38" height="6" rx="3" fill="#24262a"/>
+  <circle cx="88" cy="99" r="4.5" fill="#a83e63"/>
+</svg>
