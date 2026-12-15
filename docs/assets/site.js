@@ -1,6 +1,6 @@
-/* Roseus Linux 0.6.0: menu mobile e cópia de comandos.
-   O conteúdo e a navegação funcionam sem JavaScript; os botões de copiar
-   e o menu recolhido são melhoria progressiva. */
+/* Roseus Linux 0.6.0: menu mobile, cópia de comandos e abertura de detalhes por âncora.
+   O conteúdo e a navegação funcionam sem JavaScript; os botões de copiar,
+   o menu recolhido e os detalhes por âncora são melhoria progressiva. */
 (function () {
   "use strict";
 
@@ -40,8 +40,26 @@
     });
   }
 
+  function openHashDetails() {
+    var id = "";
+    try {
+      id = decodeURIComponent(window.location.hash.slice(1));
+    } catch (error) {
+      id = window.location.hash.slice(1);
+    }
+    if (!id) return;
+    var target = document.getElementById(id);
+    if (target && target.tagName === "DETAILS") {
+      target.open = true;
+    }
+  }
+
+  window.addEventListener("hashchange", openHashDetails);
+  openHashDetails();
+
   document.querySelectorAll(".copy-btn").forEach(function (button) {
     var timer = null;
+    var originalLabel = button.getAttribute("aria-label") || "Copiar comando";
 
     button.addEventListener("click", async function () {
       var block = button.closest(".code-block");
@@ -77,7 +95,7 @@
 
       timer = window.setTimeout(function () {
         button.textContent = "Copiar";
-        button.setAttribute("aria-label", "Copiar comando");
+        button.setAttribute("aria-label", originalLabel);
         button.classList.remove("is-copied");
       }, 1800);
     });

@@ -1,0 +1,22 @@
+# Ícones dos apps no site
+
+Cópias dos ícones originais do repositório Roseus-Linux, usadas na landing page
+com nomes próprios:
+
+- `setup.svg`: cópia de `resources/setup/data/roseus-setup.svg` (instalador
+  Roseus). Projeto Roseus Linux sob licença MIT.
+- `welcome.svg`: cópia de `resources/welcome/data/org.roseus.Welcome.svg`
+  (Boas-vindas). Projeto Roseus Linux sob licença MIT.
+- `monitor.svg`: cópia de `resources/icons/src/org.roseus.Monitor.svg`.
+- `calculator.svg`: cópia de `resources/icons/src/org.roseus.Calculator.svg`.
+- `disk.svg`: cópia de `resources/icons/src/pack/disk.svg`.
+
+Os ícones do tema Roseus em `resources/icons/` são derivados do
+`mint-y-icons` 1.8.3-1 (ícones CC-BY-SA-4, de Alexey Varfolomeev e Sam
+Hewitt; código GPL-3+) e os ícones próprios e de app em `src/pack/` são
+originais desta implementação, licenciados sob os mesmos termos, conforme
+`resources/icons/README.md`. As fontes e os textos de licença completos
+continuam no repositório.
+
+As fontes locais em `docs/assets/fonts/` mantêm suas licenças originais
+(`LICENSE-Inter.txt` e `LICENSE-JetBrainsMono.txt`).

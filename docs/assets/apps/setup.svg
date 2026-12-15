@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Ícone do instalador Roseus (roseus-setup).
+     Seta de instalação em rosa sobre bandeja em rosa suave, num quadrado
+     arredondado grafite do pack. A paleta fica centralizada no <style> para
+     não espalhar hex pelos elementos. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Instalador Roseus">
+  <style>
+    .bg-start { stop-color: #34363b; }
+    .bg-end   { stop-color: #1c1e22; }
+    .rim      { stroke: #e978a0; stroke-opacity: 0.38; }
+    .arrow    { stroke: #e978a0; }
+    .tray     { stroke: #f4a9c6; }
+  </style>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" class="bg-start"/>
+      <stop offset="1" class="bg-end"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="4" y="4" width="120" height="120" rx="26" fill="url(#bg)"/>
+  <rect x="4.75" y="4.75" width="118.5" height="118.5" rx="25.25"
+        fill="none" class="rim" stroke-width="1.5"/>
+
+  <path d="M 64 30 V 68" fill="none" class="arrow"
+        stroke-width="8" stroke-linecap="round"/>
+  <path d="M 46 52 L 64 70 L 82 52" fill="none" class="arrow"
+        stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 32 78 V 94 Q 32 100 38 100 H 90 Q 96 100 96 94 V 78"
+        fill="none" class="tray" stroke-width="6" stroke-linecap="round"
+        stroke-linejoin="round"/>
+</svg>

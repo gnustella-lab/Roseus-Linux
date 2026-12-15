@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" role="img" aria-label="Monitor do Sistema">
+  <title>Monitor do Sistema</title>
+  <defs>
+    <linearGradient id="plum" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a0f16"/>
+      <stop offset="1" stop-color="#3a1d2d"/>
+    </linearGradient>
+    <linearGradient id="rose" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8e2f5a"/>
+      <stop offset="1" stop-color="#3a1d2d"/>
+    </linearGradient>
+  </defs>
+<rect x="2" y="2" width="44" height="44" rx="10.0" fill="url(#plum)" stroke="#8e2f5a" stroke-width="1.2"/><rect x="8.5" y="9.5" width="31" height="22.5" rx="3.2" fill="#f7f0f2"/><rect x="11" y="12" width="26" height="17.5" rx="1.8" fill="#1a0f16"/><path fill="none" d="M12.5 21.5h4.5l1.9-5.4 2.6 10.2 2.1-7.2 1.4 2.4h10.5" stroke="#e978a0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="21.8" y="32" width="4.4" height="6.2" fill="#8e2f5a"/><rect x="15.5" y="38.4" width="17" height="2.8" rx="1.4" fill="#e978a0"/>
+</svg>
