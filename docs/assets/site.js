@@ -1,10 +1,43 @@
-/* Roseus Linux 0.6.0: menu mobile, cópia de comandos e abertura de detalhes por âncora.
-   O conteúdo e a navegação funcionam sem JavaScript; os botões de copiar,
-   o menu recolhido e os detalhes por âncora são melhoria progressiva. */
+/* Roseus Linux 0.6.0: tema claro/escuro, menu mobile, cópia de comandos e
+   abertura de detalhes por âncora. O conteúdo e a navegação funcionam sem
+   JavaScript; o tema padrão é o escuro definido no HTML. */
 (function () {
   "use strict";
 
-  document.documentElement.classList.add("js");
+  var root = document.documentElement;
+  root.classList.add("js");
+
+  var STORAGE_KEY = "roseus-site-theme";
+  var themeButton = document.querySelector(".theme-toggle");
+
+  function currentTheme() {
+    return root.classList.contains("theme-light") ? "light" : "dark";
+  }
+
+  function applyTheme(theme, persist) {
+    var next = theme === "light" ? "light" : "dark";
+    root.classList.remove("theme-light", "theme-dark");
+    root.classList.add("theme-" + next);
+
+    if (themeButton) {
+      var label = next === "light" ? "Ativar tema escuro" : "Ativar tema claro";
+      themeButton.setAttribute("aria-label", label);
+      themeButton.setAttribute("title", label);
+    }
+
+    if (persist) {
+      try {
+        localStorage.setItem(STORAGE_KEY, next);
+      } catch (error) {}
+    }
+  }
+
+  if (themeButton) {
+    applyTheme(currentTheme(), false);
+    themeButton.addEventListener("click", function () {
+      applyTheme(currentTheme() === "dark" ? "light" : "dark", true);
+    });
+  }
 
   var toggle = document.querySelector(".nav-toggle");
   var menu = document.getElementById("menu");
@@ -13,6 +46,7 @@
     if (!toggle || !menu) return;
     toggle.setAttribute("aria-expanded", String(open));
     toggle.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
+    toggle.classList.toggle("is-open", open);
     menu.classList.toggle("is-open", open);
     if (!open && returnFocus) toggle.focus();
   }
@@ -49,9 +83,13 @@
     }
     if (!id) return;
     var target = document.getElementById(id);
-    if (target && target.tagName === "DETAILS") {
+    if (!target) return;
+    if (target.tagName === "DETAILS") {
       target.open = true;
+      return;
     }
+    var parent = target.closest("details");
+    if (parent) parent.open = true;
   }
 
   window.addEventListener("hashchange", openHashDetails);

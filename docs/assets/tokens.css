@@ -123,6 +123,8 @@
 
 /* Dark appearance (tokens oficiais do pack) */
 .theme-dark {
+  color-scheme: dark;
+
   --bg-window: #24262a;
   --bg-chrome: #232428;
   --bg-content: #212327;
@@ -157,6 +159,78 @@
   --tooltip-bg: #f2f3f5;
   --tooltip-text: #1d1d1f;
   --icon-muted: rgba(235, 235, 245, 0.6);
+
+  /* Aliases semânticos do site */
+  --site-bg: var(--roseus-ink);
+  --site-bg-raised: var(--bg-sidebar);
+  --site-surface: var(--bg-window);
+  --site-surface-2: var(--bg-hover);
+  --site-text: var(--text);
+  --site-muted: var(--text-2);
+  --site-border: var(--border);
+  --site-border-strong: var(--border-strong);
+  --site-accent: var(--roseus-rose);
+  --site-accent-ink: var(--roseus-ink);
+  --site-focus: var(--roseus-rose-soft);
+  --site-code-bg: var(--bg-sidebar);
+  --site-header-bg: var(--glass-strong);
+
+  color: var(--text);
+}
+
+/* Light appearance (tokens oficiais do pack) */
+.theme-light {
+  color-scheme: light;
+
+  --bg-window: #f2f3f5;
+  --bg-chrome: #eceef2;
+  --bg-content: #ffffff;
+  --bg-sidebar: #eceef2;
+  --bg-card: #ffffff;
+  --bg-field: #e9eaee;
+  --bg-elevated: #ffffff;
+  --bg-hover: #e5e7eb;
+  --bg-selected: #dadce0;
+  --bg-inverse: #1d1d1f;
+
+  --text: #1d1d1f;
+  --text-2: #6e6e73;
+  --text-3: #9a9aa1;
+  --text-4: #b9b9bf;
+  --text-inverse: #f5f5f7;
+
+  --separator: rgba(0, 0, 0, 0.075);
+  --border: rgba(0, 0, 0, 0.09);
+  --border-strong: rgba(0, 0, 0, 0.16);
+  --highlight: rgba(255, 255, 255, 0.78);
+  --overlay: rgba(0, 0, 0, 0.28);
+
+  --glass: rgba(247, 248, 250, 0.78);
+  --glass-strong: rgba(252, 252, 254, 0.92);
+  --float-bg: rgba(250, 250, 252, 0.9);
+  --win-bar: var(--bg-chrome);
+
+  --shadow-window: 0 26px 70px rgba(22, 18, 30, 0.28), 0 4px 18px rgba(22, 18, 30, 0.12);
+  --shadow-card: 0 8px 22px rgba(22, 18, 30, 0.08);
+  --shadow-pop: 0 14px 34px rgba(22, 18, 30, 0.18);
+  --tooltip-bg: #1d1d1f;
+  --tooltip-text: #ffffff;
+  --icon-muted: rgba(60, 60, 67, 0.6);
+
+  /* Aliases semânticos do site */
+  --site-bg: var(--roseus-paper);
+  --site-bg-raised: var(--bg-window);
+  --site-surface: var(--bg-content);
+  --site-surface-2: var(--bg-chrome);
+  --site-text: var(--text);
+  --site-muted: var(--text-2);
+  --site-border: var(--border);
+  --site-border-strong: var(--border-strong);
+  --site-accent: var(--roseus-rose-strong);
+  --site-accent-ink: var(--bg-content);
+  --site-focus: var(--roseus-rose-strong);
+  --site-code-bg: var(--bg-window);
+  --site-header-bg: var(--glass-strong);
 
   color: var(--text);
 }

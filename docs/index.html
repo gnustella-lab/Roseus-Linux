@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="theme-dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Roseus Linux 0.6.0 (Centifolia) · Linux para quem constrói</title>
   <meta name="description" content="Roseus Linux 0.6.0 Centifolia: Debian 13 trixie com Cinnamon, instalador próprio roseus-setup em Rust/GTK4, cinco apps próprios, toolchain pronta e ISO amd64 em duas partes.">
   <meta name="theme-color" content="#0e0e10">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="dark light">
   <link rel="canonical" href="https://roseus.stella404.tech/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
@@ -22,11 +22,24 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="apple-touch-icon" href="assets/roseus-icon.png">
   <link rel="preload" href="assets/fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      root.classList.add("js");
+      try {
+        var saved = localStorage.getItem("roseus-site-theme");
+        if (saved === "light" || saved === "dark") {
+          root.classList.remove("theme-dark", "theme-light");
+          root.classList.add("theme-" + saved);
+        }
+      } catch (error) {}
+    })();
+  </script>
   <link rel="stylesheet" href="assets/tokens.css">
   <link rel="stylesheet" href="assets/site.css">
   <script src="assets/site.js" defer></script>
 </head>
-<body class="theme-dark">
+<body>
   <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 
   <header class="site-header" id="topo">
@@ -34,20 +47,39 @@
       <a class="brand" href="#topo" aria-label="Roseus Linux, início">
         <span class="brand-r" aria-hidden="true">r</span>
         <span class="brand-name">Roseus Linux</span>
-        <span class="brand-version mono">0.6.0</span>
       </a>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu">
-        <span></span><span></span><span></span>
-      </button>
+
       <nav class="site-nav" id="menu" aria-label="Navegação principal">
-        <ul>
-          <li><a href="#novidades">Novidades</a></li>
+        <ul class="nav-list">
+          <li><a href="#manifesto">Manifesto</a></li>
           <li><a href="#apps">Apps</a></li>
           <li><a href="#instalar">Instalar</a></li>
+          <li><a href="#novidades">Novidades</a></li>
           <li><a href="#download">Download</a></li>
-          <li><a href="#documentacao">Documentação</a></li>
+          <li><a href="#documentacao">Docs</a></li>
         </ul>
       </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn theme-toggle" type="button" aria-label="Ativar tema claro" title="Ativar tema claro">
+          <svg class="icon icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <svg class="icon icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"></path>
+          </svg>
+        </button>
+        <a class="btn btn-small btn-primary header-cta" href="#download">Baixar 0.6.0</a>
+        <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Abrir menu">
+          <svg class="icon icon-menu" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+          <svg class="icon icon-close" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18"></path>
+          </svg>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -55,209 +87,458 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="wrap hero-grid">
         <div class="hero-copy">
-          <p class="kicker">Roseus Linux 0.6.0 · Centifolia</p>
-          <h1 id="hero-title"><span class="hero-line">Seu computador,</span> <span class="hero-line">tranquilo de novo.</span></h1>
-          <p class="hero-tagline">Linux para quem constrói.</p>
-          <p class="hero-lead">Debian 13 com Cinnamon, cinco apps próprios em Rust, instalador offline em português e toolchain pronta para programar.</p>
-          <div class="actions">
-            <a class="btn btn-primary" href="#download">Baixar Roseus 0.6.0</a>
-            <a class="btn btn-secondary" href="#apps">Conhecer os apps</a>
+          <p class="hero-kicker mono">Roseus Linux 0.6.0</p>
+          <h1 id="hero-title">Seu computador, <span class="accent">tranquilo</span> de novo.</h1>
+          <p class="hero-lead"><strong>Linux para quem constrói.</strong> Debian 13 trixie com Cinnamon, cinco apps próprios em Rust, instalador offline em português e inglês, e a toolchain pronta no primeiro login.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#download">Baixar a 0.6.0</a>
+            <a class="btn btn-secondary" href="#apps">Ver os apps</a>
           </div>
-          <p class="hero-selos">Debian 13 · Cinnamon · amd64 · grátis</p>
+          <p class="hero-meta mono">0.6.0 Centifolia · Debian 13 · amd64 · pt-BR</p>
         </div>
 
-        <figure class="hero-media">
-          <div class="desktop">
-            <div class="desktop-bar" aria-hidden="true">
-              <span class="desktop-brand"><span class="brand-r">r</span> Roseus Linux</span>
-              <span class="desktop-meta mono">0.6.0 · Centifolia</span>
+        <figure class="hero-visual">
+          <div class="desktop theme-dark">
+            <div class="desktop-panel">
+              <span class="panel-brand"><span class="brand-r" aria-hidden="true">r</span> Roseus Linux</span>
+              <span class="panel-mid mono">Sessão ao vivo</span>
+              <span class="panel-right mono">14:30</span>
             </div>
-            <div class="desktop-screen">
-              <img src="assets/roseus-wallpaper.png" width="1920" height="1080" alt="Papel de parede Roseus Seda: formas curvas em rosa, magenta e pêssego sobre fundo vinho, com uma flor de cinco pétalas no centro" fetchpriority="high" decoding="async">
-            </div>
-            <div class="desktop-dock" aria-hidden="true">
-              <img src="assets/apps/welcome.svg" width="32" height="32" alt="">
-              <img src="assets/apps/calculator.svg" width="32" height="32" alt="">
-              <img src="assets/apps/monitor.svg" width="32" height="32" alt="">
-              <img src="assets/apps/disk.svg" width="32" height="32" alt="">
-              <img src="assets/apps/setup.svg" width="32" height="32" alt="">
+            <div class="desktop-stage">
+              <img class="desktop-wallpaper" src="assets/roseus-wallpaper.png" width="1920" height="1080" alt="Papel de parede Roseus Seda em tons de rosa sobre fundo vinho" fetchpriority="high" decoding="async">
+              <div class="welcome-window" role="group" aria-label="Prévia do app Boas-vindas">
+                <div class="window-bar">
+                  <span class="window-title">Boas-vindas</span>
+                  <span class="window-app mono">roseus-welcome</span>
+                  <span class="window-controls" aria-hidden="true">
+                    <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M2 8h8"></path></svg>
+                    <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2.5" y="2.5" width="7" height="7" rx="1"></rect></svg>
+                    <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M3 3l6 6M9 3l-6 6"></path></svg>
+                  </span>
+                </div>
+                <div class="welcome-content">
+                  <aside class="welcome-side" aria-label="Seções do app Boas-vindas">
+                    <p class="welcome-side-brand"><span class="brand-r" aria-hidden="true">r</span>oseus</p>
+                    <ul class="welcome-nav">
+                      <li class="is-active">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9.5V20h14V9.5"></path></svg>
+                        Início
+                      </li>
+                      <li>
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20h8M12 16v4"></path></svg>
+                        Drivers
+                      </li>
+                      <li>
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
+                        Aplicativos
+                      </li>
+                      <li>
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"></rect><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M8 14h8"></path></svg>
+                        Atalhos
+                      </li>
+                      <li>
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>
+                        Sobre
+                      </li>
+                    </ul>
+                    <p class="welcome-side-version mono">v0.6.0</p>
+                  </aside>
+
+                  <div class="welcome-main">
+                    <p class="welcome-eyebrow mono">Roseus Linux · Edição Centifolia</p>
+                    <p class="welcome-wordmark"><span class="brand-r" aria-hidden="true">r</span>oseus</p>
+                    <p class="welcome-heading">Sua área de trabalho, pronta para usar.</p>
+                    <p class="welcome-sub">Debian 13 trixie com Cinnamon e kernel 6.12. Interface em português do Brasil, drivers detectados sem root e o conteúdo da distro descrito nas outras páginas.</p>
+                    <p class="welcome-meta mono">v0.6.0 · Centifolia · Sessão ao vivo · x86_64</p>
+                    <div class="welcome-actions">
+                      <span class="w-btn w-btn-primary">Instalar a Roseus</span>
+                      <span class="w-btn">Ver drivers</span>
+                    </div>
+                    <div class="welcome-group">
+                      <p class="welcome-group-title">Instalação</p>
+                      <p class="welcome-group-desc">Você está na sessão ao vivo: nada do que fizer aqui é mantido até instalar.</p>
+                      <div class="welcome-row">
+                        <div>
+                          <strong>Sessão ao vivo</strong>
+                          <p>A memória e os arquivos criados agora ficam apenas na RAM. Instale para manter seus dados, aplicativos e configurações.</p>
+                        </div>
+                        <span class="w-status">ao vivo</span>
+                      </div>
+                      <div class="welcome-row">
+                        <div>
+                          <strong>Instalar a Roseus no disco</strong>
+                          <p>Abre o instalador Roseus. A senha de administrador é pedida ao iniciar a instalação. O instalador pode apagar partições: faça backup antes.</p>
+                        </div>
+                        <span class="w-btn w-btn-primary">Instalar agora</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="desktop-dock" role="img" aria-label="Dock com os cinco apps Roseus: Boas-vindas, Calculadora, Monitor do Sistema, Uso de Disco e Instalador">
+                <span class="dock-item is-active"><img src="assets/apps/welcome.svg" width="32" height="32" alt=""></span>
+                <span class="dock-item"><img src="assets/apps/calculator.svg" width="32" height="32" alt=""></span>
+                <span class="dock-item"><img src="assets/apps/monitor.svg" width="32" height="32" alt=""></span>
+                <span class="dock-item"><img src="assets/apps/disk.svg" width="32" height="32" alt=""></span>
+                <span class="dock-item"><img src="assets/apps/setup.svg" width="32" height="32" alt=""></span>
+              </div>
             </div>
           </div>
-          <figcaption>Papel de parede Roseus Seda e os apps próprios, como vêm na 0.6.0.</figcaption>
+          <figcaption>Prévia da sessão ao vivo da Roseus 0.6.0: papel de parede Seda, o app Boas-vindas aberto e os cinco apps próprios no dock.</figcaption>
         </figure>
       </div>
     </section>
 
-    <section class="section" id="porque" aria-labelledby="porque-title">
-      <div class="wrap split">
-        <div class="split-intro">
-          <p class="kicker">Por que Roseus</p>
-          <h2 id="porque-title">Um sistema que sai do caminho</h2>
-          <p class="lead">A Roseus parte do Debian estável e do Cinnamon e cuida do que costuma tomar tempo: ambiente de desenvolvimento, aparência, apps do dia a dia e instalação.</p>
-          <p class="small">Feita para quem passa o dia no terminal, no editor e no navegador, e quer o resto funcionando sem surpresa.</p>
+    <section class="section" id="manifesto" aria-labelledby="manifesto-title">
+      <div class="wrap">
+        <div class="section-intro">
+          <p class="eyebrow mono">Manifesto</p>
+          <h2 id="manifesto-title">O computador pode ser calmo.</h2>
         </div>
 
-        <ol class="benefit-list">
-          <li class="benefit">
-            <span class="benefit-num mono" aria-hidden="true">01</span>
+        <div class="manifesto-top">
+          <p class="manifesto-statement">Feito para ficar pronto.</p>
+          <div class="manifesto-body">
+            <p>A Roseus parte do Debian 13 trixie e do Cinnamon. O trabalho pesado já vem feito: idioma pt_BR, teclado ABNT2, fuso de São Paulo, Flathub registrado e atualizações por um repositório APT assinado. Você abre a máquina e usa.</p>
+            <p>Os cinco apps da distro são escritos em Rust com GTK4 e libadwaita, e o instalador funciona offline a partir da própria mídia. Onde a escolha é nossa, Rust vem primeiro; o resto continua o Debian, sem fork de pacotes.</p>
+            <p>O tema Roseus, o papel de parede Seda e os ícones usam a mesma paleta do login ao terminal. Tudo fica no repositório sob licença MIT, do tema às listas de pacotes, para você mudar quando quiser.</p>
+          </div>
+        </div>
+
+        <ol class="principles">
+          <li class="principle">
+            <span class="principle-num mono" aria-hidden="true">01</span>
             <div>
-              <h3>Pronta para programar</h3>
-              <p>A toolchain completa já vem instalada: Rust 1.85, compiladores, runtimes, containers e virtualização. Abra o terminal e comece sem configurar ambiente.</p>
+              <h3>Padrões que funcionam</h3>
+              <p>Cinnamon, LightDM, pt_BR, ABNT2 e Flathub já configurados. A sessão abre pronta para usar, e um <code>apt upgrade</code> acompanha a versão instalada.</p>
             </div>
           </li>
-          <li class="benefit">
-            <span class="benefit-num mono" aria-hidden="true">02</span>
+          <li class="principle">
+            <span class="principle-num mono" aria-hidden="true">02</span>
             <div>
-              <h3>Apps próprios em Rust</h3>
-              <p>Os cinco programas da Roseus são feitos pela própria distro, em Rust com GTK4 e libadwaita. Eles substituem utilitários genéricos e seguem o mesmo desenho do sistema.</p>
+              <h3>Rust onde importa</h3>
+              <p>Boas-vindas, Monitor, Uso de Disco, Calculadora e Instalador são Rust 1.85 com GTK4 e libadwaita, na mesma versão da distro. As ferramentas básicas continuam as do Debian.</p>
             </div>
           </li>
-          <li class="benefit">
-            <span class="benefit-num mono" aria-hidden="true">03</span>
+          <li class="principle">
+            <span class="principle-num mono" aria-hidden="true">03</span>
             <div>
-              <h3>Visual calmo e coerente</h3>
-              <p>Tema Roseus no Cinnamon, GTK, janelas e terminal, papel de parede Seda, ícones próprios e o rosa como assinatura. A mesma paleta acompanha você da tela de login aos aplicativos.</p>
+              <h3>Toolchain na imagem</h3>
+              <p>Compiladores, runtimes, containers e virtualização estão na imagem. O terminal abre com o perfil Roseus e JetBrains Mono, sem configurar ambiente.</p>
             </div>
           </li>
-          <li class="benefit">
-            <span class="benefit-num mono" aria-hidden="true">04</span>
+          <li class="principle">
+            <span class="principle-num mono" aria-hidden="true">04</span>
             <div>
-              <h3>Pronta em português</h3>
-              <p>Idioma pt_BR, teclado ABNT2 e horário de São Paulo já configurados. A loja de aplicativos abre com o Flathub registrado, sem configurar nada.</p>
+              <h3>Liberdade para mudar</h3>
+              <p>Software livre sob licença MIT. Tema, ícones, apps e metapacotes vivem no repositório e derivam de scripts, sem fork de pacotes do Debian.</p>
             </div>
           </li>
         </ol>
       </div>
     </section>
 
-    <section class="section section-surface" id="apps" aria-labelledby="apps-title">
+    <section class="section section-alt" id="apps" aria-labelledby="apps-title">
       <div class="wrap">
         <div class="section-head">
           <div>
-            <p class="kicker">Os apps da Roseus</p>
+            <p class="eyebrow mono">Os apps da Roseus</p>
             <h2 id="apps-title">Cinco programas com a cara do sistema</h2>
           </div>
           <p class="section-note">Escritos em Rust com GTK4 e libadwaita, na mesma versão da distro. Cada um resolve uma tarefa do dia a dia sem sair do visual Roseus.</p>
         </div>
 
-        <ul class="app-list">
-          <li class="app-row">
-            <img class="app-icon" src="assets/apps/setup.svg" width="56" height="56" alt="" loading="lazy" decoding="async">
-            <div class="app-info">
-              <div class="app-title">
+        <div class="apps-lead">
+          <article class="app-feature">
+            <div class="app-head">
+              <img class="app-icon-lg" src="assets/apps/setup.svg" width="56" height="56" alt="" loading="lazy" decoding="async">
+              <div>
                 <h3>Instalador</h3>
-                <span class="app-id mono">roseus-setup</span>
+                <p class="app-id">roseus-setup</p>
               </div>
-              <p>Escolhe idioma, disco e conta em português ou inglês, com opção de criptografar o disco. Instala sem internet.</p>
             </div>
-          </li>
-          <li class="app-row">
-            <img class="app-icon" src="assets/apps/welcome.svg" width="56" height="56" alt="" loading="lazy" decoding="async">
-            <div class="app-info">
-              <div class="app-title">
+            <p>Abre em português ou inglês e conduz idioma, disco, conta e opções avançadas em oito etapas. Mostra o que será apagado antes de gravar, aceita ext4, btrfs, xfs, f2fs, swap, LUKS1 e LVM simplificado, e instala a partir do squashfs da mídia, sem internet.</p>
+            <p class="app-meta mono">Rust 1.85 · GTK4/libadwaita · offline</p>
+          </article>
+
+          <article class="app-feature">
+            <div class="app-head">
+              <img class="app-icon-lg" src="assets/apps/welcome.svg" width="56" height="56" alt="" loading="lazy" decoding="async">
+              <div>
                 <h3>Boas-vindas</h3>
-                <span class="app-id mono">roseus-welcome</span>
+                <p class="app-id">roseus-welcome</p>
               </div>
-              <p>Mostra o computador, os drivers encontrados, os atalhos e o que já vem instalado. Abre sozinho só na sessão do pendrive.</p>
             </div>
+            <p>Abre sozinho na sessão ao vivo e mostra o computador, os drivers detectados sem pedir senha, os atalhos do Cinnamon e o que já vem instalado. O botão Instalar a Roseus no disco abre o instalador só depois de confirmação; no sistema instalado, fica no menu e não reabre a cada login.</p>
+            <p class="app-meta mono">Rust 1.85 · GTK4/libadwaita · sessão live</p>
+          </article>
+        </div>
+
+        <ul class="apps-index">
+          <li class="app-row">
+            <img class="app-row-icon" src="assets/apps/monitor.svg" width="36" height="36" alt="" loading="lazy" decoding="async">
+            <div>
+              <h3>Monitor do Sistema</h3>
+              <p class="app-id">roseus-monitor</p>
+            </div>
+            <p class="app-desc">CPU por núcleo, memória e swap, rede, discos e processos com busca e encerrar, atualizando a cada dois segundos.</p>
           </li>
           <li class="app-row">
-            <img class="app-icon" src="assets/apps/monitor.svg" width="56" height="56" alt="" loading="lazy" decoding="async">
-            <div class="app-info">
-              <div class="app-title">
-                <h3>Monitor do Sistema</h3>
-                <span class="app-id mono">roseus-monitor</span>
-              </div>
-              <p>Acompanha CPU por núcleo, memória, rede, discos e processos, com busca e encerramento.</p>
+            <img class="app-row-icon" src="assets/apps/disk.svg" width="36" height="36" alt="" loading="lazy" decoding="async">
+            <div>
+              <h3>Uso de Disco</h3>
+              <p class="app-id">roseus-disk</p>
             </div>
+            <p class="app-desc">Ocupação de cada disco montado e as maiores pastas e arquivos da pasta escolhida, até quatro níveis, com varredura cancelável.</p>
           </li>
           <li class="app-row">
-            <img class="app-icon" src="assets/apps/disk.svg" width="56" height="56" alt="" loading="lazy" decoding="async">
-            <div class="app-info">
-              <div class="app-title">
-                <h3>Uso de Disco</h3>
-                <span class="app-id mono">roseus-disk</span>
-              </div>
-              <p>Mostra o que ocupa espaço em cada disco e nas pastas, até quatro níveis, com uma varredura que dá para cancelar.</p>
+            <img class="app-row-icon" src="assets/apps/calculator.svg" width="36" height="36" alt="" loading="lazy" decoding="async">
+            <div>
+              <h3>Calculadora</h3>
+              <p class="app-id">Roseus Calculator</p>
             </div>
-          </li>
-          <li class="app-row">
-            <img class="app-icon" src="assets/apps/calculator.svg" width="56" height="56" alt="" loading="lazy" decoding="async">
-            <div class="app-info">
-              <div class="app-title">
-                <h3>Calculadora</h3>
-                <span class="app-id mono">Roseus Calculator</span>
-              </div>
-              <p>Resolve expressões e funções científicas, guarda histórico e memória e usa precisão de 64 bits.</p>
-            </div>
+            <p class="app-desc">Expressões, funções científicas, histórico e memória, com ponto flutuante de 64 bits.</p>
           </li>
         </ul>
+        <p class="apps-note">Os cinco acompanham a versão da distro e a fonte vive em <a class="text-link" href="https://github.com/gnustella-lab/Roseus-Linux/tree/main/resources">resources/ no repositório</a>.</p>
       </div>
     </section>
 
-    <section class="section" id="instalar" aria-labelledby="instalar-title">
-      <div class="wrap">
-        <div class="section-head">
-          <div>
-            <p class="kicker">Instalar é simples</p>
-            <h2 id="instalar-title">Do pendrive ao desktop</h2>
-          </div>
-          <p class="section-note">Três passos, sem precisar de internet na hora de instalar. O sistema é descompactado direto da mídia.</p>
-        </div>
-
-        <ol class="step-list">
-          <li class="step">
-            <span class="step-num mono" aria-hidden="true">01</span>
-            <h3>Baixe e junte a ISO</h3>
-            <p>A ISO vem em duas partes. Baixe as duas e rode <code>sh join.sh</code> para juntar e conferir o <code>.sha256</code>. <a class="text-link" href="#download">Baixar a 0.6.0</a></p>
-          </li>
-          <li class="step">
-            <span class="step-num mono" aria-hidden="true">02</span>
-            <h3>Grave em um pendrive</h3>
-            <p>Use <code>dd</code>, balenaEtcher ou Rufus em modo DD. A ISO é híbrida e inicia em computadores com BIOS ou UEFI de 64 bits.</p>
-          </li>
-          <li class="step">
-            <span class="step-num mono" aria-hidden="true">03</span>
-            <h3>Inicie e siga o instalador</h3>
-            <p>Dê boot pelo pendrive. O <code>roseus-setup</code> abre em português, funciona offline e permite criptografar o disco. Na sessão do pendrive, o Boas-vindas abre sozinho e leva até ele.</p>
-          </li>
-        </ol>
-
-        <div class="install-extra">
-          <details class="disclosure">
-            <summary>Detalhes técnicos, requisitos e Secure Boot</summary>
-            <div class="disclosure-body two-col">
-              <div>
-                <h3>Requisitos e capacidades</h3>
-                <ul class="plain-list">
-                  <li>Computador amd64 com BIOS ou UEFI de 64 bits; sem suporte a UEFI 32 bits.</li>
-                  <li>Um disco que possa ser apagado por inteiro, ou partições existentes no modo manual. O redimensionamento automático ao lado de outro sistema não é oferecido; no modo manual, a raiz é formatada e a partição EFI é preservada.</li>
-                  <li>Instalação offline em oito etapas, de boas-vindas a fim ou erro: idioma e região, disco, opções avançadas, conta, resumo e confirmação, instalação.</li>
-                  <li>ext4, btrfs, xfs e f2fs; swap; LUKS1 na raiz; LVM simplificado com um PV, um VG e um LV; GRUB em BIOS ou UEFI com id <code>debian</code>.</li>
-                  <li>Janela mínima de 1024 × 600; o teste em QEMU usa 4 GB de RAM. Sessão live: usuário <code>roseus</code>, senha <code>live</code>.</li>
-                  <li>Log do instalador em <code>/var/log/roseus-setup.log</code> (root, <code>0600</code>), sem senhas.</li>
-                </ul>
-              </div>
-              <div>
-                <h3>Secure Boot</h3>
-                <p>A mídia live inicia com Secure Boot ligado, pela cadeia assinada da Debian. O sistema instalado não é suportado nesse modo: o instalador grava o GRUB comum com id <code>debian</code> e não configura MOK. O caminho recomendado é desativar o Secure Boot no firmware antes de instalar.</p>
-                <p><a class="text-link" href="https://github.com/gnustella-lab/Roseus-Linux/blob/main/docs/SECURE-BOOT.md">Procedimento avançado com MOK em docs/SECURE-BOOT.md</a></p>
-              </div>
+    <section class="section" id="desenvolvedores" aria-labelledby="dev-title">
+      <div class="wrap dev-grid">
+        <div class="dev-head">
+          <p class="eyebrow mono">Para quem programa</p>
+          <h2 id="dev-title">Pronta para programar</h2>
+          <p class="lead">A toolchain chega na imagem e o terminal abre com o perfil Roseus e JetBrains Mono. Você escolhe a linguagem; o ambiente base já está resolvido.</p>
+          <div class="dev-note">
+            <p>Os cinco apps da Roseus são Rust 1.85 com GTK4 0.10.3 e libadwaita 0.8.1. A fonte fica em <code>resources/</code>, com <code>--locked</code> quando o lock está versionado, e o <code>make release-check</code> valida versão e pacotes antes de taguear.</p>
+            <div class="link-row">
+              <a class="text-link" href="https://github.com/gnustella-lab/Roseus-Linux/blob/main/docs/BUILDING.md">Guia de build e testes</a>
+              <a class="text-link" href="https://github.com/gnustella-lab/Roseus-Linux/blob/main/docs/ARCHITECTURE.md">Arquitetura</a>
             </div>
-          </details>
+          </div>
+        </div>
 
-          <aside class="note-quiet" aria-label="Estado do instalador">
-            <p>A 0.6.0 estreia o instalador próprio. O instalador passou em 223 testes no CI; a matriz de QA em hardware real ainda está pendente. O estado atualizado e as limitações conhecidas ficam em <a class="text-link" href="https://github.com/gnustella-lab/Roseus-Linux/blob/main/docs/setup/STATUS.md">docs/setup/STATUS.md</a>.</p>
-          </aside>
+        <div class="toolchain" aria-label="Toolchain instalada">
+          <div class="tool-row">
+            <h3>Linguagens</h3>
+            <ul class="tool-items">
+              <li>Rust 1.85</li>
+              <li>GCC</li>
+              <li>Clang</li>
+              <li>LLVM</li>
+              <li>Python</li>
+              <li>Node.js</li>
+              <li>Go</li>
+              <li>Java</li>
+            </ul>
+          </div>
+          <div class="tool-row">
+            <h3>Build</h3>
+            <ul class="tool-items">
+              <li>CMake</li>
+              <li>Meson</li>
+            </ul>
+          </div>
+          <div class="tool-row">
+            <h3>Containers e virtualização</h3>
+            <ul class="tool-items">
+              <li>Docker</li>
+              <li>Podman</li>
+              <li>Buildah</li>
+              <li>Skopeo</li>
+              <li>QEMU</li>
+              <li>libvirt</li>
+            </ul>
+          </div>
+          <div class="tool-row">
+            <h3>Terminal</h3>
+            <ul class="tool-items">
+              <li>git</li>
+              <li>neovim</li>
+              <li>tmux</li>
+              <li>ripgrep</li>
+              <li>fd</li>
+              <li>fzf</li>
+              <li>btop</li>
+              <li>jq</li>
+            </ul>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="section section-surface" id="novidades" aria-labelledby="novidades-title">
+    <section class="section section-alt" id="instalar" aria-labelledby="instalar-title">
       <div class="wrap">
         <div class="section-head">
           <div>
-            <p class="kicker">Novidades</p>
+            <p class="eyebrow mono">Instalar</p>
+            <h2 id="instalar-title">Do download ao primeiro boot</h2>
+          </div>
+          <p class="section-note">A ISO é híbrida e inicia em BIOS e UEFI, inclusive a partir de um pendrive. A instalação não usa internet: o sistema é descompactado direto da mídia.</p>
+        </div>
+
+        <div class="install-grid">
+          <article class="install-card" id="download" aria-labelledby="pc-title">
+            <p class="card-index mono">01</p>
+            <h3 id="pc-title">PC x86-64</h3>
+            <p class="card-version mono">Roseus 0.6.0 · Centifolia · 14 de dezembro de 2026</p>
+            <p>A imagem <code>roseus-0.6.0-amd64.iso</code> é publicada em duas partes porque o GitHub limita cada arquivo a 2 GiB. Baixe as duas, junte com o <code>join.sh</code> e confira o <code>.sha256</code> antes de gravar.</p>
+
+            <ul class="file-list" aria-label="Arquivos da release v0.6.0">
+              <li>
+                <a class="file-link" href="https://github.com/gnustella-lab/Roseus-Linux/releases/download/v0.6.0/roseus-0.6.0-amd64.iso.part00">
+                  <span class="file-info">
+                    <span class="file-name mono">roseus-0.6.0-amd64.iso.part00</span>
+                    <span class="file-desc">Parte 00 da ISO</span>
+                  </span>
+                  <span class="file-action">Baixar</span>
+                </a>
+              </li>
+              <li>
+                <a class="file-link" href="https://github.com/gnustella-lab/Roseus-Linux/releases/download/v0.6.0/roseus-0.6.0-amd64.iso.part01">
+                  <span class="file-info">
+                    <span class="file-name mono">roseus-0.6.0-amd64.iso.part01</span>
+                    <span class="file-desc">Parte 01 da ISO</span>
+                  </span>
+                  <span class="file-action">Baixar</span>
+                </a>
+              </li>
+              <li>
+                <a class="file-link" href="https://github.com/gnustella-lab/Roseus-Linux/releases/download/v0.6.0/roseus-0.6.0-amd64.iso.sha256">
+                  <span class="file-info">
+                    <span class="file-name mono">roseus-0.6.0-amd64.iso.sha256</span>
+                    <span class="file-desc">Checksum SHA256 da ISO</span>
+                  </span>
+                  <span class="file-action">Baixar</span>
+                </a>
+              </li>
+            </ul>
+
+            <div class="card-actions">
+              <a class="btn btn-primary" href="https://github.com/gnustella-lab/Roseus-Linux/releases/tag/v0.6.0">Abrir a release v0.6.0</a>
+            </div>
+
+            <h4 class="card-label mono">Requisitos</h4>
+            <ul class="req-list">
+              <li>Computador amd64 com BIOS ou UEFI de 64 bits. UEFI 32 bits não é suportado.</li>
+              <li>Um disco que possa ser apagado por inteiro, ou partições existentes no modo manual. O redimensionamento automático ao lado de outro sistema não é oferecido.</li>
+              <li>O instalador pede no mínimo 1024 × 600 de tela. Faça backup antes: ele pode apagar partições.</li>
+            </ul>
+
+            <details class="disclosure" id="juntar">
+              <summary>Juntar e conferir a ISO</summary>
+              <div class="disclosure-body">
+                <p class="small-note">O <code>join.sh</code> e o <code>COMO-JUNTAR.txt</code> estão nos arquivos da release v0.6.0. O arquivo <code>.sha256</code> é a fonte da verdade; esta página não publica um hash fixo.</p>
+                <div class="join-cols">
+                  <div>
+                    <h4 class="disclosure-title">Linux e macOS</h4>
+                    <div class="code-block">
+                      <div class="code-head"><span class="mono">shell</span><button class="copy-btn" type="button" aria-label="Copiar comando">Copiar</button></div>
+                      <pre tabindex="0"><code>sh join.sh</code></pre>
+                    </div>
+                    <p class="small-note">O <code>join.sh</code> lê o nome do ISO no <code>.sha256</code>, junta as partes e roda <code>sha256sum -c</code>. Para juntar à mão:</p>
+                    <div class="code-block">
+                      <div class="code-head"><span class="mono">shell</span><button class="copy-btn" type="button" aria-label="Copiar comando">Copiar</button></div>
+                      <pre tabindex="0"><code>cat roseus-0.6.0-amd64.iso.part* &gt; roseus-0.6.0-amd64.iso
+sha256sum -c roseus-0.6.0-amd64.iso.sha256</code></pre>
+                    </div>
+                  </div>
+                  <div>
+                    <h4 class="disclosure-title">Windows</h4>
+                    <div class="code-block">
+                      <div class="code-head"><span class="mono">cmd</span><button class="copy-btn" type="button" aria-label="Copiar comando">Copiar</button></div>
+                      <pre tabindex="0"><code>copy /b roseus-0.6.0-amd64.iso.part00+roseus-0.6.0-amd64.iso.part01 roseus-0.6.0-amd64.iso</code></pre>
+                    </div>
+                    <p class="small-note">Confira o hash e compare com o arquivo <code>.sha256</code> da release:</p>
+                    <div class="code-block">
+                      <div class="code-head"><span class="mono">cmd</span><button class="copy-btn" type="button" aria-label="Copiar comando">Copiar</button></div>
+                      <pre tabindex="0"><code>certutil -hashfile roseus-0.6.0-amd64.iso SHA256</code></pre>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </article>
+
+          <article class="install-card" id="sessao-live" aria-labelledby="live-title">
+            <p class="card-index mono">02</p>
+            <h3 id="live-title">Sessão live</h3>
+            <p>Grave a mesma ISO em um pendrive, dê boot por ele e teste a Roseus sem instalar. Nada do que você fizer na sessão live fica salvo depois de reiniciar.</p>
+            <dl class="live-facts">
+              <div>
+                <dt>Usuário</dt>
+                <dd>roseus</dd>
+              </div>
+              <div>
+                <dt>Senha</dt>
+                <dd>live</dd>
+              </div>
+              <div>
+                <dt>sudo</dt>
+                <dd>sem senha</dd>
+              </div>
+            </dl>
+            <p>O Boas-vindas abre sozinho e leva até o instalador. Ele também está no menu de aplicativos como Install Roseus ou no terminal:</p>
+            <div class="code-block">
+              <div class="code-head"><span class="mono">terminal</span><button class="copy-btn" type="button" aria-label="Copiar comando">Copiar</button></div>
+              <pre tabindex="0"><code>roseus-setup</code></pre>
+            </div>
+            <p class="small-note">O log do instalador fica em <code>/var/log/roseus-setup.log</code>, legível só pelo root, e não registra senhas.</p>
+          </article>
+
+          <article class="install-card install-card--apt" id="repositorio" aria-labelledby="apt-title">
+            <div>
+              <p class="card-index mono">03</p>
+              <h3 id="apt-title">Repositório APT</h3>
+              <p>Em uma Roseus instalada, o repositório já vem configurado e assinado: um <code>apt upgrade</code> recebe as atualizações da distro sem baixar outra ISO. Para adicionar a Roseus a outro sistema Debian, use os comandos abaixo.</p>
+
+              <details class="disclosure">
+                <summary>Adicionar a outro Debian</summary>
+                <div class="disclosure-body">
+                  <div class="code-block">
+                    <div class="code-head"><span class="mono">Debian · shell</span><button class="copy-btn" type="button" aria-label="Copiar comando">Copiar</button></div>
+                    <pre tabindex="0"><code>sudo install -d -m 755 /etc/apt/keyrings
+sudo curl -fsSL https://roseus.stella404.tech/apt/roseus-archive-keyring.gpg \
+  -o /etc/apt/keyrings/roseus-archive-keyring.gpg
+
+echo 'deb [arch=amd64 signed-by=/etc/apt/keyrings/roseus-archive-keyring.gpg] https://roseus.stella404.tech/apt roseus main' \
+  | sudo tee /etc/apt/sources.list.d/roseus.list
+
+sudo apt update &amp;&amp; sudo apt install roseus-desktop</code></pre>
+                  </div>
+                  <h4 class="disclosure-title">Conferir a chave</h4>
+                  <p class="small-note">O <code>curl</code> da chave é o único passo sem assinatura. Confira a impressão digital antes de instalar:</p>
+                  <div class="code-block">
+                    <div class="code-head"><span class="mono">shell</span><button class="copy-btn" type="button" aria-label="Copiar comando">Copiar</button></div>
+                    <pre tabindex="0"><code>gpg --show-keys --with-fingerprint /etc/apt/keyrings/roseus-archive-keyring.gpg</code></pre>
+                  </div>
+                </div>
+              </details>
+            </div>
+
+            <div class="apt-key">
+              <p class="fingerprint-label mono">Impressão digital da chave</p>
+              <p class="fingerprint mono">5905 9ED0 B143 1161 7C52 D9BD 93C7 0133 829D D6B8</p>
+              <p class="small-note">Suite <code>roseus</code>, componente <code>main</code>, arquitetura <code>amd64</code>. A chave ed25519 é offline; o índice usa <code>Acquire-By-Hash</code> e <code>Valid-Until</code> de 14 dias para cobrir o cache de 10 minutos do GitHub Pages. A publicação é manual, com <code>reprepro</code> e <code>./scripts/repo-publish.sh</code>.</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="install-notes">
+          <p class="notice-line"><strong>Secure Boot.</strong> A mídia live inicia com Secure Boot ligado pela cadeia assinada da Debian. O sistema instalado grava o GRUB comum com id <code>debian</code> e não configura MOK; desative o Secure Boot no firmware antes de instalar. <a class="text-link" href="https://github.com/gnustella-lab/Roseus-Linux/blob/main/docs/SECURE-BOOT.md">docs/SECURE-BOOT.md</a></p>
+          <p class="notice-line"><strong>QA em hardware real.</strong> O instalador passou em 223 testes no CI; a instalação de ponta a ponta em QEMU e hardware real ainda está pendente. Limitações e estado em <a class="text-link" href="https://github.com/gnustella-lab/Roseus-Linux/blob/main/docs/setup/STATUS.md">docs/setup/STATUS.md</a>.</p>
+          <p class="notice-line"><strong>zsync.</strong> A 0.6.0 publica as duas partes, o <code>.sha256</code>, o <code>join.sh</code> e o <code>COMO-JUNTAR.txt</code>. Arquivos <code>.zsync</code> não são publicados nesta release; use as partes e confira o <code>.sha256</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="novidades" aria-labelledby="novidades-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow mono">Novidades</p>
             <h2 id="novidades-title">O que muda na 0.6.0</h2>
           </div>
           <p class="section-note">Centifolia é a versão do instalador próprio e dos cinco apps Roseus em Rust. O visual calmo da distro agora acompanha todas as telas.</p>
@@ -266,22 +547,26 @@
         <div class="news-grid">
           <article class="news-lead">
             <div class="news-head">
-              <img src="assets/apps/setup.svg" width="48" height="48" alt="" loading="lazy" decoding="async">
+              <img src="assets/apps/setup.svg" width="44" height="44" alt="" loading="lazy" decoding="async">
               <span class="news-label mono">Instalador próprio · roseus-setup</span>
             </div>
-            <h3>Instalar em português, sem internet</h3>
-            <p>O <code>roseus-setup</code> é o novo instalador da Roseus: fluxo guiado em oito etapas, em português ou inglês. Você escolhe disco, conta e opções avançadas, vê o que será apagado antes de confirmar e pode criptografar o disco ou escolher o sistema de arquivos.</p>
-            <p>Nada é baixado durante a instalação: o sistema vem do squashfs da mídia. O instalador antigo saiu de cena e não faz mais parte da imagem.</p>
+            <h3>Instalar sem internet, em português ou inglês</h3>
+            <p>O <code>roseus-setup</code> é o novo instalador da Roseus: oito telas que escolhem idioma, região, teclado, disco, conta e opções avançadas. Ele mostra o que será apagado antes de confirmar, aceita LUKS1, LVM, btrfs, ext4, xfs e f2fs, instala a partir da própria mídia e remove do sistema instalado os pacotes exclusivos da sessão live.</p>
+            <p>O resumo final mostra o disco, a conta e as opções escolhidas antes de qualquer gravação. O log fica em <code>/var/log/roseus-setup.log</code>, sem senhas.</p>
           </article>
 
-          <div class="news-side">
+          <div class="news-list">
             <article class="news-item">
               <h3>Cinco apps Roseus em Rust</h3>
-              <p>Boas-vindas, Monitor do Sistema, Uso de Disco, Calculadora e Instalador são feitos pela própria Roseus, em Rust com GTK4 e libadwaita, na mesma versão do sistema. O Boas-vindas deixa de abrir sozinho no sistema instalado, e os pacotes da sessão do pendrive são removidos.</p>
+              <p>Boas-vindas, Monitor do Sistema, Uso de Disco, Calculadora e Instalador são Rust com GTK4 e libadwaita, na mesma versão 0.6.0. No sistema instalado, o Boas-vindas não abre sozinho a cada login.</p>
             </article>
             <article class="news-item">
-              <h3>Identidade calma em todo o sistema</h3>
-              <p>Tema Roseus no Cinnamon, GTK e janelas, papel de parede Seda, ícones próprios e o rosa como assinatura. O terminal abre com o perfil Roseus e JetBrains Mono, e o instalador segue a mesma identidade visual.</p>
+              <h3>A mesma identidade em todas as telas</h3>
+              <p>O tema Roseus acompanha Cinnamon, GTK 3, GTK 4, janelas e o instalador. O terminal abre com o perfil Roseus e JetBrains Mono, o papel de parede é o Seda e os ícones são do tema da distro.</p>
+            </article>
+            <article class="news-item">
+              <h3>Adeus ao instalador antigo</h3>
+              <p>A imagem não carrega mais a configuração nem os slides do instalador anterior. O <code>roseus-setup</code> assume o primeiro boot com interface própria em Rust e GTK4, e trata disco, conta, senha e resumo antes de gravar.</p>
             </article>
           </div>
         </div>
@@ -293,155 +578,157 @@
       </div>
     </section>
 
-    <section class="section" id="download" aria-labelledby="download-title">
-      <div class="wrap">
-        <div class="download-panel">
-          <div class="download-copy">
-            <p class="kicker">Download</p>
-            <h2 id="download-title">Baixe a Roseus 0.6.0</h2>
-            <p class="lead">A imagem <code>roseus-0.6.0-amd64.iso</code> é híbrida e inicia em BIOS e UEFI. O GitHub limita arquivos a 2 GiB, por isso a ISO é publicada em duas partes.</p>
-            <p class="small">Debian 13 trixie · amd64 · Cinnamon · Centifolia · 14 de dezembro de 2026</p>
-            <div class="actions">
-              <a class="btn btn-primary" href="https://github.com/gnustella-lab/Roseus-Linux/releases/tag/v0.6.0">Abrir a release v0.6.0</a>
-              <a class="btn btn-secondary" href="#juntar">Juntar e conferir</a>
-            </div>
-          </div>
-
-          <div class="download-files">
-            <h3 class="files-title">Arquivos da release</h3>
-            <ul class="release-files" aria-label="Arquivos da release v0.6.0">
-              <li>
-                <a class="file-link" href="https://github.com/gnustella-lab/Roseus-Linux/releases/download/v0.6.0/roseus-0.6.0-amd64.iso.part00">
-                  <span class="file-name mono">roseus-0.6.0-amd64.iso.part00</span>
-                  <span class="file-desc">Parte 00 da ISO</span>
-                  <span class="file-action">Baixar</span>
-                </a>
-              </li>
-              <li>
-                <a class="file-link" href="https://github.com/gnustella-lab/Roseus-Linux/releases/download/v0.6.0/roseus-0.6.0-amd64.iso.part01">
-                  <span class="file-name mono">roseus-0.6.0-amd64.iso.part01</span>
-                  <span class="file-desc">Parte 01 da ISO</span>
-                  <span class="file-action">Baixar</span>
-                </a>
-              </li>
-              <li>
-                <a class="file-link" href="https://github.com/gnustella-lab/Roseus-Linux/releases/download/v0.6.0/roseus-0.6.0-amd64.iso.sha256">
-                  <span class="file-name mono">roseus-0.6.0-amd64.iso.sha256</span>
-                  <span class="file-desc">Checksum SHA256 da ISO</span>
-                  <span class="file-action">Baixar</span>
-                </a>
-              </li>
-            </ul>
-            <p class="small">O arquivo <code>.sha256</code> da release é a fonte da verdade. A página não publica um hash fixo, e o <code>join.sh</code> está nos assets da release.</p>
-          </div>
+    <section class="figures" id="numeros" aria-label="Roseus em números">
+      <div class="wrap figures-grid">
+        <div class="figure">
+          <span class="figure-num">5</span>
+          <span class="figure-label">apps próprios em Rust/GTK4</span>
         </div>
-
-        <details class="disclosure download-details" id="juntar">
-          <summary>Juntar e conferir a ISO</summary>
-          <div class="disclosure-body two-col">
-            <div>
-              <h3>Linux e macOS</h3>
-              <div class="code-block">
-                <div class="code-head"><span class="mono">shell</span><button class="copy-btn" type="button" aria-label="Copiar comando">Copiar</button></div>
-                <pre tabindex="0"><code>sh join.sh</code></pre>
-              </div>
-              <p class="small">O <code>join.sh</code> lê o nome do ISO dentro do <code>.sha256</code>, junta as partes e roda <code>sha256sum -c</code>. Para juntar à mão:</p>
-              <div class="code-block">
-                <div class="code-head"><span class="mono">shell</span><button class="copy-btn" type="button" aria-label="Copiar comando">Copiar</button></div>
-                <pre tabindex="0"><code>cat roseus-0.6.0-amd64.iso.part* &gt; roseus-0.6.0-amd64.iso
-sha256sum -c roseus-0.6.0-amd64.iso.sha256</code></pre>
-              </div>
-            </div>
-            <div>
-              <h3>Windows</h3>
-              <div class="code-block">
-                <div class="code-head"><span class="mono">cmd</span><button class="copy-btn" type="button" aria-label="Copiar comando">Copiar</button></div>
-                <pre tabindex="0"><code>copy /b roseus-0.6.0-amd64.iso.part00+roseus-0.6.0-amd64.iso.part01 roseus-0.6.0-amd64.iso</code></pre>
-              </div>
-              <p class="small">Confira o hash e compare com o arquivo <code>.sha256</code> da release:</p>
-              <div class="code-block">
-                <div class="code-head"><span class="mono">cmd</span><button class="copy-btn" type="button" aria-label="Copiar comando">Copiar</button></div>
-                <pre tabindex="0"><code>certutil -hashfile roseus-0.6.0-amd64.iso SHA256</code></pre>
-              </div>
-            </div>
-          </div>
-        </details>
-
-        <p class="small zsync-note">A 0.6.0 publica as partes, o <code>.sha256</code>, o <code>join.sh</code> e o <code>COMO-JUNTAR.txt</code>. Arquivos <code>.zsync</code> ainda não são publicados nesta release; use as partes e confira o <code>.sha256</code>, que continua sendo a verificação final da mídia gravada.</p>
+        <div class="figure">
+          <span class="figure-num">1</span>
+          <span class="figure-label">instalador próprio, o roseus-setup</span>
+        </div>
+        <div class="figure">
+          <span class="figure-num">0</span>
+          <span class="figure-label">internet necessária para instalar</span>
+        </div>
+        <div class="figure">
+          <span class="figure-num">2</span>
+          <span class="figure-label">partes da ISO 0.6.0</span>
+        </div>
+        <div class="figure">
+          <span class="figure-num">223</span>
+          <span class="figure-label">testes no CI do instalador</span>
+        </div>
       </div>
     </section>
 
-    <section class="section section-surface" id="documentacao" aria-labelledby="documentacao-title">
+    <section class="section" id="documentacao" aria-labelledby="docs-title">
       <div class="wrap">
         <div class="section-head">
           <div>
-            <p class="kicker">Documentação</p>
-            <h2 id="documentacao-title">Para quem quer os detalhes</h2>
+            <p class="eyebrow mono">Projeto aberto</p>
+            <h2 id="docs-title">Documentação e comunidade</h2>
           </div>
-          <p class="section-note">Código, decisões de arquitetura, guias de build e o registro de cada versão ficam no repositório, sob licença MIT.</p>
+          <p class="section-note">Código, decisões de arquitetura, guias de build e o registro de cada versão ficam no GitHub, sob licença MIT.</p>
         </div>
 
-        <ul class="doc-links">
-          <li><a href="https://github.com/gnustella-lab/Roseus-Linux/blob/main/README.md"><span class="doc-name">README</span><span class="doc-path mono">README.md</span></a></li>
-          <li><a href="https://github.com/gnustella-lab/Roseus-Linux/tree/main/docs"><span class="doc-name">Documentação</span><span class="doc-path mono">docs/</span></a></li>
-          <li><a href="https://github.com/gnustella-lab/Roseus-Linux/blob/main/docs/ARCHITECTURE.md"><span class="doc-name">Arquitetura</span><span class="doc-path mono">docs/ARCHITECTURE.md</span></a></li>
-          <li><a href="https://github.com/gnustella-lab/Roseus-Linux/blob/main/docs/BUILDING.md"><span class="doc-name">Build e testes</span><span class="doc-path mono">docs/BUILDING.md</span></a></li>
-          <li><a href="https://github.com/gnustella-lab/Roseus-Linux/blob/main/docs/CUSTOMIZING.md"><span class="doc-name">Customização</span><span class="doc-path mono">docs/CUSTOMIZING.md</span></a></li>
-          <li><a href="https://github.com/gnustella-lab/Roseus-Linux/blob/main/docs/SECURE-BOOT.md"><span class="doc-name">Secure Boot e MOK</span><span class="doc-path mono">docs/SECURE-BOOT.md</span></a></li>
-          <li><a href="https://github.com/gnustella-lab/Roseus-Linux/blob/main/docs/ROADMAP.md"><span class="doc-name">Roadmap</span><span class="doc-path mono">docs/ROADMAP.md</span></a></li>
-          <li><a href="https://github.com/gnustella-lab/Roseus-Linux/blob/main/CHANGELOG.md"><span class="doc-name">Changelog</span><span class="doc-path mono">CHANGELOG.md</span></a></li>
-          <li><a href="https://github.com/gnustella-lab/Roseus-Linux/blob/main/docs/NOVIDADES.md"><span class="doc-name">Novidades</span><span class="doc-path mono">docs/NOVIDADES.md</span></a></li>
-          <li><a href="https://github.com/gnustella-lab/Roseus-Linux/blob/main/docs/setup/STATUS.md"><span class="doc-name">Status do instalador</span><span class="doc-path mono">docs/setup/STATUS.md</span></a></li>
-          <li><a href="https://github.com/gnustella-lab/Roseus-Linux/blob/main/LICENSE"><span class="doc-name">Licença MIT</span><span class="doc-path mono">LICENSE</span></a></li>
-        </ul>
-
-        <details class="disclosure apt-details" id="repositorio">
-          <summary>Instalar/atualizar pelo repositório APT</summary>
-          <div class="disclosure-body">
-            <p>Em uma Roseus instalada, o repositório já vem configurado e assinado: um <code>apt upgrade</code> recebe as atualizações sem baixar outra ISO. Para adicionar a Roseus a outro sistema Debian:</p>
-            <div class="code-block">
-              <div class="code-head"><span class="mono">Debian · shell</span><button class="copy-btn" type="button" aria-label="Copiar comando">Copiar</button></div>
-              <pre tabindex="0"><code>sudo install -d -m 755 /etc/apt/keyrings
-sudo curl -fsSL https://roseus.stella404.tech/apt/roseus-archive-keyring.gpg \
-  -o /etc/apt/keyrings/roseus-archive-keyring.gpg
-
-echo 'deb [arch=amd64 signed-by=/etc/apt/keyrings/roseus-archive-keyring.gpg] https://roseus.stella404.tech/apt roseus main' \
-  | sudo tee /etc/apt/sources.list.d/roseus.list
-
-sudo apt update &amp;&amp; sudo apt install roseus-desktop</code></pre>
-            </div>
-
-            <h3>Conferir a chave</h3>
-            <p>O <code>curl</code> da chave é o único passo sem assinatura. Confira a impressão digital antes de instalar:</p>
-            <div class="code-block">
-              <div class="code-head"><span class="mono">shell</span><button class="copy-btn" type="button" aria-label="Copiar comando">Copiar</button></div>
-              <pre tabindex="0"><code>gpg --show-keys --with-fingerprint /etc/apt/keyrings/roseus-archive-keyring.gpg</code></pre>
-            </div>
-            <p class="fingerprint-label">Impressão digital da chave</p>
-            <p class="fingerprint mono">5905 9ED0 B143 1161 7C52 D9BD 93C7 0133 829D D6B8</p>
-            <p class="small">Repositório com suite <code>roseus</code>, componente <code>main</code> e arquitetura <code>amd64</code>. A chave ed25519 é offline; o índice usa <code>Acquire-By-Hash</code> e <code>Valid-Until</code> de 14 dias para cobrir o cache de 10 minutos do GitHub Pages. A publicação é manual pelo mantenedor com <code>reprepro</code> e <code>./scripts/repo-publish.sh</code>; a chave privada fica fora do repositório e do CI, e o repositório precisa ser publicado antes do anúncio de cada release porque o apt não rebaixa versões.</p>
+        <div class="doc-grid">
+          <div class="doc-group">
+            <h3 class="doc-heading">Projeto</h3>
+            <ul class="link-list">
+              <li>
+                <a href="https://github.com/gnustella-lab/Roseus-Linux">
+                  <span>GitHub</span>
+                  <span class="link-path">gnustella-lab/Roseus-Linux</span>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/gnustella-lab/Roseus-Linux/releases">
+                  <span>Releases</span>
+                  <span class="link-path">v0.6.0</span>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/gnustella-lab/Roseus-Linux/blob/main/README.md">
+                  <span>README</span>
+                  <span class="link-path">README.md</span>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/gnustella-lab/Roseus-Linux/tree/main/docs">
+                  <span>Documentação</span>
+                  <span class="link-path">docs/</span>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/gnustella-lab/Roseus-Linux/blob/main/docs/NOVIDADES.md">
+                  <span>Novidades</span>
+                  <span class="link-path">docs/NOVIDADES.md</span>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/gnustella-lab/Roseus-Linux/blob/main/CHANGELOG.md">
+                  <span>Changelog</span>
+                  <span class="link-path">CHANGELOG.md</span>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/gnustella-lab/Roseus-Linux/blob/main/LICENSE">
+                  <span>Licença MIT</span>
+                  <span class="link-path">LICENSE</span>
+                </a>
+              </li>
+            </ul>
           </div>
-        </details>
+
+          <div class="doc-group">
+            <h3 class="doc-heading">Para construir e customizar</h3>
+            <ul class="link-list">
+              <li>
+                <a href="https://github.com/gnustella-lab/Roseus-Linux/blob/main/docs/ROADMAP.md">
+                  <span>Roadmap</span>
+                  <span class="link-path">docs/ROADMAP.md</span>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/gnustella-lab/Roseus-Linux/blob/main/docs/ARCHITECTURE.md">
+                  <span>Arquitetura</span>
+                  <span class="link-path">docs/ARCHITECTURE.md</span>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/gnustella-lab/Roseus-Linux/blob/main/docs/CUSTOMIZING.md">
+                  <span>Customização</span>
+                  <span class="link-path">docs/CUSTOMIZING.md</span>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/gnustella-lab/Roseus-Linux/blob/main/docs/BUILDING.md">
+                  <span>Build</span>
+                  <span class="link-path">docs/BUILDING.md</span>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/gnustella-lab/Roseus-Linux/blob/main/docs/SECURE-BOOT.md">
+                  <span>Secure Boot</span>
+                  <span class="link-path">docs/SECURE-BOOT.md</span>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/gnustella-lab/Roseus-Linux/blob/main/docs/setup/STATUS.md">
+                  <span>Status do instalador</span>
+                  <span class="link-path">docs/setup/STATUS.md</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="wrap footer-grid">
-      <div class="footer-brand">
-        <a class="brand" href="#topo" aria-label="Roseus Linux, voltar ao início">
-          <span class="brand-r" aria-hidden="true">r</span>
-          <span class="brand-name">Roseus Linux</span>
-        </a>
-        <p class="small">Debian 13 trixie · Cinnamon · amd64 · Licença MIT</p>
+  <footer class="site-footer" id="rodape">
+    <div class="wrap footer-top">
+      <a class="footer-wordmark" href="#topo" aria-label="Roseus Linux, voltar ao início"><span class="brand-r" aria-hidden="true">r</span>oseus</a>
+      <div class="footer-info">
+        <p class="footer-line">0.6.0 · Centifolia · 2026-12-14</p>
+        <p class="footer-line">Debian 13 trixie · Cinnamon · amd64 · pt-BR</p>
       </div>
-      <nav class="footer-nav" aria-label="Atalhos do rodapé">
+    </div>
+    <div class="wrap footer-bottom">
+      <nav class="footer-nav" aria-label="Links do rodapé">
+        <a href="#manifesto">Manifesto</a>
+        <a href="#apps">Apps</a>
+        <a href="#instalar">Instalar</a>
+        <a href="#novidades">Novidades</a>
         <a href="#download">Download</a>
         <a href="#repositorio">Repositório APT</a>
         <a href="#documentacao">Documentação</a>
         <a href="https://github.com/gnustella-lab/Roseus-Linux">GitHub</a>
+        <a href="https://github.com/gnustella-lab/Roseus-Linux/releases/tag/v0.6.0">Releases</a>
       </nav>
-      <p class="footer-meta mono">0.6.0 · Centifolia · 2026-12-14</p>
+      <p class="footer-credit">Roseus Linux é software livre sob licença MIT, feita sobre o Debian 13 trixie sem fork de pacotes. Fontes Inter e JetBrains Mono sob SIL Open Font License (<a href="assets/fonts/LICENSE-Inter.txt">Inter</a>, <a href="assets/fonts/LICENSE-JetBrainsMono.txt">JetBrains Mono</a>); créditos dos ícones em <a href="assets/apps/NOTICE.md">assets/apps/NOTICE.md</a>.</p>
     </div>
   </footer>
 </body>
