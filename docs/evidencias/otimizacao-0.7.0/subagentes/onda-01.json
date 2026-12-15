@@ -1,0 +1,67 @@
+{
+  "wave": 1,
+  "title": "Integridade da entrega e do repositório (0.7.0)",
+  "completed": 10,
+  "results": [
+    {
+      "task": 1,
+      "status": "ok",
+      "evidence": "VERSION: \"0.7.0\" (cat VERSION). HEAD=3622868c7508ac6de1a9ec8ec6b1533b8367b963af2acbd9b5db42e30cc6ee2a. Tag v0.7.0: objeto anotado 80840545678540f76cc33d65d879daa0f54fbceb190c8b9c1fc53d0e4ea552bb, aponta para o commit 3622868 (\"Merge pull request #5 from gnustella-lab/feat/otimizacao-0.7.0\"), igual ao HEAD. `git merge-base --is-ancestor v0.7.0 main` → ANCESTOR_OK. CHANGELOG.md:7: \"## [0.7.0] - 2026-12-14\".",
+      "note": "VERSION 0.7.0 confirmado, tag v0.7.0 é ancestral de main (coincide com o HEAD atual) e CHANGELOG contém a seção [0.7.0]."
+    },
+    {
+      "task": 2,
+      "status": "ok",
+      "evidence": "Comando: gh release view v0.7.0 --json tagName,isDraft,isPrerelease,assets --jq '{tag: .tagName, draft: .isDraft, prerelease: .isPrerelease, count: (.assets|length), assets: [.assets[].name]}' em /home/linuxuser/Roseus-Linux. Saída (exitCode 0): {\"assets\":[\"COMO-JUNTAR.txt\",\"join.sh\",\"roseus-0.7.0-amd64.iso.part00\",\"roseus-0.7.0-amd64.iso.part01\",\"roseus-0.7.0-amd64.iso.sha256\"],\"count\":5,\"draft\":false,\"prerelease\":false,\"tag\":\"v0.7.0\"}",
+      "note": "A release v0.7.0 no GitHub tem exatamente 5 assets (part00, part01, .sha256, join.sh, COMO-JUNTAR.txt) e não é draft nem prerelease."
+    },
+    {
+      "task": 3,
+      "status": "ok",
+      "evidence": "gh pr view 5 --json state,mergedAt,mergeCommit,... -> state=MERGED, mergedAt=2026-12-15T07:34:10Z, mergeCommit.oid=3622868c7508ac6de1a9ec8ec6b1533b8367b963af2acbd9b5db42e30cc6ee2a, baseRefName=main; git branch --show-current=main; git rev-parse HEAD=3622868c7508ac6de1a9ec8ec6b1533b8367b963af2acbd9b5db42e30cc6ee2a; git log --merges: '3622868 Merge pull request #5 from gnustella-lab/feat/otimizacao-0.7.0'",
+      "note": "PR #5 está MERGED e o commit de merge 3622868 é exatamente o HEAD atual do branch main."
+    },
+    {
+      "task": 4,
+      "status": "ok",
+      "evidence": "cat VERSION -> 0.7.0; find . -maxdepth 4 -name Cargo.toml -not -path '*/target/*' | sort | xargs -r grep -H '^version' -> ./resources/calculator/Cargo.toml:version = \"0.7.0\", ./resources/disk/Cargo.toml:version = \"0.7.0\", ./resources/monitor/Cargo.toml:version = \"0.7.0\", ./resources/welcome/Cargo.toml:version = \"0.7.0\"; find resources/setup -name Cargo.toml -not -path '*/target/*' | sort | xargs -r grep -H '^version' -> resources/setup/crates/setup-engine/Cargo.toml:version = \"0.7.0\", setup-i18n:0.7.0, setup-ipc:0.7.0, setup-plan:0.7.0, setup-ui:0.7.0, setup-ui-kit:0.7.0",
+      "note": "VERSION e os 4 apps (em resources/, não na raiz) mais os 6 crates de resources/setup estão todos em 0.7.0."
+    },
+    {
+      "task": 5,
+      "status": "ok",
+      "evidence": "VERSION=0.7.0. `resources/welcome/src/system.rs:15` usa `env!(\"CARGO_PKG_VERSION\")` e o fixture/teste em `system.rs:823-836` espera `VERSION_ID=\"0.7.0\"` / `VERSION_CODENAME='Centifolia'`. Cargo.toml de welcome, calculator, monitor e disk todos com `version = \"0.7.0\"` (linha 3). READMEs: `resources/welcome/README.md:3` (\"Roseus Linux 0.7.0\"), `resources/calculator/README.md:3` (\"v0.7.0\"), `resources/monitor/README.md:3` (\"0.7.0\"), `resources/monitor/README.md:65` (\"identidade 0.7.0\"). `grep -rn '0\\.6\\.0' --include='README*' --include='*.md' --include='*.rs' --include='*.toml' --include='*.sh' .` não retornou nenhum README nem código-fonte — só CHANGELOG.md, docs de otimização/evidências e STATUS histórico. O README do disk não cita versão fixa (nenhum 0.6.0).",
+      "note": "Nenhum README de app nem system.rs ficou preso em 0.6.0; versões exibidas e fixtures estão em 0.7.0, coerentes com VERSION e Cargo.toml."
+    },
+    {
+      "task": 6,
+      "status": "ok",
+      "evidence": "wc -l docs/OTIMIZACAO-0.7.0.md docs/OTIMIZACAO-0.7.0-RESULTADOS.md docs/evidencias/otimizacao-0.7.0/qemu/RESUMO.md -> todos os 3 arquivos existem e retornaram contagem de linhas > 0 (saída: linhas não vazias); ls -l confirmou tamanhos > 0 bytes.",
+      "note": "Os três documentos existem, estão no branch main e não estão vazios."
+    },
+    {
+      "task": 7,
+      "status": "ok",
+      "evidence": "grep -nE '0\\.7\\.0|0\\.6\\.0' docs/index.html: 46 linhas, todas 0.7.0; nenhuma ocorrência de 0.6.0. Ex.: docs/index.html:391 href=\".../releases/download/v0.7.0/roseus-0.7.0-amd64.iso.part00\", :420 href=\".../releases/tag/v0.7.0\", :629 link-path v0.7.0.",
+      "note": "docs/index.html aponta consistentemente para release v0.7.0 e não contém referências a 0.6.0."
+    },
+    {
+      "task": 8,
+      "status": "ok",
+      "evidence": "ls docs/evidencias/otimizacao-0.7.0/qemu/*.txt | wc -l -> 20; presentes os 20 arquivos {bios,uefi}-{0.6,0.7}-r{1..5}.txt (mais RESUMO.md). Loop de verificação não reportou MISSING/NO_BENCH/SHORT. Exemplo docs/evidencias/otimizacao-0.7.0/qemu/bios-0.6-r1.txt contém '## script/benchmark.sh' e saídas (timestamp_utc, os=Roseus Linux 0.6.0, systemd_analyze, memtotal, sysctl, journal); grep -L -i 'benchmark' nos 20 txt não retornou nada.",
+      "note": "Confirmados 20 arquivos txt (bios/uefi x 0.6/0.7 x r1..r5), todos com bloco e saída do benchmark.sh."
+    },
+    {
+      "task": 9,
+      "status": "ok",
+      "evidence": "git status --porcelain=v1: saída vazia (working tree limpo); git rev-parse --abbrev-ref HEAD: main; git merge-base --is-ancestor 3622868 main: exit=0; git log -1 3622868: \"3622868c7508ac6de1a9ec8ec6b1533b8367b963af2acbd9b5db42e30cc6ee2a Merge pull request #5 from gnustella-lab/feat/otimizacao-0.7.0\" (pais db9d3719..., 6c614cc5...); HEAD = 3622868c7508ac6dead... (mesmo commit).",
+      "note": "Working tree limpo, branch main no commit HEAD 3622868, que é o merge do PR #5 e ancestral confirmado de main."
+    },
+    {
+      "task": 10,
+      "status": "ok",
+      "evidence": "docs/NOVIDADES.md:6 \"## 0.7.0 — 14 de dezembro de 2026\"; docs/NOVIDADES.md:8 \"**Em uma frase:** o Roseus ganhou memória comprimida...\"; `bash scripts/checks/novidades.sh` saiu com EXIT:0 — \"ok docs/NOVIDADES.md\", \"ok toda versao de CHANGELOG.md tem secao em docs/NOVIDADES.md (14 versoes)\", \"ok docs/NOVIDADES.md nao cita versao inexistente\", \"ok docs/NOVIDADES.md sem jargao proibido\", \"ok todas as 14 secoes tem \\\"Em uma frase\\\"\"",
+      "note": "Seção 0.7.0 presente com \"Em uma frase\" e o check de novidades passa integralmente (exit 0)."
+    }
+  ]
+}

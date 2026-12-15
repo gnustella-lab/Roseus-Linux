@@ -1,0 +1,67 @@
+{
+  "wave": 3,
+  "title": "Memória, zram, sysctl e journald",
+  "completed": 10,
+  "results": [
+    {
+      "task": 1,
+      "status": "ok",
+      "evidence": "Arquivo /home/linuxuser/Roseus-Linux/overlay/includes.chroot/etc/sysctl.d/90-roseus-performance.conf contém: vm.swappiness = 180, vm.page-cluster = 0, vm.vfs_cache_pressure = 50, vm.watermark_boost_factor = 0, vm.watermark_scale_factor = 125.",
+      "note": "Os 5 valores conferem exatamente com os esperados. Comentários indicam ajustes para swap em zram."
+    },
+    {
+      "task": 2,
+      "status": "ok",
+      "evidence": "/home/linuxuser/Roseus-Linux/resources/metapackages/roseus-desktop/packages — linha 59 contém `zram-tools` sem `#` (linha ativa). As linhas 56–58 são comentários explicativos sobre swap em zram. Nenhuma outra ocorrência de zram-tools no arquivo.",
+      "note": "Confirmado: resources/metapackages/roseus-desktop/packages contém zram-tools em linha ativa (linha 59), não comentada."
+    },
+    {
+      "task": 3,
+      "status": "ok",
+      "evidence": "Arquivo /home/linuxuser/Roseus-Linux/overlay/hooks/normal/9950-roseus-performance.hook.chroot, linhas 12-19: o hook usa `cat > /etc/default/zramswap <<'EOF'` e grava exatamente `ALGO=zstd` (linha 16), `PERCENT=50` (linha 17) e `PRIORITY=100` (linha 18), seguidos de `EOF`. O script usa `set -eu` e tem permissão de hook chroot. Verificação independente em scripts/checks/performance.sh linhas 62-64 confirma os mesmos três valores esperados (`ALGO=zstd`, `PERCENT=50`, `PRIORITY=100`).",
+      "note": "Confirmado: o hook 9950 escreve /etc/default/zramswap com ALGO=zstd, PERCENT=50 e PRIORITY=100. Sem ressalvas."
+    },
+    {
+      "task": 4,
+      "status": "ok",
+      "evidence": "Arquivo: /home/linuxuser/Roseus-Linux/overlay/hooks/normal/9950-roseus-performance.hook.chroot, linhas 36-42: sob `if [ -f /usr/lib/systemd/system/zramswap.service ]`, executa `mkdir -p /etc/systemd/system/multi-user.target.wants` e `ln -sf /usr/lib/systemd/system/zramswap.service /etc/systemd/system/multi-user.target.wants/zramswap.service`. Hook usa `set -eu` e cria /etc/systemd/system na linha 10. Commit recente do arquivo: 910f2e6 (\"perf: otimiza boot, memoria, instalador e apps para a 0.7.0\").",
+      "note": "Confirmado: o hook 9950 habilita zramswap.service em multi-user.target.wants com symlink absoluto para /usr/lib/systemd/system/zramswap.service, condicionado à existência da unit no chroot. A configuração /etc/default/zramswap (ALGO=zstd, PERCENT=50, PRIORITY=100) é gravada no mesmo hook (linhas 12-19). Nenhuma edição realizada."
+    },
+    {
+      "task": 5,
+      "status": "ok",
+      "evidence": "Arquivo /home/linuxuser/Roseus-Linux/overlay/includes.chroot/etc/systemd/journald.conf.d/10-roseus-performance.conf, seção [Journal]: Compress=yes, SystemMaxUse=64M, RuntimeMaxUse=32M, MaxRetentionSec=2week (além de RateLimitBurst=1000).",
+      "note": "As quatro diretivas solicitadas estão presentes e exatamente com os valores esperados: Compress=yes, SystemMaxUse=64M, RuntimeMaxUse=32M, MaxRetentionSec=2week."
+    },
+    {
+      "task": 6,
+      "status": "ok",
+      "evidence": "Arquivo /home/linuxuser/Roseus-Linux/docs/evidencias/otimizacao-0.7.0/qemu/bios-0.7-r1.txt: em \"## Memória e swap\": swaptotal=752416 kB; linha de swaps: \"/dev/zram0 partition 752416 7168 100\" (prioridade 100); e zram_comp_algorithm=lz4 lz4hc [zstd] deflate (zstd selecionado). O extra \"-- zram\" confirma zramswap.service ativo e swap de 734,8 MiB (770473984 bytes).",
+      "note": "Verificado: /dev/zram0 com prioridade 100, algoritmo zstd ativo ([zstd]) e swap total de 752416 kB, conforme a evidência."
+    },
+    {
+      "task": 7,
+      "status": "ok",
+      "evidence": "Todos os 5 arquivos analisados, em /home/linuxuser/Roseus-Linux/docs/evidencias/otimizacao-0.7.0/qemu/: bios-0.7-r1.txt, bios-0.7-r2.txt, bios-0.7-r3.txt, bios-0.7-r4.txt e bios-0.7-r5.txt. Cada um contém exatamente uma linha `vm.swappiness=180` (linha 36). Todos exibem presença de zram: dispositivo `/dev/zram0` (linha 29), parâmetros `zram_comp_algorithm=lz4 lz4hc [zstd] deflate` e `zram_disksize=770478080` (linhas 31-32), `zram_mm_stat` (linha 33), seção `-- zram` (linha 86) e `zramswap.service` carregado/habilitado com `ExecStart=/usr/sbin/zramswap start` concluído com status=0/SUCCESS (linhas 88-93).",
+      "note": "Auditoria somente leitura concluída; nenhum arquivo foi editado. Verificação feita via inspeção direta dos 5 arquivos."
+    },
+    {
+      "task": 8,
+      "status": "ok",
+      "evidence": "Índice verificado: /var/lib/apt/lists/debian.c3sl.ufpr.br_debian_dists_trixie_main_binary-amd64_Packages. O pacote \"Package: zram-tools\" existe na linha 1265426 (Version: 0.3.7-1, Architecture: all, Section: utils, Filename: pool/main/z/zram-tools/zram-tools_0.3.7-1_all.deb).",
+      "note": "Confirmado: zram-tools está presente no índice main do trixie."
+    },
+    {
+      "task": 9,
+      "status": "ok",
+      "evidence": "scripts/checks/performance.sh (lido integralmente) contém todas as verificações pedidas: (1) sysctl em overlay/includes.chroot/etc/sysctl.d/90-roseus-performance.conf — exige arquivo e confere vm.swappiness=180, vm.page-cluster=0, vm.vfs_cache_pressure=50, vm.watermark_boost_factor=0, vm.watermark_scale_factor=125; (2) journald em overlay/includes.chroot/etc/systemd/journald.conf.d/10-roseus-performance.conf — exige arquivo e confere Compress=yes, SystemMaxUse=64M, RuntimeMaxUse=32M, MaxRetentionSec=2week; (3) zram no metapacote resources/metapackages/roseus-desktop/packages — contem \"zram-tools\" e grep -qx 'zram-tools' (linha ativa, não comentada); (4) zram no hook overlay/hooks/normal/9950-roseus-performance.hook.chroot — valida sintaxe sh, permissão executável, ALGO=zstd, PERCENT=50, PRIORITY=100; (5) máscaras — loop conferindo NetworkManager-wait-online.service, systemd-udev-settle.service e cups-browsed.service no hook (confirmado no hook: linhas 29-31 sob systemctl mask); (6) zramswap.service — contem \"$HOOK\" \"zramswap.service\" e no hook há ln -sf para /etc/systemd/system/multi-user.target.wants/zramswap.service. Todos os arquivos-alvo existem e não estão vazios (ls confirmou). Observação: a checagem usa apenas grep de texto no hook para as máscaras/zramswap, sem validar a linha de comando exata (systemctl mask / ln -sf), mas os textos e comandos presentes no hook correspondem.",
+      "note": "performance.sh cobre sysctl, journald, zram no metapacote e hook, as três máscaras systemd e zramswap.service; arquivos referenciados existem e batem com as asserções."
+    },
+    {
+      "task": 10,
+      "status": "ok",
+      "evidence": "docs/OTIMIZACAO-0.7.0-RESULTADOS.md, seção \"Decisões de trade-off\", bullet \"**zram como swap primário**\": \"`PERCENT=50` e prioridade 100; o instalador continua podendo criar swap em partição/arquivo. O alerta do estudo Omarchy (zram cheio sem transbordo) permanece documentado: em máquinas com pouca RAM, escolher swap em disco/arquivo no instalador é a rede de segurança.\" Caminho absoluto: /home/linuxuser/Roseus-Linux/docs/OTIMIZACAO-0.7.0-RESULTADOS.md. Também referenciado na tabela de mudanças (#4, Memória) e no rollback (remover zram-tools do metapacote / hook).",
+      "note": "Verificado: o risco de zram sem transbordo/swap de fallback está explicitamente documentado como trade-off (zram como swap primário), inclusive com a mitigação (swap em disco/arquivo pelo instalador como rede de segurança em máquinas com pouca RAM). O documento também afirma que o instalador continua podendo criar swap em partição/arquivo. Nada a corrigir quanto a este item."
+    }
+  ]
+}

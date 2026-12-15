@@ -1,0 +1,67 @@
+{
+  "wave": 2,
+  "title": "Boot, imagem, GRUB e máscaras systemd",
+  "completed": 10,
+  "results": [
+    {
+      "task": 1,
+      "status": "ok",
+      "evidence": "/home/linuxuser/Roseus-Linux/auto/config, linhas 14–16: comentário \"# Squashfs permanece xz (padrão do live-build): o teste no CI com zstd nível 6 / # levou a ISO de 3,65 GB para 4,13 GB (+13%), o que passa das duas partes de / # 1,8 GiB usadas pela release; a compressão rápida fica no initramfs (zstd 3).\" A chamada `lb config noauto` (linhas 17–41) não contém `--chroot-squashfs-compression-type` nem `zstd`, mantendo o squashfs no padrão xz.",
+      "note": "Verificação somente leitura concluída: o squashfs está no padrão xz (sem opção zstd) e o comentário de reversão está presente, explicando o impacto de tamanho da ISO no CI."
+    },
+    {
+      "task": 2,
+      "status": "ok",
+      "evidence": "Arquivo /home/linuxuser/Roseus-Linux/overlay/includes.chroot/etc/default/grub.d/10-roseus.cfg contém, nas linhas 2, 7 e 8: GRUB_BACKGROUND=\"/boot/grub/roseus-wallpaper.png\", GRUB_TIMEOUT=1 e GRUB_RECORDFAIL_TIMEOUT=1. O wallpaper /home/linuxuser/Roseus-Linux/overlay/includes.chroot/boot/grub/roseus-wallpaper.png existe. `bash scripts/checks/performance.sh` retornou EXIT:0 com as três checagens \"ok\" para menu do GRUB em 1 s, recordfail em 1 s e fundo do GRUB preservado.",
+      "note": "Os três requisitos estão atendidos e validados pela checagem de performance. Nenhum arquivo foi modificado; observou-se apenas diretório não rastreado pré-existente em docs/evidencias/otimizacao-0.7.0/subagentes/."
+    },
+    {
+      "task": 3,
+      "status": "ok",
+      "evidence": "Arquivo /home/linuxuser/Roseus-Linux/overlay/hooks/normal/9950-roseus-performance.hook.chroot, linhas 28-34: loop `for unit in NetworkManager-wait-online.service systemd-udev-settle.service cups-browsed.service` executando `ln -sf /dev/null \"/etc/systemd/system/$unit\"`. Comentário nas linhas 21-27 confirma que o symlink para /dev/null é o formato de máscara do systemd.",
+      "note": "As 3 unidades (NetworkManager-wait-online.service, systemd-udev-settle.service e cups-browsed.service) são mascaradas via symlink forçado (-sf) para /dev/null em /etc/systemd/system/. Verificação estática por leitura; nada foi executado/alterado."
+    },
+    {
+      "task": 4,
+      "status": "ok",
+      "evidence": "1) Diretório overlay/includes.chroot/etc/initramfs-tools não existe (ausente tanto conf.d quanto o diretório pai); listagem de overlay/includes.chroot/etc contém apenas dconf, default, flatpak, lightdm, skel, sysctl.d, systemd, xdg. 2) `git ls-files` não retorna nenhum arquivo em overlay/includes.chroot/etc/initramfs-tools. 3) `find` no repositório só encontra ./resources/setup/crates/setup-engine/src/initramfs.rs (código do instalador, não override). 4) scripts/checks/performance.sh linhas 50-57 verificam `[ -e overlay/includes.chroot/etc/initramfs-tools/conf.d/99-roseus-fast.conf ]`: se existir, chama erro(\"initramfs: override de compressão voltou; medir antes de reintroduzir\"); senão ok(\"initramfs: padrão zstd nível 9 do trixie (sem override)\"). 5) grep por 99-roseus-fast/initramfs-tools\\/conf.d/COMPRESS= só encontra a própria checagem em performance.sh, sem outros overrides.",
+      "note": "Auditoria somente leitura concluída em main. Não há override de initramfs (nem o diretório overlay/includes.chroot/etc/initramfs-tools/conf.d nem 99-roseus-fast.conf) e a regressão está protegida pela checagem condicional em scripts/checks/performance.sh, que falha caso o arquivo 99-roseus-fast.conf reapareça. Nada foi editado."
+    },
+    {
+      "task": 5,
+      "status": "ok",
+      "evidence": "Arquivo: /home/linuxuser/Roseus-Linux/docs/evidencias/otimizacao-0.7.0/qemu/bios-0.7-r1.txt\n- zram ativo: linha 87 `enabled`; linhas 88-90 `zramswap.service` com `Loaded: loaded (...; enabled...)` e `Active: active (exited)`; linha 29 `/dev/zram0 partition 752416 ... 100`; linha 31 algoritmo `[zstd]`.\n- Unidades mascaradas: linha 19 `units_masked=12`. A seção `-- unidades mascaradas` (linhas 104-115) detalha apenas 3 unidades (`NetworkManager-wait-online.service`, `systemd-udev-settle.service`, `cups-browsed.service`), todas `Loaded: masked`. Portanto o total de 12 consta do resumo, mas só 3 são listadas nominalmente.\n- systemd_analyze presente: linha 15 `systemd_analyze=Startup finished in 4.828s (kernel) + 17.519s (userspace) = 22.348s` (também há saída de `systemd-analyze blame` nas linhas 70-85).",
+      "note": "Os três critérios estão sustentados pelo arquivo: zramswap.service ativo, units_masked=12 e systemd_analyze preenchido. Ressalva: a listagem nominal de unidades mascaradas contém somente 3 das 12 contabilizadas."
+    },
+    {
+      "task": 6,
+      "status": "ok",
+      "evidence": "Arquivo /home/linuxuser/Roseus-Linux/docs/evidencias/otimizacao-0.7.0/qemu/uefi-0.7-r1.txt: (1) zram ativo: seção \"extra\" mostra \"enabled\" e \"zramswap.service ... Active: active (exited) ... Finished zramswap.service\"; /dev/zram0 como swap partition 749348 kB, algoritmo zstd, zram_disksize=767336448; vm.swappiness=180, vm.page-cluster=0. (2) unidades mascaradas: units_masked=12 (units_failed=0, units_running=29); seção \"unidades mascaradas\" lista 3 exemplos (NetworkManager-wait-online.service, systemd-udev-settle.service, cups-browsed.service). (3) systemd_analyze presente: \"Startup finished in 4.376s (kernel) + 17.694s (userspace) = 22.070s\"; também systemd-analyze blame top 15.",
+      "note": "Auditoria somente leitura concluída. Observação: o resumo registra 12 unidades mascaradas, mas a evidência detalha apenas 3 delas em \"unidades mascaradas\"."
+    },
+    {
+      "task": 7,
+      "status": "ok",
+      "evidence": "Em `/home/linuxuser/Roseus-Linux/docs/evidencias/otimizacao-0.7.0/qemu/RESUMO.md`, a seção \"Leitura honesta\" afirma explicitamente: \"**Não comprovado:** ganho de tempo de boot.\" e acrescenta que \"não há evidência para anunciar boot mais rápido\", com medianas ligeiramente piores (BIOS +0,31 s; UEFI +0,59 s). A conclusão recomenda que \"a alegação de boot mais rápido deve ficar fora das notas\". O documento também cita BIOS e UEFI na \"Limite metodológico\" (\"O BIOS foi boot direto de kernel; o UEFI passou por OVMF → GRUB → kernel\") e na tabela/diferenças por modo (BIOS e UEFI).",
+      "note": "A conclusão é honesta quanto a não comprovar ganho de boot e cita BIOS e UEFI tanto na metodologia quanto nos resultados comparativos."
+    },
+    {
+      "task": 8,
+      "status": "ok",
+      "evidence": "docs/ROADMAP.md:20 — `- [x] Medição antes/depois em QEMU BIOS/UEFI (5 repetições por combinação, ISO 0.6.0 vs 0.7.0) com evidência em docs/evidencias/otimizacao-0.7.0/qemu/`; docs/ROADMAP.md:21 — `- [ ] Rodar o benchmark em hardware real (quando houver Roseus instalado)`. O texto introdutório (linhas 6–8) confirma que a ISO foi medida em QEMU BIOS/UEFI contra a 0.6.0 e que a validação em hardware real segue aberta.",
+      "note": "Confirmado na branch main: a medição QEMU BIOS/UEFI está marcada [x] e a validação em hardware real permanece [ ]. Observação: há outras pendências de hardware real/QEMU no roadmap (linhas 48–53 e 184), mas o critério específico desta tarefa está atendido."
+    },
+    {
+      "task": 9,
+      "status": "ok",
+      "evidence": "gh release view v0.7.0 (exit 0) retornou assets: COMO-JUNTAR.txt (510), join.sh (408), roseus-0.7.0-amd64.iso.part00 (1887436800 bytes), roseus-0.7.0-amd64.iso.part01 (1769996288 bytes), roseus-0.7.0-amd64.iso.sha256 (89 bytes).",
+      "note": "Confirmado na release v0.7.0 (\"Roseus Linux 0.7.0\", tag v0.7.0): a ISO é dividida em exatamente 2 partes, roseus-0.7.0-amd64.iso.part00 e roseus-0.7.0-amd64.iso.part01, e existe o arquivo de checksum roseus-0.7.0-amd64.iso.sha256. A release também traz COMO-JUNTAR.txt e join.sh para rejuntar as partes. Nenhuma edição feita; somente leitura."
+    },
+    {
+      "task": 10,
+      "status": "ok",
+      "evidence": "Diretório /home/linuxuser/Roseus-Linux/docs/evidencias/otimizacao-0.7.0/qemu contém exatamente 20 arquivos .txt: bios-0.6-r1..r5, bios-0.7-r1..r5, uefi-0.6-r1..r5 e uefi-0.7-r1..r5 (5 repetições por combinação). Todos têm 116–119 linhas (3.566–3.775 bytes), boot_id distinto e seções de benchmark/systemd-analyze/zram; nos arquivos 0.6 aparece `zram=ausente` e nos 0.7 aparece `/dev/zram0` ativo com prioridade 100. O RESUMO.md traz tabela com as quatro linhas esperadas: BIOS 0.6, BIOS 0.7, UEFI 0.6 e UEFI 0.7, com boot total, kernel, userspace, unidades mascaradas, zram, pacotes e métricas de monitor/disco.",
+      "note": "Auditoria somente leitura concluída sem inconsistências nos 20 TXT nem na tabela 0.6/0.7 para BIOS e UEFI do RESUMO.md."
+    }
+  ]
+}

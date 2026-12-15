@@ -45,8 +45,8 @@ ausência do `.deb` do `roseus-setup` 0.7.0, que o CI compila — ver
 - **zstd no squashfs (revertido)**: o CI mostrou que o nível 6 levava a ISO de
   3.657.433.088 para 4.131.831.808 bytes (+13,0%), virando 3 partes e quebrando
   o layout de 2 partes do workflow de release (o `COMO-JUNTAR.txt` gerado só
-  cobre 2 partes). Revertido para xz; a ISO final ficou em 3.674.210.304
-  bytes (+0,46%).
+  cobre 2 partes). Revertido para xz; após remover também o override de
+  initramfs, a ISO final ficou em 3.657.433.088 bytes (0,0% vs 0.6.0).
 - **initramfs em zstd nível 3 (revertido)**: o QEMU não mostrou ganho de boot e
   o initrd de teste ficou em 155,8 MB contra 147,0 MB da 0.6.0. Removido o
   override; o padrão zstd nível 9 do trixie fica. A checagem
@@ -101,11 +101,14 @@ Logs: `docs/evidencias/otimizacao-0.7.0/verificacao-estatica.txt`,
   contra a ISO 0.6.0 = **3.657.433.088 bytes** (soma das partes da release
   v0.6.0; artefato zip 3.652.886.592): +13,0% e 3 partes de 1,8 GiB em vez de
   2. O squashfs foi revertido para xz.
-- PR #5, run **49457626536** (versão final, squashfs xz) **verde**:
-  `unpack` 158 testes ok, `verify.sh` ok, ISO gerada e conferida com 2602
-  pacotes. Medição: ISO 0.7.0 = **3.674.210.304 bytes** (artefato zip
-  3.670.218.029) contra 3.657.433.088 da 0.6.0 = **+0,46%**, ainda em duas
-  partes de até 1,8 GiB (parte 00 = 1.887.436.800; parte 01 = 1.786.773.504).
+- PR #5, run **49457626536** (pré-Fase 3, squashfs xz e initramfs nível 3)
+  **verde**: `unpack` 158 testes ok, `verify.sh` ok, ISO gerada e conferida
+  com 2602 pacotes. ISO de 3.674.210.304 bytes; esta é a ISO usada no QEMU.
+- PR #5, run **49485473674** (commit final 6c614cc, initramfs revertido) e
+  main run **49489158960** **verdes**: ISO final = **3.657.433.088 bytes**
+  (0,0% vs 0.6.0), duas partes de 1,8 GiB (part00 = 1.887.436.800; part01 =
+  1.769.996.288). O run da tag **49492942160** publicou a release v0.7.0 com
+  esses dois assets.
 - PR #5, run **49461975684** (commit de docs sobre o código verde) **verde**:
   mais uma construção completa da ISO com 2602 pacotes, confirmando o estado
   do PR antes da Fase 3.
@@ -118,8 +121,9 @@ Logs: `docs/evidencias/otimizacao-0.7.0/verificacao-estatica.txt`,
 
 Método: QEMU com KVM, `-machine q35`, 1536 MiB, 2 vCPUs e disco ext4 para
 saída. O benchmark foi injetado no initramfs e disparado por timer 25 s após o
-boot. A ISO 0.6.0 veio das duas partes da release; a 0.7.0 veio do artefato do
-run 49457626536. Para o UEFI, a ISO modificada foi iniciada pelo OVMF/GRUB; no
+boot. A ISO 0.6.0 veio das duas partes da release; a 0.7.0 do QEMU veio do
+artefato do run 49457626536 (antes da reversão do initramfs); a ISO final da
+release ficou em 3.657.433.088 bytes. Para o UEFI, a ISO modificada foi iniciada pelo OVMF/GRUB; no
 BIOS, o kernel/initrd foi iniciado diretamente pelo QEMU. O `systemd-analyze`
 mede kernel + userspace (não firmware/GRUB).
 

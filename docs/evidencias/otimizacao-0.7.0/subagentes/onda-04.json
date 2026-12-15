@@ -1,0 +1,67 @@
+{
+  "wave": 4,
+  "title": "Apps Rust, instalador e perfis de build",
+  "completed": 10,
+  "results": [
+    {
+      "task": 1,
+      "status": "ok",
+      "evidence": "Arquivo /home/linuxuser/Roseus-Linux/resources/monitor/Cargo.toml, linhas 21-26:\n[profile.release]\nopt-level = \"s\"\nlto = true\ncodegen-units = 1\nstrip = true\npanic = \"abort\"",
+      "note": "Confirmado: resources/monitor/Cargo.toml contém o bloco [profile.release] exatamente com opt-level = \"s\", lto = true, codegen-units = 1, strip = true e panic = \"abort\". Nenhuma edição realizada."
+    },
+    {
+      "task": 2,
+      "status": "ok",
+      "evidence": "resources/disk/Cargo.toml contém, ao final do arquivo, o bloco completo:\n[profile.release]\nopt-level = \"s\"\nlto = true\ncodegen-units = 1\nstrip = true\npanic = \"abort\"\n\nO mesmo bloco foi confirmado em resources/calculator/Cargo.toml, resources/monitor/Cargo.toml, resources/setup/Cargo.toml e resources/welcome/Cargo.toml.",
+      "note": "Confirmado em modo somente leitura: o bloco [profile.release] de resources/disk/Cargo.toml está completo e é idêntico ao dos demais aplicativos Rust do repositório (calculator, monitor, setup e welcome)."
+    },
+    {
+      "task": 3,
+      "status": "ok",
+      "evidence": "Comparação usando /home/linuxuser/Roseus-Linux/docs/evidencias/otimizacao-0.7.0/qemu/bios-0.6-r1.txt e bios-0.7-r1.txt (seções \"## Apps próprios (tamanho e arranque de --version)\"):\n- roseus-monitor_binary_bytes: 1.140.104 -> 649.736 bytes; redução de 490.368 bytes (-43,01%).\n- roseus-disk_binary_bytes: 848.464 -> 473.608 bytes; redução de 374.856 bytes (-44,18%).\n- Verificação adicional: os 5 runs BIOS de cada versão (bios-0.6-r1..r5 e bios-0.7-r1..r5) repetem exatamente esses tamanhos; a tabela de docs/OTIMIZACAO-0.7.0-RESULTADOS.md (linhas 130-134) e docs/evidencias/otimizacao-0.7.0/qemu/RESUMO.md (linhas 16-17) confirmam os mesmos valores.\n- Causa documentada: adição do perfil [profile.release] (opt-level=\"s\", lto=true, codegen-units=1, strip=true, panic=\"abort\") em resources/monitor/Cargo.toml e resources/disk/Cargo.toml (docs/OTIMIZACAO-0.7.0-RESULTADOS.md, item 10 da tabela).\n- Tempo de --version no r1: monitor 35,92 -> 33,10 ms; disco 38,63 -> 40,57 ms. O ganho de tempo não é consistente entre as repetições (ruído), então só a redução de tamanho está comprovada.",
+      "note": "Tamanhos dos binários do Monitor e do Uso de Disco no QEMU BIOS 0.6 -> 0.7 conferem exatamente com os valores esperados; apenas a redução de tamanho é evidência robusta, não há prova de ganho de latência de --version."
+    },
+    {
+      "task": 4,
+      "status": "ok",
+      "evidence": "Confirmado em resources/welcome/src/pages/drivers.rs: build() registra a varredura em ctx.stack.connect_visible_child_name_notify(...), que chama trigger() somente quando visible_child_name() == \"drivers\" e a flag started ainda é false. O botão refresh também conecta start() via connect_clicked. Ao final de build(), há apenas `scrollable(&body).upcast()`, sem chamada incondicional de start(). (O spinner.start() inicial é apenas estado visual de carregamento.)",
+      "note": "A varredura é disparada sob demanda: na primeira transição para a página Drivers ou ao clicar em atualizar; não há start() incondicional no final de build()."
+    },
+    {
+      "task": 5,
+      "status": "ok",
+      "evidence": "Arquivo docs/evidencias/otimizacao-0.7.0/ci-green.txt: run 49451681318 — \"Gerar os .deb dos apps Rust: unpack 158 passed, setup-plan 22, setup-i18n 8, setup-ipc 9, setup-ui-kit 4, setup-ui 15, engine 158 (total do workspace 224+)\" e \"Verificar configuracao (verify.sh): ok\"; run 49457626536 (versão final, squashfs xz) — \"Gerar os .deb dos apps Rust: unpack 158 passed, 0 failed\" e \"Verificar configuracao (verify.sh): ok\". Ambos SUCCESS, com URLs dos runs listadas no arquivo.",
+      "note": "Confirmado: o arquivo registra testes de unpack (158 passed; no run 49457626536, 158 passed, 0 failed) e verificação ok (verify.sh) nos dois runs de CI, ambos SUCCESS."
+    },
+    {
+      "task": 6,
+      "status": "ok",
+      "evidence": "Arquivo /home/linuxuser/Roseus-Linux/resources/setup/crates/setup-engine/src/unpack.rs: (1) unpack_processors() usa available_parallelism().map(|n| n.get()).unwrap_or(1).clamp(1, 8) (linhas 21-26); (2) unpack_squashfs monta args com \"-f\", \"-no-progress\", \"-processors\", processors.as_str(), \"-d\", target_arg, squashfs_arg e chama run_streaming(UNSQUASHFS, &args, ...) (linhas 57-68); (3) teste #[test] fn processors_is_within_supported_range() { let processors = unpack_processors(); assert!((1..=8).contains(&processors), \"processors={processors}\"); } (linhas 190-194).",
+      "note": "Auditoria somente leitura concluída: os três itens solicitados estão presentes e conformes em resources/setup/crates/setup-engine/src/unpack.rs."
+    },
+    {
+      "task": 7,
+      "status": "ok",
+      "evidence": "git ls-files e grep nos locks: resources/calculator/Cargo.lock:514-515 roseus-calculator 0.7.0; resources/disk/Cargo.lock:595-596 roseus-disk 0.7.0; resources/monitor/Cargo.lock:542-543 roseus-monitor 0.7.0; resources/welcome/Cargo.lock:514-515 roseus-welcome 0.7.0. VERSION=0.7.0. Nenhum outro pacote roseus-* nesses locks.",
+      "note": "Confirmado: os Cargo.lock ficam em resources/, não na raiz; todos os quatro têm exatamente um pacote roseus-* na versão 0.7.0."
+    },
+    {
+      "task": 8,
+      "status": "ok",
+      "evidence": "git ls-files em overlay/packages.chroot retorna apenas overlay/packages.chroot/flectar-mail_0.1.0~beta.1_amd64.deb. git status --porcelain -- overlay/packages.chroot está vazio (sem .deb não rastreados ou modificados nessa pasta).",
+      "note": "Confirmado: nenhum .deb de apps Roseus versionado no git além do flectar-mail esperado."
+    },
+    {
+      "task": 9,
+      "status": "ok",
+      "evidence": "READMEs conferidos (grep por 0.6.0 e 0.7.0): /home/linuxuser/Roseus-Linux/resources/welcome/README.md:3 (\"Roseus Linux 0.7.0\"); /home/linuxuser/Roseus-Linux/resources/calculator/README.md:3 (\"Roseus Linux v0.7.0\"); /home/linuxuser/Roseus-Linux/resources/monitor/README.md:3 e :65 (\"0.7.0\"); /home/linuxuser/Roseus-Linux/resources/setup/crates/setup-i18n/README.md:5 (\"versão `0.7.0`\", coerente com Cargo.toml:3 version = \"0.7.0\"). Nenhuma ocorrência de \"0.6.0\" nos quatro READMEs. VERSION do repo = 0.7.0.",
+      "note": "Auditoria somente leitura concluída (4 chamadas). Os quatro READMEs estão atualizados para 0.7.0 e não há referência a 0.6.0. Observação: o README do setup-i18n fica em resources/setup/crates/setup-i18n/README.md, não em resources/setup-i18n (diretório inexistente). Nenhum ajuste necessário."
+    },
+    {
+      "task": 10,
+      "status": "ok",
+      "evidence": "Em /home/linuxuser/Roseus-Linux/resources/welcome/src/system.rs, o fixture de os_release_reads_quotes_and_ignores_comments (linhas 817-838) usa PRETTY_NAME=\"Roseus Linux 0.7.0 (Centifolia)\" (L822), VERSION_ID=\"0.7.0\" (L823) e VERSION_CODENAME='Centifolia' (L824), com asserts correspondentes em L830, L832 e L833, além de assert_eq!(os.version_line(), \"0.7.0 · Centifolia\") em L836. O valor confere com VERSION (0.7.0), resources/welcome/Cargo.toml (version = \"0.7.0\") e EDITION = \"Centifolia\" em system.rs:17; version_line usa o separador ' · ' para version_id e codename preenchidos (system.rs:56-63). Nenhuma inconsistência encontrada.",
+      "note": "Auditoria somente leitura; nenhum arquivo foi editado."
+    }
+  ]
+}

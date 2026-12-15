@@ -1,6 +1,6 @@
 # Roseus Linux 0.7.0 — Plano de otimização extrema (100 subagentes)
 
-Status: otimizações implementadas localmente; medição em QEMU/CI pendente (ver docs/OTIMIZACAO-0.7.0-RESULTADOS.md).
+Status: plano original executado; a 0.7.0 foi publicada. O QEMU/CI foi concluído em docs/OTIMIZACAO-0.7.0-RESULTADOS.md; a auditoria posterior de 100 subagentes está em docs/evidencias/otimizacao-0.7.0/subagentes/RESUMO-100-SESSOES.md. Este documento é histórico: os critérios de boot abaixo não foram comprovados e há achados abertos para uma futura 0.7.1.
 Data: 2026-12-14
 Repositório: /home/linuxuser/Roseus-Linux (versão alvo: 0.7.0; base 0.6.0)
 Estudo-base: /home/linuxuser/.Estudo Omarchy

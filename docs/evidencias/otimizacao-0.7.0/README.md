@@ -13,7 +13,9 @@ Esta pasta guarda a prova de execução da 0.7.0.
 - `qemu/`: 20 execuções reais (BIOS/UEFI × 0.6.0/0.7.0 × 5 repetições), com o
   benchmark rodando dentro da ISO e a saída integral de cada execução.
   `qemu/RESUMO.md` traz medianas, diferenças e leitura honesta.
-- `ci-green.txt`: runs verdes do PR #5 e a ISO final em duas partes.
+- `ci-green.txt`: runs verdes do PR #5, da main e da tag, e a ISO final em duas partes.
+- `subagentes/`: 10 ondas × 10 sessões (100 no total), com resultados JSON e `RESUMO-100-SESSOES.md`.
+- `HARDWARE-REAL-CHECKLIST.md`: roteiro e bloqueio da validação em hardware real.
 
 ## Como reproduzir a evidência de QEMU/ISO
 

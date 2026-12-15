@@ -8,7 +8,7 @@ O que muda para quem usa a distro. Para o registro técnico completo, veja o
 **Em uma frase:** o Roseus ganhou memória comprimida, apps menores e menos serviços de espera atrapalhando o boot.
 
 - O menu de escolha do sistema aparece por 1 segundo, a tela de início não espera mais pela rede e serviços que só atrasavam a partida ficam desligados.
-- A memória passa a usar uma área comprimida como apoio, então máquinas com pouca memória demoram menos para responder.
+- A memória pode usar uma área comprimida como apoio; o ganho depende da carga e deve ser medido em cada máquina.
 - O aplicativo de Boas-vindas não lê mais o hardware escondido ao abrir; essa leitura só acontece quando você entra na tela de Drivers.
 - O instalador copia o sistema usando vários núcleos ao mesmo tempo, e o Monitor do Sistema e o Uso de Disco ganharam programas menores.
 - Os registros do sistema ficam comprimidos e limitados para não ocupar disco sem parar.

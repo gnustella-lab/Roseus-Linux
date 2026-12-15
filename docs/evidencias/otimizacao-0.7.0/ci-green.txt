@@ -25,3 +25,25 @@ run 49457626536 (versão final, squashfs xz) — SUCCESS
 URLs:
   https://github.com/gnustella-lab/Roseus-Linux/actions/runs/49451681318
   https://github.com/gnustella-lab/Roseus-Linux/actions/runs/49457626536
+
+run 49461975684 (docs sobre o código verde) — SUCCESS
+  build completo da ISO, 2602 pacotes no manifesto.
+
+run 49485473674 (commit final 6c614cc, initramfs revertido) — SUCCESS
+  Gerar os .deb dos apps Rust: unpack 158 passed, 0 failed
+  Verificar configuracao (verify.sh): ok
+  ISO: dist/roseus-0.7.0-amd64.iso (3657433088 bytes)
+  pacotes no manifesto: 2602
+
+run 49489158960 (main após merge do PR #5) — SUCCESS
+  ISO: dist/roseus-0.7.0-amd64.iso (3657433088 bytes)
+  pacotes no manifesto: 2602
+
+run 49492942160 (tag v0.7.0, Publicar release) — SUCCESS
+  ISO: dist/roseus-0.7.0-amd64.iso (3657433088 bytes)
+  pacotes no manifesto: 2602
+  release v0.7.0 criada com 5 assets:
+    part00 = 1887436800 bytes
+    part01 = 1769996288 bytes
+    .sha256, join.sh, COMO-JUNTAR.txt
+  https://github.com/gnustella-lab/Roseus-Linux/releases/tag/v0.7.0
