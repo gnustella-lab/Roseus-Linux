@@ -1,4 +1,4 @@
-// roseus-welcome — aplicativo de boas-vindas da Roseus Linux 0.7.0.
+// roseus-welcome — aplicativo de boas-vindas da Roseus Linux 0.7.1.
 //
 // Janela GTK4/libadwaita com navegação responsiva: as abas ficam no cabeçalho
 // em telas largas e descem para uma barra inferior quando a janela estreita.

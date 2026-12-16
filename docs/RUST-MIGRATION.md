@@ -4,7 +4,7 @@ O que a distro usa hoje, o que dá para trocar por software Rust já existente,
 o que exigiria escrita própria, e o que **não** vale a pena. Cada linha tem o
 motivo.
 
-Última revisão: 0.7.0 (2026-12-14).
+Última revisão: 0.7.1 (2026-12-16).
 
 ## Contexto: por que não reescrevemos coreutils
 

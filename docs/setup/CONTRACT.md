@@ -66,7 +66,7 @@ Binários:
   `serde = "=1.0.219"`, `serde_json = "=1.0.140"`, `sha2 = "=0.10.8"` (se uma
   versão não resolver no trixie/1.85, ajustar no build script e registrar).
 - `rust-version = "1.85"` em todos os Cargo.toml; `edition = "2021"`;
-  versão do pacote = valor de `VERSION` (0.7.0 no momento).
+  versão do pacote = valor de `VERSION` (0.7.1 no momento).
 
 ## Tipos congelados — `setup-plan`
 

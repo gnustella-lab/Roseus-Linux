@@ -1,5 +1,17 @@
 # Roadmap
 
+## 0.7.1 — Centifolia (correção do instalador)
+
+Correção de armazenamento sobre a 0.7.0, com a versão alinhada em todo o
+projeto.
+
+- [x] Liberar o disco-alvo antes de apagar: desmontar filesystems, desligar swap (inclusive swapfile no alvo) e desativar holders LUKS/LVM/MD
+- [x] Recusar montagens do sistema/live, overmounts e montagens estrangeiras aninhadas antes de qualquer escrita
+- [x] Criar partições numa única chamada ao `sgdisk` e conferir `/sys/class/block` contra `sfdisk -J` após apagar, criar e redimensionar
+- [x] Erro detalhado com partições vistas/esperadas e bloqueios; orientação de reinício após alteração parcial
+- [x] Declarar `mdadm` nas dependências do `roseus-setup` e cobrir os cenários com testes de regressão
+- [ ] Validação em hardware real e matriz de QA do instalador seguem abertas (ver seção 0.7.0 abaixo)
+
 ## 0.7.0 — Centifolia (desempenho)
 
 Otimizações guiadas pelo estudo do Omarchy, com harness de medição e checagem

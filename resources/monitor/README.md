@@ -1,6 +1,6 @@
 # roseus-monitor
 
-Monitor de recursos da Roseus Linux 0.7.0, em Rust + GTK4/libadwaita.
+Monitor de recursos da Roseus Linux 0.7.1, em Rust + GTK4/libadwaita.
 Substitui o `gnome-system-monitor` no metapacote `roseus-desktop`.
 
 O binário continua sendo `roseus-monitor`, o id de aplicação é

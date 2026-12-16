@@ -3,6 +3,14 @@
 O que muda para quem usa a distro. Para o registro técnico completo, veja o
 [CHANGELOG](https://github.com/gnustella-lab/Roseus-Linux/blob/main/CHANGELOG.md).
 
+## 0.7.1 — 16 de dezembro de 2026
+
+**Em uma frase:** o instalador agora prepara o disco com segurança mesmo quando alguma partição ainda está em uso.
+
+- Ao escolher apagar o disco inteiro, o instalador desmonta e desativa o que ainda estiver usando o disco antes de gravar — inclusive uma partição aberta automaticamente na sessão ao vivo.
+- Se outro programa ou uma montagem sobreposta impedir a preparação, ele para antes de alterar o disco e mostra o que está bloqueando.
+- Depois de apagar, criar ou redimensionar partições, o instalador confere se o sistema passou a enxergar exatamente a nova organização antes de continuar.
+
 ## 0.7.0 — 14 de dezembro de 2026
 
 **Em uma frase:** o Roseus ganhou memória comprimida, apps menores e menos serviços de espera atrapalhando o boot.

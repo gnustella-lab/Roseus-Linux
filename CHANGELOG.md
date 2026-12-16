@@ -4,6 +4,34 @@ Todas as mudanças relevantes desta distribuição. O formato segue
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.7.1] - 2026-12-16
+
+### Roseus Linux 0.7.1 — Centifolia (correção do instalador)
+
+Correção de armazenamento no instalador Roseus sobre a 0.7.0.
+
+### Corrigido
+
+- **Apagar disco com partições em uso:** `disk::wipe_disk` agora libera o
+  disco-alvo antes do `sgdisk --zap-all`. Desmonta os sistemas de arquivos do
+  disco (mais profundos primeiro), desliga swaps ativas — inclusive swapfiles
+  dentro de partições do alvo — e desativa holders LUKS/LVM/MD de cima para
+  baixo, percorrendo também partições de holders (`md0p1`, `dm-0p1`). Montagens
+  do sistema/ambiente ao vivo, overmounts e montagens estrangeiras aninhadas
+  são recusados; qualquer uso restante aborta antes de escrever no disco.
+- **Tabela do kernel conferida:** as partições novas são criadas numa única
+  chamada ao `sgdisk` (uma escrita de tabela). Depois de apagar, criar ou
+  redimensionar, o motor compara `/sys/class/block` com o `sfdisk -J` e só
+  aceita falha do `partprobe` quando o kernel já reflete a tabela esperada,
+  com retry e erro detalhado indicando partições vistas, esperadas e o que
+  ainda está em uso.
+- **Dependência `mdadm`** declarada em `roseus-setup` para desativar holders
+  MD; documentação do motor e contrato atualizados.
+- **Testes de regressão** para desmontagem, holders, overmount, swapfile,
+  geometria divergente, erro transitório de leitura e retry.
+- Versão unificada 0.7.1 em `VERSION`, `Cargo.toml`/`Cargo.lock` de primeira
+  parte, documentação, site e metapacotes.
+
 ## [0.7.0] - 2026-12-14
 
 ### Roseus Linux 0.7.0 — Centifolia (desempenho)
