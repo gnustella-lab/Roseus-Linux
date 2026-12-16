@@ -191,9 +191,17 @@ pub fn cleanup_storage(mounted: &MountedTarget, log: &mut dyn FnMut(String))
 3. Valida senha LUKS (não vazia, sem `\n`/`\r`/`NUL`) antes de tocar no disco
    quando a raiz está criptografada. A senha nunca é registrada em log.
 4. **EraseDisk**: `disk::create_gpt_partitions(&plan.disk.path,
-   &plan.partitions)`, que valida as partições, chama `disk::wipe_disk`
-   internamente e cria a tabela GPT na ordem do plano, seguido de
-   `mounts::settle_udev()`. `disk::wipe_disk` não é chamado duas vezes.
+   &plan.partitions)`, que valida as partições e chama `disk::wipe_disk`
+   internamente. Antes de escrever, `wipe_disk` libera o alvo: desmonta os
+   sistemas de arquivos do disco (mais profundos primeiro), desliga swaps
+   ativas e desativa holders LUKS/LVM/MD de cima para baixo; montagens do
+   sistema/ambiente ao vivo são recusadas e qualquer uso restante aborta
+   sem apagar o disco. Depois do `sgdisk --zap-all`, confere que o kernel não
+   expõe mais partições antigas. As partições novas são criadas numa única
+   chamada ao `sgdisk` (uma escrita de tabela) e o resultado é conferido em
+   `/sys/class/block` contra o `sfdisk -J` antes de continuar; `partprobe` é
+   apenas o gatilho de releitura, e a falha dele não é ignorada se o kernel
+   ainda mostrar a tabela antiga. `disk::wipe_disk` não é chamado duas vezes.
    **Alongside/Manual**: usa os dispositivos existentes resolvidos e, se
    `plan.alongside_resize` for `Some`, chama
    `disk::resize_existing_partition(plan)` (erro claro aborta antes de

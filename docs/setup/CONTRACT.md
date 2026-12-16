@@ -290,7 +290,7 @@ O engine pode chamar ferramentas do sistema já presentes em `roseus-installer`:
   - `/usr/share/icons/hicolor/scalable/apps/roseus-setup.svg`
   - `/usr/share/roseus-setup/version` (marcador de versão)
   - docs/licença.
-  Depends mínimo: `libc6 (>= 2.34), libglib2.0-0t64 (>= 2.80), libgtk-4-1 (>= 4.10), libadwaita-1-0 (>= 1.4), pkexec, parted, gdisk, dosfstools, e2fsprogs, xfsprogs, btrfs-progs, f2fs-tools, cryptsetup, lvm2, squashfs-tools, rsync, util-linux, grub-common, grub2-common, grub-pc-bin, grub-efi-amd64-bin, efibootmgr, os-prober`.
+  Depends mínimo: `libc6 (>= 2.34), libglib2.0-0t64 (>= 2.80), libgtk-4-1 (>= 4.10), libadwaita-1-0 (>= 1.4), pkexec, parted, gdisk, dosfstools, e2fsprogs, xfsprogs, btrfs-progs, f2fs-tools, cryptsetup, lvm2, mdadm, squashfs-tools, rsync, util-linux, grub-common, grub2-common, grub-pc-bin, grub-efi-amd64-bin, efibootmgr, os-prober`.
 - `resources/metapackages/roseus-installer/recommends`: adicionar `roseus-setup`
   (junto de calamares até o cutover; na Onda 3 remover `calamares`).
 - `overlay/includes.chroot/usr/share/applications/install-roseus.desktop`: atualizar

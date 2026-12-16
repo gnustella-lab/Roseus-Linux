@@ -342,7 +342,7 @@ else
 		deps="$(printf '%s' "$deps_raw" | tr ',\n' '  ' | sed 's/  */ /g')"
 		faltam=""
 		for dep in pkexec parted gdisk dosfstools e2fsprogs xfsprogs btrfs-progs \
-			f2fs-tools cryptsetup lvm2 squashfs-tools rsync util-linux \
+			f2fs-tools cryptsetup lvm2 mdadm squashfs-tools rsync util-linux \
 			grub-common grub2-common grub-pc-bin grub-efi-amd64-bin \
 			efibootmgr os-prober
 		do
