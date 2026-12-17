@@ -1,4 +1,4 @@
-name: calculator-qa
+﻿name: calculator-qa
 
 # QA de runtime da Calculadora Roseus em Debian trixie, sem GPU fisica:
 # instala o .deb montado por build-calculator-deb.sh e exercita as duas UIs
@@ -115,7 +115,7 @@ jobs:
           vulkaninfo --summary > qa-out-vulkaninfo.txt 2>&1 || true
           mkdir -p qa-out
           mv qa-out-vulkaninfo.txt qa-out/vulkaninfo.txt
-          ./scripts/qa-calculator-x11.sh qa-out
+          bash ./scripts/qa-calculator-x11.sh qa-out
 
       - name: Publicar artefatos do QA (screenshots, capturas, logs)
         uses: actions/upload-artifact@v4
@@ -124,3 +124,4 @@ jobs:
           name: calculator-qa
           path: qa-out
           if-no-files-found: warn
+
