@@ -1,9 +1,9 @@
 # Evidências — UI de vidro da calculadora (rust-glass)
 
-Data: 2026-12-17. Estas são as verificações possíveis no host de
-desenvolvimento (Windows 11) durante a implementação do piloto. O que depende
-de Debian trixie, X11/Cinnamon, Vulkan Linux, QEMU ou Orca está listado no
-fim como **pendente** — não foi executado aqui.
+Data: 2026-12-17. Verificações no host de desenvolvimento (Windows 11), nas
+seções 1–4, e no CI do GitHub em containers **Debian trixie** (seção 5). O que
+depende de Cinnamon/hardware real, GPU Vulkan física, boot do ISO em QEMU ou
+Orca está listado no fim como **pendente**.
 
 ## Ambiente
 
@@ -125,25 +125,75 @@ fechado e o modal Sobre.
   janela GTK.`, abriu a janela real `Calculadora` e ficou aguardando (no
   Windows `run_gtk` espera o filho; no Unix é `exec`).
 - Isto valida tipos, API gtk4-rs/libadwaita-rs, link e execução da UI GTK
-  contra GTK 4.24.2/libadwaita 1.10 no Windows. **Não** substitui o build em
-  Debian trixie (GTK 4.18/libadwaita 1.7, headers diferentes) nem a sessão
-  X11/Cinnamon; por isso os itens abaixo continuam pendentes.
+  contra GTK 4.24.2/libadwaita 1.10 no Windows. O build em Debian trixie
+  (GTK 4.18/libadwaita 1.7) e a execução X11 foram feitos no CI — seção 5.
 
-## Pendente (rodar em Debian trixie/CI/hardware)
+## 5. CI no GitHub Actions (Debian trixie)
 
-- `make calculator` (com `ROSEUS_CALCULATOR_GLASS_TOOLCHAIN`), `make verify`,
-  `make release-check` em trixie, incluindo `dpkg-deb` do `.deb` e as
-  checagens novas de `scripts/checks/calculator.sh` sobre o pacote montado.
-  (Este host é Windows sem admin, sem WSL/Docker/QEMU e com 4 GB de RAM; não
-  há como rodar um Debian trixie real aqui.)
-- Workflow `build-iso.yml` com a instalação da toolchain 1.90.0 pinada e o
-  cache de `resources/calculator-glass/target`.
-- Sessão X11/Cinnamon real: janela de vidro no hardware, ícone na barra de
-  tarefas (WM_CLASS via `argv[0] = roseus-calculator`), tooltips, menu aberto
-  e clique fora fechando, teclado ABNT2, F1, `Ctrl+H`/`Ctrl+C`/`Ctrl+Q`.
-- GPU Linux com Vulkan (Intel/AMD/NVIDIA proprietária) e VM/QEMU sem GPU com
-  lavapipe: `--probe-gpu` deve sair 42, o `auto` deve abrir o GTK e
-  `--ui=glass` deve abrir o vidro lento com adapter de CPU.
-- Orca (acessibilidade) sobre os botões/teclas e o modal.
-- Medição de tempo de abertura e uso de GPU com `RUST_GLASS_TRACE` no ISO
-  final; tamanho do `.deb`/ISO antes e depois.
+PR: <https://github.com/gnustella-lab/Roseus-Linux/pull/6> (branch
+`feat/calculator-glass`, commit final de código `43e2ed7`).
+
+- **`build-iso.yml`** — run final
+  <https://github.com/gnustella-lab/Roseus-Linux/actions/runs/49980966146>
+  (sucesso; e o run anterior `49979598791` também passou):
+  - instalação da toolchain Rust 1.90.0 pinada (sha256) em `/opt/rust-1.90.0`;
+  - “Gerar os .deb dos apps Rust”: `build-welcome-deb.sh` → o novo
+    `build-calculator-deb.sh` compilou o workspace GTK/launcher em Rust 1.85
+    (28 `calc-core` + 9 launcher, 0 falhas), a UI de vidro em Rust 1.90
+    (12 testes, 0 falhas) e montou `roseus-calculator_1:0.7.1_amd64.deb`
+    (3 binários, symlinks, `Depends: libvulkan1 mesa-vulkan-drivers`, licenças
+    MIT/Apache do vendor, marcador de versão);
+  - “Conferir o .deb do calculator”: os três binários presentes e executáveis;
+  - “Verificar configuracao” (`bash scripts/verify.sh`): passou por completo,
+    incluindo `== scripts/checks/calculator.sh ==` (fontes, manifests/versões
+    1.85/1.90, vendor pinado `v0.4.0`, patch F1, `upstream.sha256` 49 arquivos
+    só com os 3 declarados divergindo, protocolo READY/42, UI GTK sobre
+    `calc-core` e `.deb` com licenças/marcador/Depends) e `verificacao
+    concluida`;
+  - “Gerar ISO” e “Conferir o conteudo da imagem”: ISO e squashfs conferidos;
+    artefatos publicados (o passo de release fica pulado fora de tag).
+- **`calculator-qa.yml`** — run
+  <https://github.com/gnustella-lab/Roseus-Linux/actions/runs/49980966048>
+  (sucesso; artefato `calculator-qa`):
+  - compilou o `.deb` pelas duas toolchains (`sha256 2d25aa2b…7999e`),
+    `dpkg -i` no container trixie e conferiu `--version`, `--solve "2+3*4"`=14
+    e `--gcalccmd` (`2^10`=1024);
+  - `vulkaninfo`: instância Vulkan 1.4.309; `VK_ICD_FILENAMES` forçado ao
+    lavapipe (`llvmpipe (LLVM 19.1.7, 256 bits) (Vulkan, Cpu)`);
+  - `--probe-gpu` → saída **42** com “apenas adapter de CPU: llvmpipe…”;
+  - UI GTK direta em `Xvfb`: janela `0x200004 "Calculadora"` 1000×540, teclado
+    via `xdotool` (`2+3*4` + Enter) e `Ctrl+C` → clipboard **14**
+    (`gtk-fallback.png`);
+  - launcher `auto` com lavapipe: stderr avisa o fallback e `/proc/PID/exe`
+    vira `roseus-calculator-gtk` (`auto-fallback.png`);
+  - launcher `--ui=glass`: `/proc/PID/exe` é `roseus-calculator-glass`,
+    janela de vidro abre sobre lavapipe, teclado (`7*6` + Enter) e `Ctrl+C` →
+    clipboard **42**, com o toast “Resultado copiado”
+    (`glass-result-lavapipe.png`);
+  - `--capture` headless sobre lavapipe gerou os quatro BMPs (`principal-1000x540`,
+    `principal-900x500`, `historico-oculto-1000x540`, `sobre-1000x540`), os
+    mesmos estados das capturas do Windows.
+
+Screenshots e capturas do CI estão em `ci/`:
+`ci-gtk-fallback.png`, `ci-auto-fallback.png`, `ci-glass-result-lavapipe.png`
+e `ci-lavapipe-*.png` (BMPs convertidos para PNG). Logs: o artefato
+`calculator-qa` guarda `probe.err`, `gtk-clipboard.txt` (`14`),
+`glass-clipboard.txt` (`42`), `gtk-window.txt`, `auto.err`, `vulkaninfo.txt`
+e `captures/*.bmp`.
+
+## Pendente (hardware/sessão real; não coberto pelo runner hospedado)
+
+- Sessão Cinnamon/Muffin real em hardware: janela de vidro com compositor,
+  ícone na barra de tarefas (WM_CLASS via `argv[0] = roseus-calculator`),
+  tooltips, menu abrindo e fechando com clique fora, ABNT2, F1,
+  `Ctrl+H`/`Ctrl+C`/`Ctrl+Q` (o CI usa Xvfb sem gerenciador de janelas).
+- GPU Linux com Vulkan em hardware real (Intel/AMD/NVIDIA proprietária) e
+  medição de abertura/GPU com `RUST_GLASS_TRACE` no hardware; o runner do
+  GitHub não tem GPU (o CI provou lavapipe/CPU e o fallback).
+- Boot do ISO gerado em QEMU (`make test`)/instalação com `roseus-setup` no
+  hardware: o CI constrói a ISO e confere o squashfs, mas não dá boot nela.
+- Orca sobre a árvore de acessibilidade no desktop real (no container do QA
+  não há `org.a11y.Bus`, o GTK avisa e roda sem acessibilidade).
+- `make release-check` completo num host trixie de desenvolvimento (o CI rodou
+  o build dos apps, o verify e a ISO; o alvo `make release-check` em si não
+  foi o comando usado).
