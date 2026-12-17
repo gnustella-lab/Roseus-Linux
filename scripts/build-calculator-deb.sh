@@ -89,7 +89,7 @@ fi
 # --- fase 1: launcher + calc-core + UI GTK (rustc 1.85 do trixie) -----------
 python3 - "$src/Cargo.toml" "$version" <<'PY'
 import sys, tomllib
-manifest, version = sys.argv[1], open(sys.argv[2]).read().strip()
+manifest, version = sys.argv[1], sys.argv[2].strip()
 data = tomllib.load(open(manifest, "rb"))
 got = data.get("workspace", {}).get("package", {}).get("version")
 if got != version:
