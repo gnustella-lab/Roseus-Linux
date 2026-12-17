@@ -233,7 +233,11 @@ pub fn start_glass(glass: &Path, args: &[String], timeout: Duration) -> GlassSta
         if remaining.is_zero() {
             let _ = child.kill();
             let _ = child.wait();
-            let _ = reader.join();
+            // Nao esperar o leitor: um neto do filho pode ter herdado o stdout
+            // e segurar o pipe aberto; o prazo do timeout tem de valer. O
+            // processo chamador segue para o fallback e a thread morre com ele
+            // (ou quando o ultimo escritor do pipe fechar).
+            drop(reader);
             break GlassStart::Timeout;
         }
         match rx.recv_timeout(remaining) {
@@ -441,6 +445,8 @@ mod tests {
     fn fake_script(dir: &Path, name: &str, body: &str) -> PathBuf {
         use std::os::unix::fs::PermissionsExt;
         let path = dir.join(name);
+        // `exec sleep 5`: matar o filho mata o sleep, sem neto preso ao pipe.
+        let body = body.replace("sleep 5", "exec sleep 5");
         fs::write(&path, format!("#!/bin/sh\n{body}\n")).unwrap();
         let mut perms = fs::metadata(&path).unwrap().permissions();
         perms.set_mode(0o755);

@@ -60,6 +60,9 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# Em container slim o diretorio de sockets do X pode nao existir ainda.
+mkdir -p /tmp/.X11-unix 2>/dev/null || true
+chmod 1777 /tmp/.X11-unix 2>/dev/null || true
 Xvfb "$DISPLAY" -screen 0 1280x800x24 -nolisten tcp >"$OUT/xvfb.log" 2>&1 &
 XVFB_PID=$!
 for _ in $(seq 1 50); do

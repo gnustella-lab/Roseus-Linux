@@ -58,6 +58,7 @@ jobs:
             libgtk-4-dev libadwaita-1-dev \
             python3 python3-yaml xz-utils wget ca-certificates file \
             libvulkan1 mesa-vulkan-drivers vulkan-tools \
+            libxkbcommon0 libxkbcommon-x11-0 \
             xvfb x11-utils xdotool xclip imagemagick dbus fonts-dejavu-core
 
       # Mesma toolchain pinada do build-iso.yml/Dockerfile (rust-glass 0.4.0
