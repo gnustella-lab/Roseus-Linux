@@ -1,0 +1,44 @@
+# UI de vidro da Calculadora Roseus (rust-glass/wgpu).
+#
+# Pacote separado do workspace resources/calculator/ de proposito: exige
+# Rust 1.90 e edition 2024 (rust-glass 0.4.0, wgpu 30), acima do rustc 1.85
+# do Debian trixie. O nucleo (motor, estado, CLI) vem de
+# ../calculator/crates/calc-core por caminho, compilado com a mesma toolchain.
+# A janela GTK de fallback continua no workspace da calculadora.
+#
+# O rust-glass vive vendorizado em vendor/rust-glass/ (tag v0.4.0 pinada, ver
+# vendor/UPSTREAM.md e vendor/PATCHES.md). O workspace inclui o vendor para
+# `cargo test --workspace` rodar tambem os testes do framework; o build padrao
+# compila so o binario desta raiz.
+[package]
+name = "roseus-calculator-glass"
+version = "0.7.1"
+edition = "2024"
+rust-version = "1.90"
+description = "Calculadora Roseus com interface Liquid Glass (rust-glass/wgpu)"
+license = "MIT"
+repository = "https://github.com/gnustella-lab/Roseus-Linux"
+publish = false
+
+[[bin]]
+name = "roseus-calculator-glass"
+path = "src/main.rs"
+
+[workspace]
+resolver = "3"
+members = ["vendor/rust-glass"]
+
+[dependencies]
+calc-core = { package = "roseus-calc-core", path = "../calculator/crates/calc-core" }
+rust-glass = { path = "vendor/rust-glass" }
+wgpu = { version = "30", default-features = false, features = ["std", "parking_lot", "dx12", "metal", "vulkan", "wgsl"] }
+pollster = "1"
+
+# Perfil proprio: sem panic = "abort". O fallback para a janela GTK depende de
+# erros devolvidos (codigo 42) e de panic/unwind limpo; o launcher confere o
+# codigo de saida antes da janela aparecer. O resto espelha o upstream.
+[profile.release]
+opt-level = 2
+lto = "thin"
+codegen-units = 4
+strip = true

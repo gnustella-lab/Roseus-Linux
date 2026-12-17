@@ -19,12 +19,19 @@ o que entra na imagem e em que linguagem os apps da distro são escritos.
   `roseus-welcome`, `roseus-monitor`, `roseus-disk`, a calculadora padrão
   (Roseus Calculator) e o instalador (`roseus-setup` + motor
   `roseus-setup-engine`) — são Rust com GTK4 e libadwaita. A fonte dos cinco
-  vive neste repositório, em `resources/`.
+  vive neste repositório, em `resources/`. A calculadora tem ainda uma janela
+  **Liquid Glass** em `rust-glass`/wgpu (Rust 1.90, `resources/calculator-glass/`),
+  usada quando há GPU Vulkan/DX12/Metal, com a janela GTK4 como fallback
+  automático e o mesmo motor/estado/histórico (`calc-core`).
 - **Build travado:** cada app declara `rust-version = "1.85"` e fixa as
   dependências no `Cargo.lock` (o workspace do instalador gera/valida o lock no
   CI); os scripts compilam com `--locked` quando o lock está versionado, sobre
   gtk4 0.10.3 (feature `v4_10`) e libadwaita 0.8.1 (feature `v1_4`). É o que
-  evita que o build local e o da release resolvam árvores diferentes.
+  evita que o build local e o da release resolvam árvores diferentes. A única
+  exceção é o binário `roseus-calculator-glass`, que exige Rust 1.90 e usa
+  toolchain própria (tarball oficial pinado em `/opt/rust-1.90.0` no
+  Docker/CI, `ROSEUS_CALCULATOR_GLASS_TOOLCHAIN`) — ver
+  `docs/RUST-MIGRATION.md`.
 - **Versão única:** `VERSION` é a fonte da verdade. Os `Cargo.toml` dos cinco
   apps, os `.deb` e os metapacotes acompanham o mesmo número — não existe
   versão paralela de aplicativo para dessincronizar.
@@ -52,7 +59,11 @@ memória em repouso, abertura instantânea e menos superfície de ataque.
 - **`roseus-disk`** no lugar do `baobab`: ocupação de cada disco montado e as
   maiores pastas e arquivos da pasta escolhida, com varredura cancelável.
 - **Roseus Calculator** como calculadora padrão (substitui o gnome-calculator),
-  com a fonte em `resources/calculator/`.
+  com a fonte em `resources/calculator/` (launcher, `calc-core` e UI GTK) e
+  `resources/calculator-glass/` (janela de vidro rust-glass/wgpu, fallback
+  automático para a GTK sem GPU; `--ui=gtk|glass` e `ROSEUS_CALCULATOR_UI`
+  escolhem a UI). O pacote leva `libvulkan1` e `mesa-vulkan-drivers` em
+  `Depends`.
 - **Flatpak com Flathub registrado no sistema** e `gnome-software` na imagem: a
   loja abre com o Flathub listado e instala aplicativos sem `apt`.
 - **`roseus-setup`** como instalador gráfico em Rust/GTK4/libadwaita: fluxo
@@ -115,7 +126,8 @@ gpg --show-keys --with-fingerprint /etc/apt/keyrings/roseus-archive-keyring.gpg
 │   ├── welcome/             fonte do roseus-welcome (workspace cargo, Rust/GTK4)
 │   ├── monitor/             fonte do roseus-monitor (workspace cargo, Rust/GTK4)
 │   ├── disk/                fonte do roseus-disk (workspace cargo, Rust/GTK4)
-│   ├── calculator/          fonte do Roseus Calculator (cargo, Rust/GTK4)
+│   ├── calculator/          launcher, calc-core e UI GTK da calculadora (workspace, Rust 1.85)
+│   ├── calculator-glass/    UI de vidro da calculadora (rust-glass/wgpu vendorizado, Rust 1.90)
 │   ├── setup/               fonte do roseus-setup (workspace cargo, Rust/GTK4)
 │   └── metapackages/        listas que geram roseus-desktop/dev/installer
 ├── scripts/
@@ -193,6 +205,14 @@ sudo ./scripts/build.sh
 O `rustc` do trixie é o 1.85, que é exatamente o piso declarado pelos apps: não
 é preciso rustup nem uma toolchain paralela. Para fixar uma toolchain do
 rustup, os scripts de welcome, monitor e disk aceitam `ROSEUS_<APP>_TOOLCHAIN`.
+
+A exceção é a UI de vidro da calculadora (`resources/calculator-glass`), que
+exige Rust >= 1.90 (rust-glass 0.4.0 vendorizado, wgpu 30). O `docker/Dockerfile`
+e o CI instalam o tarball oficial 1.90.0 pinado em `/opt/rust-1.90.0`; num
+build nativo, exporte `ROSEUS_CALCULATOR_GLASS_TOOLCHAIN=/opt/rust-1.90.0/bin`
+(ou use `+1.90.0` do rustup) antes de `make calculator`/`./scripts/build.sh`.
+Launcher, `calc-core` e a UI GTK continuam no 1.85; detalhes em
+`docs/RUST-MIGRATION.md` e `docs/BUILDING.md`.
 
 ## Testar
 

@@ -67,11 +67,16 @@ gera o `.deb` que a lista instala.
 Além das listas, `overlay/packages.chroot/` guarda `.deb` locais que o
 `live-build` instala no chroot como um repositório `file:` próprio (origin
 `config/packages.chroot`, pin 1001). É assim que o **Roseus Calculator** entra na
-imagem: `scripts/build-calculator-deb.sh` (ou `make calculator`) compila o app a
-partir do repositório dele e deposita `roseus-calculator_<ver>_amd64.deb` ali.
-O pacote declara `Conflicts`/`Replaces`/`Provides: gnome-calculator`, então
-qualquer calculadora do Debian que viesse por dependência é substituída pelo app
-da distro.
+imagem: `scripts/build-calculator-deb.sh` (ou `make calculator`) compila o
+workspace `resources/calculator/` (launcher, `calc-core` e UI GTK, no Rust 1.85)
+e o pacote `resources/calculator-glass/` (UI de vidro `rust-glass`/wgpu, no Rust
+1.90 da toolchain pinada) e deposita `roseus-calculator_<ver>_amd64.deb` ali.
+O `.deb` leva os três binários (`roseus-calculator`, `-glass` e `-gtk`), declara
+`Conflicts`/`Replaces`/`Provides: gnome-calculator` e depende de `libvulkan1` e
+`mesa-vulkan-drivers`; o launcher trata a CLI sem GPU e cai na janela GTK quando
+não há GPU utilizável (detalhes em `docs/RUST-MIGRATION.md`), então qualquer
+calculadora do Debian que viesse por dependência é substituída pelo app da
+distro mesmo em VM sem Vulkan.
 
 O atalho do Cinnamon (`org.cinnamon.desktop.default-applications.calculator`) é
 apontado para `roseus-calculator` em `/etc/dconf/db/local.d/00-roseus`, e o app

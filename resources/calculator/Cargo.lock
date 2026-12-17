@@ -511,11 +511,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "roseus-calc-core"
+version = "0.7.1"
+
+[[package]]
 name = "roseus-calculator"
+version = "0.7.1"
+dependencies = [
+ "roseus-calc-core",
+]
+
+[[package]]
+name = "roseus-calculator-gtk"
 version = "0.7.1"
 dependencies = [
  "gtk4",
  "libadwaita",
+ "roseus-calc-core",
 ]
 
 [[package]]

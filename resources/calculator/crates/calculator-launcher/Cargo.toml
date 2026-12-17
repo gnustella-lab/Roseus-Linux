@@ -1,0 +1,20 @@
+[package]
+name = "roseus-calculator"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Calculadora Roseus: launcher (janela de vidro com fallback GTK) e CLI"
+publish = false
+
+[lib]
+name = "calculator_launcher"
+path = "src/lib.rs"
+
+[[bin]]
+name = "roseus-calculator"
+path = "src/main.rs"
+
+[dependencies]
+calc-core = { package = "roseus-calc-core", path = "../calc-core" }

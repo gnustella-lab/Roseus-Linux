@@ -1,0 +1,32 @@
+# Copia vendorizada do rust-glass 0.4.0.
+#
+# Origem: https://github.com/MasterKPG/rust-glass, tag v0.4.0, commit
+# 92ca11a5902f4804cac4dda4d287b0f44c18914d (ver ../../UPSTREAM.md).
+# Mudancas locais: campos de workspace literais (version, edition, rust-version,
+# license, repository) e o patch F1 de ../../PATCHES.md. Nao ha workspace
+# inheritance: este Cargo.toml compila como dependencia de caminho, com lock
+# proprio do workspace resources/calculator-glass/.
+[package]
+name = "rust-glass"
+description = "GPU rendered Liquid Glass style UI framework with an immediate mode API"
+version = "0.4.0+roseus.1"
+edition = "2024"
+rust-version = "1.90"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/MasterKPG/rust-glass"
+documentation = "https://docs.rs/rust-glass"
+keywords = ["gui", "ui", "glass", "wgpu", "immediate-mode"]
+categories = ["gui", "graphics"]
+
+[dependencies]
+wgpu = { version = "30", default-features = false, features = ["std", "parking_lot", "dx12", "metal", "vulkan", "wgsl"] }
+winit = "0.30.13"
+accesskit = "0.25.2"
+accesskit_winit = "0.34.2"
+cosmic-text = "0.19"
+zeno = "0.3.3"
+bytemuck = { version = "1.25", features = ["derive"] }
+pollster = "1"
+arboard = { version = "3", default-features = false }
+unicode-segmentation = "1"
+log = "0.4"
