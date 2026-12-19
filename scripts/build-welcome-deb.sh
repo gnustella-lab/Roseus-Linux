@@ -288,8 +288,11 @@ echo
 echo "sha256:"
 (cd "$DEST" && sha256sum "$(basename "$DEB")")
 
-# O runner já carrega o cache GTK desta crate. A calculadora usa as mesmas
-# versões e features, e deve existir antes da checagem de pacotes da ISO.
+# O runner já carrega o cache GTK desta crate. A calculadora reaproveita o
+# mesmo target para launcher/calc-core/UI GTK (mesmas versões e features) e
+# usa a toolchain 1.90 de ROSEUS_CALCULATOR_GLASS_TOOLCHAIN para a UI de vidro
+# (resources/calculator-glass, wgpu/rust-glass); o .deb precisa existir antes
+# da checagem de pacotes da ISO.
 if [ "${GITHUB_ACTIONS:-}" = true ] && [ "$SKIP_BUILD" = 0 ]; then
 	"$ROOT/scripts/build-calculator-deb.sh"
 fi

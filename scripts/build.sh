@@ -36,8 +36,13 @@ for app in welcome calculator monitor disk setup; do
     if [ "$app" = calculator ]; then release="1:$VERSION"; fi
     deb="overlay/packages.chroot/roseus-${app}_${release}_amd64.deb"
     script="scripts/build-$app-deb.sh"
+    # A calculadora tem duas arvores de fonte: resources/calculator (launcher,
+    # calc-core e UI GTK) e resources/calculator-glass (UI de vidro/wgpu).
+    # Mudanca em qualquer uma das duas obriga a regerar o .deb.
+    fontes="resources/$app"
+    if [ "$app" = calculator ]; then fontes="resources/calculator resources/calculator-glass"; fi
     if [ ! -s "$deb" ] || [ "$script" -nt "$deb" ] ||
-        [ -n "$(find "resources/$app" -name target -prune -o -type f -newer "$deb" -print -quit)" ]; then
+        [ -n "$(find $fontes -name target -prune -o -type f -newer "$deb" -print -quit)" ]; then
         "./$script"
     fi
     test "$(dpkg-deb -f "$deb" Version)" = "$release"

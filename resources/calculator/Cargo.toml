@@ -1,19 +1,35 @@
-[package]
-name = "roseus-calculator"
+# Workspace da Calculadora Roseus.
+#
+# A calculadora tem tres crates:
+#   - crates/calc-core: motor matematico, estado (Calc) e CLI. Sem toolkit
+#     nenhum, std-only; e a unica dependencia interna das duas UIs.
+#   - crates/calculator-launcher: o binario /usr/bin/roseus-calculator. Tambem
+#     std-only, compila no rustc 1.85 do trixie. Trata a CLI sem tocar em GPU e
+#     escolhe entre a UI de vidro e a GTK (fallback).
+#   - crates/calculator-gtk: a janela GTK4/libadwaita original, congelada como
+#     fallback (binario /usr/bin/roseus-calculator-gtk). Continua no piso
+#     Rust 1.85 do trixie.
+#
+# A UI de vidro (rust-glass/wgpu) vive fora deste workspace, em
+# resources/calculator-glass/, porque exige Rust 1.90 e wgpu 30; ela depende de
+# calc-core por caminho. Ver docs/RUST-MIGRATION.md.
+#
+# Versao unica: VERSION e a fonte da verdade e este workspace.package acompanha
+# o numero, como os Cargo.toml dos demais apps da distro.
+[workspace]
+resolver = "2"
+members = [
+    "crates/calc-core",
+    "crates/calculator-launcher",
+    "crates/calculator-gtk",
+]
+
+[workspace.package]
 version = "0.7.1"
 edition = "2021"
 rust-version = "1.85"
-description = "Calculadora científica da Roseus Linux"
 license = "MIT"
-publish = false
-
-[[bin]]
-name = "roseus-calculator"
-path = "src/main.rs"
-
-[dependencies]
-gtk = { package = "gtk4", version = "0.10.3", default-features = false, features = ["v4_10"] }
-libadwaita = { version = "0.8.1", default-features = false, features = ["v1_4"] }
+repository = "https://github.com/gnustella-lab/Roseus-Linux"
 
 [profile.release]
 opt-level = "s"

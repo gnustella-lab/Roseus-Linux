@@ -4,7 +4,7 @@ O que a distro usa hoje, o que dá para trocar por software Rust já existente,
 o que exigiria escrita própria, e o que **não** vale a pena. Cada linha tem o
 motivo.
 
-Última revisão: 0.7.1 (2026-12-16).
+Última revisão: 0.7.1 (2026-12-17, com a UI de vidro da calculadora).
 
 ## Contexto: por que não reescrevemos coreutils
 
@@ -127,12 +127,13 @@ A calculadora usa epoch no `control` porque o repositório publicou
 como downgrade e o apt recusaria a atualização. O `roseus-setup` não usa epoch,
 porque nunca teve versão própria publicada.
 
-## Build travado em Rust 1.85
+## Build travado em Rust 1.85 (exceto a UI de vidro da calculadora)
 
 O `rustc` do Debian trixie é o **1.85**, e é o piso declarado em cada
 `Cargo.toml`. As dependências estão fixadas no `Cargo.lock` versionado, e os
 scripts compilam com `cargo build --release --locked` quando o lock existe
-(o workspace `resources/setup/` gera e versiona o próprio `Cargo.lock`):
+(o workspace `resources/setup/` gera e versiona o próprio `Cargo.lock`; o da
+calculadora foi promovido a workspace com `Cargo.lock` próprio):
 
 - gtk4 **0.10.3**, feature `v4_10`;
 - libadwaita **0.8.1**, feature `v1_4`;
@@ -143,16 +144,59 @@ scripts compilam com `cargo build --release --locked` quando o lock existe
 
 O `--locked` é o que impede o build de resolver uma versão de crate diferente da
 validada no CI. Sem ele, o host compila e a release quebra, ou compila com outra
-árvore de dependências e ninguém percebe. Como não há crate fora do
-piso 1.85, os cinco apps compilam na mesma toolchain — não é preciso container
-com Rust mais novo nem duas cadeias de build.
+árvore de dependências e ninguém percebe.
+
+**A exceção:** o binário da UI de vidro da calculadora
+(`resources/calculator-glass/`, `roseus-calculator-glass`) usa `rust-glass`
+0.4.0 vendorizado, edition 2024, wgpu 30 e winit 0.30 — exige **Rust 1.90**,
+acima do `rustc` do trixie. Launcher, `calc-core` e a UI GTK de fallback
+continuam no piso 1.85 num workspace separado (`resources/calculator/`). O
+build da calculadora tem, portanto, duas cadeias: a do trixie para tudo que
+não é vidro, e uma toolchain 1.90 pinada (tarball oficial em
+`/opt/rust-1.90.0` no `docker/Dockerfile` e no CI, sha256
+`bff8974f…eed10a67`) só para o pacote glass, selecionada por
+`ROSEUS_CALCULATOR_GLASS_TOOLCHAIN`. Nada dessa toolchain entra na imagem: o
+`.deb` leva só o binário linkado, e os outros quatro apps não foram movidos.
+
+Dependências da UI de vidro (fixadas em `resources/calculator-glass/Cargo.lock`):
+`rust-glass` 0.4.0 (vendor, tag `v0.4.0`, commit `92ca11a…`), `wgpu` 30,
+`winit` 0.30, `cosmic-text` 0.19, `accesskit` 0.25. O framework escolhe a UI
+de vidro quando há GPU Vulkan/DX12/Metal; sem GPU (inclusive adapter de CPU
+como lavapipe em VM) o launcher cai na janela GTK. A UI de vidro se comporta
+como o app GTK:
+
+- **uma fonte só de comportamento:** motor, estado (`Calc`), histórico e CLI
+  vivem em `calc-core`, dependência comum das duas UIs;
+- **fallback obrigatório:** `roseus-calculator` é um launcher std-only que
+  trata `--solve`/`--gcalccmd`/`--version`/`--help` sem GPU, escolhe a UI
+  (`--ui=auto|glass|gtk` > `ROSEUS_CALCULATOR_UI` > `auto`) e, em `auto`,
+  só aceita o vidro depois de `ROSEUS_CALCULATOR_GLASS_READY` no stdout do
+  glass; saída 42 sem GPU (ou prazo de 12 s) cai no GTK com os mesmos
+  argumentos. O protocolo está em `calc_core::protocol` e é conferido pelo
+  `verify`;
+- **vendor auditável:** `resources/calculator-glass/vendor/rust-glass` copia
+  a crate da tag `v0.4.0`; só três arquivos diferem do upstream (Cargo.toml
+  literal e o patch `Key::F1` em `input.rs`/`app.rs`), listados em
+  `vendor/PATCHES.md`, com `vendor/upstream.sha256` para os demais;
+- **pacote único:** o `.deb` instala os três binários, mantém o epoch `1:`,
+  os symlinks `gnome-calculator`/`gcalccmd`, o marcador de versão e passa a
+  depender de `libvulkan1` e `mesa-vulkan-drivers`; as licenças MIT/Apache-2.0
+  do rust-glass vão em `usr/share/doc/roseus-calculator/third-party/rust-glass/`.
+
+Em campo, `ROSEUS_CALCULATOR_UI=gtk` (ou `--ui=gtk`) desvia para a janela GTK
+na hora, sem reinstalar. `--ui=glass` força o vidro (aceita adapter de CPU,
+útil em VM) e mostra o erro de GPU se não houver nenhum.
 
 ## Como este documento é verificado
 
 O `roseus-monitor` tem quatro checagens no `verify.sh`, incluindo uma que falha
 se o metapacote voltar a puxar o `gnome-system-monitor`. O `roseus-disk` tem o
-equivalente contra o `baobab`, a calculadora é conferida pela versão dentro do
-`.deb` e o instalador tem checagens próprias em `scripts/checks/setup.sh`
+equivalente contra o `baobab`; a calculadora tem `scripts/checks/calculator.sh`
+(manifests e versão única, workspaces e toolchains 1.85/1.90, vendor pinado e
+integridade via `upstream.sha256`, patches declarados, protocolo
+launcher↔vidro, UI GTK sem motor próprio, `.deb` com os três binários,
+symlinks, licenças do vendor e `Depends` de Vulkan) além do marcador de versão
+no `.deb`; o instalador tem checagens próprias em `scripts/checks/setup.sh`
 (workspace, `.deb`, ícone, desktop e ausência de hex solto na UI). O inventário
 acima não é verificado automaticamente: ele envelhece, e a data no topo diz
 quando foi revisado. Antes de agir sobre uma linha, confira a versão no tracker

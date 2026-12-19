@@ -1,0 +1,127 @@
+﻿name: calculator-qa
+
+# QA de runtime da Calculadora Roseus em Debian trixie, sem GPU fisica:
+# instala o .deb montado por build-calculator-deb.sh e exercita as duas UIs
+# numa sessao X11 virtual (Xvfb + lavapipe/Mesa):
+#   - UI GTK de fallback: janela, teclado fisico, Enter e Ctrl+C (clipboard);
+#   - launcher auto com so' adapter de CPU: cai na GTK;
+#   - launcher --ui=glass sobre lavapipe: janela de vidro, teclado e Ctrl+C;
+#   - --probe-gpu sai 42 (CPU) e --capture headless gera os BMPs.
+# Screenshots e capturas vao como artefato. Nao cobre GPU Vulkan real nem
+# Cinnamon/Orca completos (runner hospedado nao tem GPU nem sessao grafica).
+on:
+  pull_request:
+    paths:
+      - "resources/calculator/**"
+      - "resources/calculator-glass/**"
+      - "scripts/build-calculator-deb.sh"
+      - "scripts/qa-calculator-x11.sh"
+      - "scripts/checks/calculator.sh"
+      - "scripts/verify.sh"
+      - ".github/workflows/calculator-qa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  x11:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    container:
+      image: debian:trixie-slim
+    steps:
+      - name: Preparar container
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates
+
+      # Mesmo checkout SHA-256 do build-iso.yml (o repositorio usa sha256 e o
+      # actions/checkout@v4 nao fala esse formato).
+      - name: Checkout
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          REF: ${{ github.sha }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git init --object-format=sha256 "$GITHUB_WORKSPACE"
+          cd "$GITHUB_WORKSPACE"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          git -c protocol.version=2 fetch --no-tags --depth=1 origin "+${REF}:refs/heads/qa"
+          git checkout -q qa
+
+      - name: Instalar dependencias (build + runtime X11/Vulkan)
+        run: |
+          apt-get install -y --no-install-recommends \
+            build-essential pkg-config cargo rustc \
+            libgtk-4-dev libadwaita-1-dev \
+            python3 python3-yaml xz-utils wget ca-certificates file \
+            libvulkan1 mesa-vulkan-drivers vulkan-tools \
+            libxkbcommon0 libxkbcommon-x11-0 \
+            xvfb x11-utils xdotool xclip imagemagick dbus fonts-dejavu-core
+
+      # Mesma toolchain pinada do build-iso.yml/Dockerfile (rust-glass 0.4.0
+      # exige Rust >= 1.90). So' a UI de vidro usa esta toolchain; launcher,
+      # calc-core e UI GTK ficam no cargo 1.85 do trixie.
+      - name: Instalar a toolchain Rust 1.90.0 pinada (UI de vidro)
+        run: |
+          set -euo pipefail
+          ver=1.90.0
+          sha=bff8974f2d3ee6c0e6ac926b533f65bbdd3697d2c2b925bdae5f45b9eed10a67
+          wget -q -O /tmp/rust-glass-toolchain.tar.xz \
+            "https://static.rust-lang.org/dist/rust-${ver}-x86_64-unknown-linux-gnu.tar.xz"
+          echo "${sha}  /tmp/rust-glass-toolchain.tar.xz" | sha256sum -c -
+          tar -xJf /tmp/rust-glass-toolchain.tar.xz -C /opt
+          "/opt/rust-${ver}-x86_64-unknown-linux-gnu/install.sh" \
+            --prefix=/opt/rust-1.90.0 \
+            --components=rustc,cargo,rust-std-x86_64-unknown-linux-gnu \
+            --disable-ldconfig
+          rm -rf /tmp/rust-glass-toolchain.tar.xz \
+            "/opt/rust-${ver}-x86_64-unknown-linux-gnu"
+          /opt/rust-1.90.0/bin/rustc --version
+          /opt/rust-1.90.0/bin/cargo --version
+
+      - name: Cache do cargo e dos targets
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            resources/calculator/target
+            resources/calculator-glass/target
+          key: cargo-calc-qa-${{ runner.os }}-${{ hashFiles('resources/calculator/Cargo.lock', 'resources/calculator-glass/Cargo.lock') }}
+          restore-keys: |
+            cargo-calc-qa-${{ runner.os }}-
+            cargo-apps-${{ runner.os }}-
+
+      - name: Compilar e montar o .deb (duas toolchains)
+        env:
+          CARGO_BUILD_JOBS: "2"
+          ROSEUS_CALCULATOR_GLASS_TOOLCHAIN: /opt/rust-1.90.0/bin
+        run: |
+          set -euo pipefail
+          ./scripts/build-calculator-deb.sh
+          deb="overlay/packages.chroot/roseus-calculator_1:$(cat VERSION)_amd64.deb"
+          test -s "$deb"
+          dpkg -i "$deb"
+          roseus-calculator --version
+          test "$(roseus-calculator --solve '2+3*4')" = 14
+          test "$(printf '2^10\n' | roseus-calculator --gcalccmd)" = 1024
+
+      - name: QA X11/vulcano-software (Xvfb + lavapipe)
+        run: |
+          set -euo pipefail
+          vulkaninfo --summary > qa-out-vulkaninfo.txt 2>&1 || true
+          mkdir -p qa-out
+          mv qa-out-vulkaninfo.txt qa-out/vulkaninfo.txt
+          bash ./scripts/qa-calculator-x11.sh qa-out
+
+      - name: Publicar artefatos do QA (screenshots, capturas, logs)
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: calculator-qa
+          path: qa-out
+          if-no-files-found: warn
+

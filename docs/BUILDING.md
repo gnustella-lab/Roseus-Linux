@@ -35,6 +35,28 @@ preciso rustup. Quem preferir fixar uma toolchain exporta
 `ROSEUS_WELCOME_TOOLCHAIN`, `ROSEUS_MONITOR_TOOLCHAIN`,
 `ROSEUS_DISK_TOOLCHAIN` ou `ROSEUS_SETUP_TOOLCHAIN`.
 
+**Exceção: a UI de vidro da calculadora.** O `.deb` do `roseus-calculator` traz
+três binários: o launcher e a UI GTK (workspace `resources/calculator/`, no
+piso 1.85) e a UI de vidro `roseus-calculator-glass`
+(`resources/calculator-glass/`, `rust-glass` 0.4.0 vendorizado, edition 2024,
+wgpu 30), que exige **Rust >= 1.90**. O build (`scripts/build-calculator-deb.sh`)
+seleciona a toolchain da UI de vidro nesta ordem: `ROSEUS_CALCULATOR_GLASS_TOOLCHAIN`
+(diretório com `cargo`/`rustc`, ex.: `/opt/rust-1.90.0/bin`, ou `+1.90.0` do
+rustup), o `cargo` do PATH se o `rustc` já for >= 1.90, ou o rustup com 1.90.0.
+Sem nenhuma delas o script falha com a instrução. O `docker/Dockerfile` e o
+workflow instalam o tarball oficial pinado
+(`rust-1.90.0-x86_64-unknown-linux-gnu.tar.xz`, sha256
+`bff8974f2d3ee6c0e6ac926b533f65bbdd3697d2c2b925bdae5f45b9eed10a67`) em
+`/opt/rust-1.90.0`; para build nativo em trixie, instale a mesma toolchain
+nesse prefixo ou exporte
+`ROSEUS_CALCULATOR_GLASS_TOOLCHAIN=/opt/rust-1.90.0/bin` antes de
+`make calculator`. A imagem final não leva a toolchain: só o binário linkado.
+O `.deb` da calculadora passa a declarar `libvulkan1` e `mesa-vulkan-drivers`
+em `Depends`; sem GPU Vulkan/DX12/Metal utilizável o launcher cai na UI GTK,
+e `ROSEUS_CALCULATOR_UI=gtk` ou `--ui=gtk` forçam o fallback. Detalhes em
+`resources/calculator/README.md`, `resources/calculator-glass/README.md` e
+`docs/RUST-MIGRATION.md`.
+
 As dependências estão fixadas no `Cargo.lock` de cada app — gtk4 0.10.3 com a
 feature `v4_10` e libadwaita 0.8.1 com `v1_4` — e o build usa
 `cargo build --release --locked` quando o lock está versionado (o workspace

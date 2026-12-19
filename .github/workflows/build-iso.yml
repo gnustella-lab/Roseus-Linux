@@ -57,7 +57,7 @@ jobs:
             live-build debootstrap cpio apt-utils bzip2 file xorriso squashfs-tools mtools dosfstools \
             syslinux syslinux-common syslinux-utils isolinux \
             grub-common grub-pc-bin grub-efi-amd64-bin \
-            gnupg debian-archive-keyring rsync wget python3-yaml python3-pil p7zip-full gh zsync reprepro \
+            gnupg debian-archive-keyring rsync wget xz-utils python3-yaml python3-pil p7zip-full gh zsync reprepro \
             cargo rustc libgtk-4-dev libadwaita-1-dev libgtksourceview-5-dev pkg-config build-essential librsvg2-bin
 
           # Toolchain Rust + headers GTK4/libadwaita: o roseus-welcome e
@@ -88,6 +88,31 @@ jobs:
           # `convert` deixaria o resultado depender da versao do ImageMagick e
           # quebraria a reprodutibilidade dos assets versionados.
 
+      # A UI de vidro da calculadora (resources/calculator-glass) usa
+      # rust-glass 0.4.0 (vendorizado na tag v0.4.0), edition 2024 e wgpu 30:
+      # exige Rust >= 1.90, acima do rustc 1.85.1 do trixie. A toolchain vai
+      # do tarball oficial x86_64-unknown-linux-gnu com sha256 pinado (mesmo
+      # pin do docker/Dockerfile) para /opt/rust-1.90.0; o resto do build
+      # (launcher, calc-core, UI GTK e os demais apps) continua no cargo 1.85
+      # do apt. Nada da toolchain entra na imagem: so' o binario linkado.
+      - name: Instalar a toolchain Rust 1.90.0 pinada (UI de vidro)
+        run: |
+          set -euo pipefail
+          ver=1.90.0
+          sha=bff8974f2d3ee6c0e6ac926b533f65bbdd3697d2c2b925bdae5f45b9eed10a67
+          wget -q -O /tmp/rust-glass-toolchain.tar.xz \
+            "https://static.rust-lang.org/dist/rust-${ver}-x86_64-unknown-linux-gnu.tar.xz"
+          echo "${sha}  /tmp/rust-glass-toolchain.tar.xz" | sha256sum -c -
+          tar -xJf /tmp/rust-glass-toolchain.tar.xz -C /opt
+          "/opt/rust-${ver}-x86_64-unknown-linux-gnu/install.sh" \
+            --prefix=/opt/rust-1.90.0 \
+            --components=rustc,cargo,rust-std-x86_64-unknown-linux-gnu \
+            --disable-ldconfig
+          rm -rf /tmp/rust-glass-toolchain.tar.xz \
+            "/opt/rust-${ver}-x86_64-unknown-linux-gnu"
+          /opt/rust-1.90.0/bin/rustc --version
+          /opt/rust-1.90.0/bin/cargo --version
+
       # O build do roseus-welcome e Rust + gtk4-rs: centenas de crates e varios
       # minutos de compilacao a cada run. Sem cache, todo push paga isso de novo.
       #
@@ -103,7 +128,11 @@ jobs:
       #
       # Os tres target/ juntos numa chave: sao crates quase identicas (gtk4,
       # adwaita, sysinfo) e separar por app faria baixar e compilar a mesma
-      # arvore de dependencias tres vezes.
+      # arvore de dependencias tres vezes. O target da UI de vidro
+      # (calculator-glass, crates proprias: wgpu/winit/cosmic-text) tem uma
+      # entrada a parte no mesmo cache, porque a arvore nao se aproveita da
+      # GTK. A calculadora GTK/launcher compila no resources/welcome/target
+      # (o script redireciona CARGO_TARGET_DIR quando GITHUB_ACTIONS=true).
       - name: Cache do cargo e do build dos apps Rust
         uses: actions/cache@v4
         with:
@@ -113,7 +142,8 @@ jobs:
             resources/welcome/target
             resources/monitor/target
             resources/disk/target
-          key: cargo-apps-${{ runner.os }}-${{ hashFiles('resources/welcome/Cargo.lock', 'resources/monitor/Cargo.lock', 'resources/disk/Cargo.lock') }}
+            resources/calculator-glass/target
+          key: cargo-apps-${{ runner.os }}-${{ hashFiles('resources/welcome/Cargo.lock', 'resources/monitor/Cargo.lock', 'resources/disk/Cargo.lock', 'resources/calculator/Cargo.lock', 'resources/calculator-glass/Cargo.lock') }}
           restore-keys: |
             cargo-apps-${{ runner.os }}-
 
@@ -131,6 +161,10 @@ jobs:
           # O gtk4-rs satura os nucleos disponiveis e passar disso troca CPU por
           # memoria; 2 e o que o runner hospedado tem de garantido.
           CARGO_BUILD_JOBS: "2"
+          # A calculadora usa duas toolchains: launcher + UI GTK no cargo 1.85
+          # do apt, UI de vidro (rust-glass/wgpu) nesta 1.90.0 pinada. O
+          # script build-calculator-deb.sh e' chamado por build-welcome-deb.sh.
+          ROSEUS_CALCULATOR_GLASS_TOOLCHAIN: /opt/rust-1.90.0/bin
         run: |
           set -euo pipefail
           # Compilar aqui, e nao versionar binario: o .deb que entra na imagem
@@ -154,23 +188,21 @@ jobs:
       - name: Conferir o .deb do calculator
         run: |
           set -euo pipefail
-          # O calculator NAO e compilado aqui: ele vive em outro repositorio e
-          # depende de gtk4 0.11 / libadwaita 0.9, que exigem rustc 1.92. O
-          # rustc do trixie e 1.85.1.
+          # O calculator foi compilado no passo "Gerar os .deb dos apps Rust"
+          # (build-welcome-deb.sh -> build-calculator-deb.sh): launcher + UI GTK
+          # no cargo 1.85 do trixie e UI de vidro (rust-glass/wgpu) na toolchain
+          # 1.90.0 pinada. Aqui so' revalidamos o pacote pronto, sem compilar:
+          # os tres binarios, os symlinks e o marcador de versao.
           #
-          # Is concentrando aqui a checagem que faltava: o pacote pode ter o
-          # control em 1:0.3.4 e o BINARIO em 0.3.3 dentro. Aconteceu de
-          # verdade — o mkdeb.py empacotou o binario de um build anterior
-          # (que falhou) e o .deb saiu com nome novo e codigo velho. O verify
-          # so olhava o control.
-          #
-          # A versao que o app exibe vem de env!("CARGO_PKG_VERSION"), entao ela
-          # esta no binario como string. Procuramos a string do VERSION dentro
-          # de /usr/bin/roseus-calculator extraido.
+          # O pacote pode ter o control em 1:0.3.4 e o BINARIO em 0.3.3 dentro.
+          # Aconteceu de verdade no passado e o verify so olhava o control; a
+          # versao que o app exibe vem de env!("CARGO_PKG_VERSION"), e o
+          # perfil release usa strip = true, entao a prova legivel fica em
+          # usr/share/roseus-calculator/version.
           deb="overlay/packages.chroot/roseus-calculator_1:$(cat VERSION)_amd64.deb"
           if [ ! -s "$deb" ]; then
             echo "FALHA: $deb ausente." >&2
-            echo "Gere com ./scripts/build-calculator-deb.sh num host com rustc >= 1.92." >&2
+            echo "Gere com ./scripts/build-calculator-deb.sh (toolchain 1.90 via ROSEUS_CALCULATOR_GLASS_TOOLCHAIN)." >&2
             ls -l overlay/packages.chroot/roseus-calculator_*.deb 2>/dev/null >&2 || true
             exit 1
           fi
@@ -179,10 +211,12 @@ jobs:
 
           ext=$(mktemp -d)
           dpkg-deb -x "$deb" "$ext"
-          if [ ! -x "$ext/usr/bin/roseus-calculator" ]; then
-            echo "FALHA: $deb nao tem usr/bin/roseus-calculator" >&2
-            rm -rf "$ext"; exit 1
-          fi
+          for bin in roseus-calculator roseus-calculator-glass roseus-calculator-gtk; do
+            if [ ! -x "$ext/usr/bin/$bin" ]; then
+              echo "FALHA: $deb nao tem usr/bin/$bin" >&2
+              rm -rf "$ext"; exit 1
+            fi
+          done
           # A versao vem de usr/share/roseus-calculator/version, e nao de
           # `strings` no binario: o app compila com `strip = true` e o linker
           # descarta a string de env!("CARGO_PKG_VERSION"). Procurar no ELF

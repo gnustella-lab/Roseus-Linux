@@ -454,10 +454,7 @@ impl Parser {
 }
 
 fn starts_primary(token: &Token) -> bool {
-    matches!(
-        token,
-        Token::Number(_) | Token::Ident(_) | Token::LParen
-    )
+    matches!(token, Token::Number(_) | Token::Ident(_) | Token::LParen)
 }
 
 fn is_function(name: &str) -> bool {
@@ -772,7 +769,8 @@ fn lex_number(chars: &[char], start: usize) -> Result<(f64, usize), String> {
         let mut cursor = next + 1;
         let mut sign: Option<char> = None;
 
-        if cursor < chars.len() && (chars[cursor] == '+' || chars[cursor] == '-' || chars[cursor] == '−')
+        if cursor < chars.len()
+            && (chars[cursor] == '+' || chars[cursor] == '-' || chars[cursor] == '−')
         {
             sign = Some(if chars[cursor] == '-' || chars[cursor] == '−' {
                 '-'
