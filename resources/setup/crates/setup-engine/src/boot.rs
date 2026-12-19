@@ -375,6 +375,25 @@ fn enable_cryptodisk(target: &Path, log: &mut dyn FnMut(String)) -> Result<(), S
     Ok(())
 }
 
+/// Gera `/boot/grub/grub.cfg` no sistema alvo com `grub-mkconfig`.
+pub fn update_grub(target: &Path, log: &mut dyn FnMut(String)) -> Result<(), String> {
+    validate_target(target)?;
+    let refs = ["boot", "grub"];
+    crate::mounts::ensure_dir_under(target, &refs)?;
+
+    let label = target_label(target);
+    log(format!(
+        "Atualizando a configuração do GRUB em {label} (grub-mkconfig -o {GRUB_CFG})."
+    ));
+    let output = run_in_chroot(target, GRUB_MKCONFIG, &["-o", GRUB_CFG], None)
+        .map_err(|err| format!("Falha ao executar grub-mkconfig em {label}: {err}"))?;
+    log_output(&output, log);
+    log(format!(
+        "Configuração do GRUB atualizada em {label}."
+    ));
+    Ok(())
+}
+
 /// Instala o GRUB no sistema alvo (BIOS ou UEFI), copia o wallpaper do tema
 /// e regenera `grub.cfg`.
 pub fn install_bootloader(
