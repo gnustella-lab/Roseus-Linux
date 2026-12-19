@@ -33,10 +33,8 @@ const GRUB_INSTALL: &str = "/usr/sbin/grub-install";
 const GRUB_MKCONFIG: &str = "/usr/sbin/grub-mkconfig";
 /// Configuração gerada do GRUB.
 const GRUB_CFG: &str = "/boot/grub/grub.cfg";
-/// EFI binary criado pelo grub-install no diretório da distribuição.
-const GRUB_EFI_SOURCE: &str = "boot/efi/EFI/debian/grubx64.efi";
-/// Cópia de fallback do carregador EFI amd64.
-const GRUB_EFI_FALLBACK: &str = "boot/efi/EFI/BOOT/BOOTX64.EFI";
+/// Arquivo de configuração do GRUB no sistema alvo.
+const GRUB_DEFAULT: &str = "etc/default/grub";
 
 /// Valida o caminho do alvo antes de qualquer operação.
 fn validate_target(target: &Path) -> Result<(), String> {
@@ -285,6 +283,8 @@ pub fn grub_install_args(plan: &InstallPlan) -> Result<Vec<String>, String> {
             "--target=x86_64-efi".to_string(),
             "--efi-directory=/boot/efi".to_string(),
             "--bootloader-id=debian".to_string(),
+            // Grava também EFI/BOOT/BOOTX64.EFI com o shim (Secure Boot).
+            "--force-extra-removable".to_string(),
             "--recheck".to_string(),
         ]),
         Firmware::Bios => {
@@ -331,30 +331,47 @@ pub fn prepare_grub_theme(
     Ok(())
 }
 
-/// Garante a cópia de fallback `BOOTX64.EFI` a partir do binário gerado em
-/// `EFI/debian/grubx64.efi`. Se a origem não existir, registra aviso e segue.
-fn install_efi_fallback(target: &Path, log: &mut dyn FnMut(String)) -> Result<(), String> {
-    let source = match find_regular_file(target, GRUB_EFI_SOURCE)? {
-        Some(path) => path,
-        None => {
-            log(format!(
-                "aviso: '{}' não encontrado após grub-install; cópia para '{}' ignorada.",
-                GRUB_EFI_SOURCE, GRUB_EFI_FALLBACK
-            ));
-            return Ok(());
-        }
+/// Define `GRUB_ENABLE_CRYPTODISK=y` em `/etc/default/grub`. Necessário
+/// quando `/boot` fica dentro do LUKS: sem isso o `grub-install` recusa
+/// instalar e o GRUB não consegue abrir o volume.
+fn enable_cryptodisk(target: &Path, log: &mut dyn FnMut(String)) -> Result<(), String> {
+    const LINE: &str = "GRUB_ENABLE_CRYPTODISK=y";
+    let existing = match find_regular_file(target, GRUB_DEFAULT)? {
+        Some(path) => fs::read_to_string(&path)
+            .map_err(|err| format!("Não foi possível ler '{}': {err}", path.display()))?,
+        None => String::new(),
     };
-    let data = fs::read(&source).map_err(|err| {
-        format!(
-            "Não foi possível ler '{}': {err}",
-            source.display()
-        )
-    })?;
-    let destination = write_target_file(target, GRUB_EFI_FALLBACK, &data, None)?;
-    log(format!(
-        "Cópia EFI de fallback gravada em '{}'.",
-        destination.display()
-    ));
+    let mut replaced = false;
+    let mut lines: Vec<String> = existing
+        .lines()
+        .map(|line| {
+            let t = line.trim_start().trim_start_matches('#').trim_start();
+            if t.starts_with("GRUB_ENABLE_CRYPTODISK=") {
+                replaced = true;
+                LINE.to_string()
+            } else {
+                line.to_string()
+            }
+        })
+        .collect();
+    if !replaced {
+        lines.push(LINE.to_string());
+    }
+    // Mantém apenas a primeira ocorrência ativa.
+    let mut seen = false;
+    lines.retain(|line| {
+        if line.trim() == LINE {
+            let keep = !seen;
+            seen = true;
+            keep
+        } else {
+            true
+        }
+    });
+    let mut text = lines.join("\n");
+    text.push('\n');
+    write_target_file(target, GRUB_DEFAULT, text.as_bytes(), Some(0o644))?;
+    log(format!("{LINE} gravado em /{GRUB_DEFAULT}."));
     Ok(())
 }
 
@@ -388,6 +405,10 @@ pub fn install_bootloader(
     validate_target(target)?;
     prepare_grub_theme(target, log)?;
 
+    if plan.encrypt || mounted.encrypted {
+        enable_cryptodisk(target, log)?;
+    }
+
     let args = grub_install_args(plan)?;
     let arg_refs: Vec<&str> = args.iter().map(String::as_str).collect();
     let label = target_label(target);
@@ -414,7 +435,6 @@ pub fn install_bootloader(
                 format!("Falha ao instalar o GRUB UEFI em {label}: {err}")
             })?;
             log_output(&output, log);
-            install_efi_fallback(target, log)?;
         }
         Firmware::Bios => {
             log(format!(
@@ -519,6 +539,7 @@ mod tests {
                 "--target=x86_64-efi".to_string(),
                 "--efi-directory=/boot/efi".to_string(),
                 "--bootloader-id=debian".to_string(),
+                "--force-extra-removable".to_string(),
                 "--recheck".to_string(),
             ]
         );

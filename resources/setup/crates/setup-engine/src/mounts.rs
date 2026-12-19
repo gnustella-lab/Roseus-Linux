@@ -116,9 +116,19 @@ pub fn umount_lazy(target: &str) -> Result<(), String> {
 
 /// Monta `source` sobre `target` com `mount --bind`.
 pub fn bind_mount(source: &str, target: &str) -> Result<(), String> {
+    bind_mount_with(source, target, "--bind")
+}
+
+/// Como [`bind_mount`], mas recursivo (`--rbind`): leva junto submontagens
+/// como `/sys/firmware/efi/efivars`, necessárias ao `grub-install` em UEFI.
+pub fn rbind_mount(source: &str, target: &str) -> Result<(), String> {
+    bind_mount_with(source, target, "--rbind")
+}
+
+fn bind_mount_with(source: &str, target: &str, flag: &str) -> Result<(), String> {
     validate_target("Origem do bind mount", source)?;
     validate_target("Destino do bind mount", target)?;
-    crate::exec::run("mount", &["--bind", "--", source, target], None)
+    crate::exec::run("mount", &[flag, "--", source, target], None)
         .map(|_| ())
         .map_err(|e| format!("Falha no bind mount de {source} em {target}: {e}"))
 }
@@ -239,7 +249,12 @@ pub fn mount_chroot_binds(target: &Path) -> Result<(), String> {
         if source == "/dev/pts" && !Path::new(source).exists() {
             continue;
         }
-        match bind_mount(source, &destination_str) {
+        let result = if source == "/sys" {
+            rbind_mount(source, &destination_str)
+        } else {
+            bind_mount(source, &destination_str)
+        };
+        match result {
             Ok(()) => {
                 mounted_here.push(destination_str.clone());
                 if let Ok(mut registry) = chroot_mount_registry().lock() {

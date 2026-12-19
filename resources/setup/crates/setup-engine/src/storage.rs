@@ -640,6 +640,16 @@ pub fn prepare_storage(
 /// É best-effort e idempotente; falhas são registradas no log, sem destruir
 /// sistemas de arquivos.
 pub fn cleanup_storage(mounted: &MountedTarget, log: &mut dyn FnMut(String)) {
+    cleanup_storage_inner(mounted, false, log);
+}
+
+/// Desmonta tudo após uma instalação **bem-sucedida**: o VG LVM criado é
+/// apenas desativado (nunca removido), pois o sistema instalado depende dele.
+pub fn finish_storage(mounted: &MountedTarget, log: &mut dyn FnMut(String)) {
+    cleanup_storage_inner(mounted, true, log);
+}
+
+fn cleanup_storage_inner(mounted: &MountedTarget, keep_lvm: bool, log: &mut dyn FnMut(String)) {
     mounts::unmount_chroot_binds(Path::new(&mounted.target_dir));
 
     for entry in mounted.mounts.iter().rev() {
@@ -673,14 +683,9 @@ pub fn cleanup_storage(mounted: &MountedTarget, log: &mut dyn FnMut(String)) {
     }
 
     if mounted.created_lvm {
-        // Depois que o fstab do sistema instalado foi escrito, apenas
-        // desativa o VG criado para preservar os metadados LVM necessários ao
-        // boot do sistema instalado. Em falhas anteriores à configuração,
-        // remove o VG/LV criados por esta execução.
-        let configured = Path::new(&mounted.target_dir)
-            .join("etc/fstab")
-            .is_file();
-        if configured {
+        // Em instalação concluída, apenas desativa o VG para preservar os
+        // metadados LVM necessários ao boot; em falha, remove o que foi criado.
+        if keep_lvm {
             match exec::run("vgchange", &["-an", lvm::VG_NAME], None) {
                 Ok(_) => log(format!("Limpeza: LVM {} desativado", lvm::VG_NAME)),
                 Err(err) => log(format!("Limpeza: falha ao desativar LVM: {err}")),

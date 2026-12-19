@@ -56,6 +56,17 @@ pub fn wipe_disk(disk: &str) -> Result<(), String> {
 
     prepare_target_disk_for_wipe(disk)?;
 
+    // Apaga assinaturas (LUKS/LVM/FS) dentro das partições antigas antes de
+    // destruir a tabela; senão um VG `roseus` antigo pode voltar a ser
+    // detectado e ativado no mesmo deslocamento da nova partição.
+    if let Ok(listing) = exec::run("lsblk", &["-ln", "-o", "PATH", disk], None) {
+        for path in listing.lines().map(str::trim) {
+            if path.starts_with("/dev/") && path != disk {
+                let _ = exec::run("wipefs", &["-a", path], None);
+            }
+        }
+    }
+
     exec::run("sgdisk", &["--zap-all", disk], None)
         .map_err(|e| format!("falha ao apagar a tabela de partições de {disk}: {e}"))?;
 

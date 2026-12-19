@@ -109,13 +109,13 @@ Três consequências práticas:
    build (o `libdevmapper` é mais antigo que o exigido), então o que está escrito
    aqui vem da leitura do código-fonte do `grub-install` 2.12 e do módulo `boot`
    do `roseus-setup-engine`, não de um boot observado.
-2. O motor do `roseus-setup` também grava a cópia de fallback: após o
-   `grub-install`, `install_efi_fallback` copia `\EFI\debian\grubx64.efi` para
-   `\EFI\BOOT\BOOTX64.EFI`, não o shim. Esse é o caminho que o firmware usa quando
-   a entrada da NVRAM se perde (BIOS atualizada, CMOS limpo, disco movido de
-   máquina). Com Secure Boot ligado esse `BOOTX64.EFI` é recusado, porque o
-   firmware não confia na chave da Debian — só o shim confia. É a origem do
-   "funcionava e parou". Esse é o defeito concreto e reprodutível.
+2. O motor do `roseus-setup` chama `grub-install --force-extra-removable`, que
+   grava também `\EFI\BOOT\BOOTX64.EFI` — o caminho que o firmware usa quando a
+   entrada da NVRAM se perde (BIOS atualizada, CMOS limpo, disco movido de
+   máquina). Com o shim instalado, o `grub-install` da Debian grava o **shim**
+   nesse caminho, o que é o que o Secure Boot exige. (Versões anteriores do motor
+   copiavam o `grubx64.efi` por cima, e o firmware recusava esse fallback.) Isso
+   também não foi medido em boot real.
 3. Nada disso foi testado em hardware real: o ROADMAP registra que nenhum ISO da
    Roseus foi inicializado até hoje. "Não suportado" aqui significa exatamente
    isso — não é uma promessa de que quebra, é a ausência de garantia.
@@ -372,8 +372,9 @@ Se o Secure Boot foi ligado depois da instalação e a máquina agora cai em
    ```
 
 5. Cinto e suspensório para o caso de a NVRAM ser apagada de novo: o caminho de
-   fallback tem de apontar para o **shim**, não para o GRUB — é o bug do
-   `installEFIFallback` descrito acima.
+   fallback tem de apontar para o **shim**, não para o GRUB. O motor atual já faz
+   isso via `--force-extra-removable`; o conserto manual vale para instalações
+   antigas.
 
    ```sh
    sudo cp /boot/efi/EFI/debian/shimx64.efi /boot/efi/EFI/BOOT/BOOTX64.EFI
@@ -478,11 +479,10 @@ não boota", o que vale é `efibootmgr -v` mais o conteúdo do ESP.
   injetar estado no kernel que volta. Se você ligou o Secure Boot por segurança e
   hiberna, saiba que está confiando em algo fora da cadeia. O caminho sem surpresa
   é Secure Boot desligado, ou não hibernar.
-- **O caminho de fallback que o motor do `roseus-setup` grava está errado para
-  Secure Boot.** `\EFI\BOOT\BOOTX64.EFI` recebe o GRUB
-  (`\EFI\debian\grubx64.efi`), não o shim. Enquanto a entrada da NVRAM existir,
-  ninguém nota; no dia em que ela se perde (atualização de BIOS, disco movido,
-  CMOS limpo), o firmware recusa o fallback. O conserto está na seção anterior.
+- **Fallback `\EFI\BOOT\BOOTX64.EFI` em instalações antigas.** Instalações feitas
+  por versões anteriores do motor têm o GRUB nesse caminho, não o shim; o
+  conserto manual está na seção anterior. O motor atual usa
+  `--force-extra-removable`.
 - **LUKS2/Argon2 e o GRUB assinado.** O GRUB 2.12 sabe ler LUKS2 com PBKDF2 e
   Argon2 (módulos `luks2` e `argon2`), mas quem manda no boot com Secure Boot é a
   imagem de GRUB que a Debian assinou, com a lista de módulos que ela escolheu —

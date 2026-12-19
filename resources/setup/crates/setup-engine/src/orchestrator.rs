@@ -125,6 +125,17 @@ pub fn run_install(
         return Err(step_error("prepare", "Plano de instalação inválido.", err));
     }
 
+    // Senhas inválidas são recusadas antes de qualquer escrita no disco.
+    for secret in std::iter::once(password).chain(root_password) {
+        if secret.contains(['\n', '\r', '\0']) {
+            return Err(step_error(
+                "prepare",
+                "Senha inválida.",
+                "As senhas não podem conter quebras de linha nem caracteres de controle.",
+            ));
+        }
+    }
+
     let probe = match probe::probe() {
         Ok(value) => value,
         Err(err) => {
@@ -193,6 +204,15 @@ pub fn run_install(
             "O disco mudou antes de iniciar a instalação.",
             err,
         ));
+    }
+
+    // Último ponto de cancelamento antes da primeira escrita no disco.
+    if cancel.load(Ordering::Acquire) {
+        return Err(InstallError {
+            step: Some("prepare".to_string()),
+            message: "Instalação cancelada.".to_string(),
+            detail: None,
+        });
     }
 
     emitter.step(
@@ -313,7 +333,9 @@ fn run_after_mount(
             fstab::write_fstab_and_crypttab(
                 plan,
                 mounted,
-                mounted.luks_source.as_deref(),
+                // None: o UUID da partição LUKS é obtido via blkid a partir de
+                // `mounted.luks_source` (caminho do dispositivo, não UUID).
+                None,
                 log,
             )
         })
@@ -418,7 +440,7 @@ fn run_after_mount(
     );
 
     mounts::unmount_chroot_binds(target);
-    emitter.with_log(|log| storage::cleanup_storage(mounted, log));
+    emitter.with_log(|log| storage::finish_storage(mounted, log));
 
     Ok(())
 }
