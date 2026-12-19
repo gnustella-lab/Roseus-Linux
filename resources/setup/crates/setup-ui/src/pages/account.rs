@@ -153,6 +153,12 @@ fn validate_password(value: &str, pt: bool) -> Option<&'static str> {
             "A senha precisa de pelo menos 8 caracteres.",
             "The password needs at least 8 characters.",
         ))
+    } else if value.chars().any(char::is_control) {
+        Some(text(
+            pt,
+            "A senha não pode conter caracteres de controle.",
+            "The password cannot contain control characters.",
+        ))
     } else if len > 64 {
         Some(text(
             pt,

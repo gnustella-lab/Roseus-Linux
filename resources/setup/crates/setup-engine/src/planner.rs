@@ -303,26 +303,6 @@ fn find_probe_disk<'a>(plan: &InstallPlan, probe: &'a ProbeResult) -> Result<&'a
         })
 }
 
-fn compare_optional_text(
-    field: &str,
-    plan_value: &str,
-    probe_value: &str,
-    disk_path: &str,
-) -> Result<(), String> {
-    let plan_trimmed = plan_value.trim();
-    let probe_trimmed = probe_value.trim();
-    if !plan_trimmed.is_empty()
-        && !probe_trimmed.is_empty()
-        && plan_trimmed != probe_trimmed
-    {
-        return Err(format!(
-            "O {} do disco '{}' não corresponde à sonda: plano '{}', sonda '{}'.",
-            field, disk_path, plan_trimmed, probe_trimmed
-        ));
-    }
-    Ok(())
-}
-
 fn normalized_disk_path(path: &str) -> Result<&str, String> {
     let trimmed = path.trim();
     if !trimmed.starts_with("/dev/")

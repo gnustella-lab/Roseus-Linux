@@ -300,6 +300,7 @@ fn build_idle(ctx: &AppContext, page: &Page, pt: bool) {
     let ctx_start = ctx.clone();
     start_button.connect_clicked(move |_| {
         ctx_start.clear_install();
+        let _ = ctx_start.refresh_probe();
         ctx_start.navigate(PageId::Welcome);
     });
 

@@ -148,9 +148,9 @@ pub fn format_luks1(device: &str, password: &str) -> Result<(), String> {
     validate_device(device)?;
     validate_password(password)?;
 
-    let mut stdin_data = String::with_capacity(password.len() + 1);
-    stdin_data.push_str(password);
-    stdin_data.push('\n');
+    // Sem '\n' final: com `--key-file -` o cryptsetup usa o stdin inteiro como
+    // chave, e o GRUB/initramfs enviam apenas a senha digitada.
+    let stdin_data = password.to_string();
 
     let out = run_cryptsetup(
         &[
@@ -182,9 +182,9 @@ pub fn open_luks(device: &str, mapper: &str, password: &str) -> Result<String, S
     validate_mapper(mapper)?;
     validate_password(password)?;
 
-    let mut stdin_data = String::with_capacity(password.len() + 1);
-    stdin_data.push_str(password);
-    stdin_data.push('\n');
+    // Sem '\n' final: com `--key-file -` o cryptsetup usa o stdin inteiro como
+    // chave, e o GRUB/initramfs enviam apenas a senha digitada.
+    let stdin_data = password.to_string();
 
     let out = run_cryptsetup(
         &[

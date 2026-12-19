@@ -22,24 +22,6 @@ fn pick(pt: bool, pt_text: &str, en_text: &str) -> String {
     }
 }
 
-fn is_destructive_step(step: &str) -> bool {
-    matches!(
-        step,
-        "unpack"
-            | "copy"
-            | "format"
-            | "mkfs"
-            | "encrypt"
-            | "luks"
-            | "lvm"
-            | "swap"
-            | "configure"
-            | "bootloader"
-            | "install_bootloader"
-            | "cleanup"
-    )
-}
-
 pub fn build(ctx: &AppContext) -> gtk::Widget {
     let pt = ctx.is_pt();
     let title = pick(pt, "Instalando o Roseus Linux", "Installing Roseus Linux");

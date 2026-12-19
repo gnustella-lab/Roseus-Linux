@@ -187,15 +187,11 @@ impl AppContext {
         self.update_rail();
     }
 
-    /// Pede ao sistema para reiniciar via `pkexec systemctl reboot`.
+    /// Reinicia o sistema com `systemctl reboot` (a sessão live já é
+    /// autorizada a isso; não pede senha de administrador).
     pub fn restart_system(&self) {
-        let pkexec = if std::path::Path::new("/usr/bin/pkexec").is_file() {
-            "/usr/bin/pkexec"
-        } else {
-            "pkexec"
-        };
-        let _ = std::process::Command::new(pkexec)
-            .args(["systemctl", "reboot"])
+        let _ = std::process::Command::new("systemctl")
+            .arg("reboot")
             .spawn();
     }
 
