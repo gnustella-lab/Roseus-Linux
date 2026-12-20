@@ -497,23 +497,39 @@ sha256sum -c roseus-0.7.1-amd64.iso.sha256</code></pre>
               <details class="disclosure">
                 <summary>Adicionar a outro Debian</summary>
                 <div class="disclosure-body">
+                  <p class="small-note">Siga nesta ordem. A chave vem primeiro e é conferida antes de o APT confiar em qualquer índice; só depois entra a fonte e, por último, o metapacote.</p>
+                  <h4 class="disclosure-title">1. Baixar a chave</h4>
                   <div class="code-block">
                     <div class="code-head"><span class="mono">Debian · shell</span><button class="copy-btn" type="button" aria-label="Copiar comando">Copiar</button></div>
                     <pre tabindex="0"><code>sudo install -d -m 755 /etc/apt/keyrings
 sudo curl -fsSL https://roseus.stella404.tech/apt/roseus-archive-keyring.gpg \
-  -o /etc/apt/keyrings/roseus-archive-keyring.gpg
-
-echo 'deb [arch=amd64 signed-by=/etc/apt/keyrings/roseus-archive-keyring.gpg] https://roseus.stella404.tech/apt roseus main' \
-  | sudo tee /etc/apt/sources.list.d/roseus.list
-
-sudo apt update &amp;&amp; sudo apt install roseus-desktop</code></pre>
+  -o /etc/apt/keyrings/roseus-archive-keyring.gpg</code></pre>
                   </div>
-                  <h4 class="disclosure-title">Conferir a chave</h4>
-                  <p class="small-note">O <code>curl</code> da chave é o único passo sem assinatura. Confira a impressão digital antes de instalar:</p>
+                  <h4 class="disclosure-title">2. Conferir a chave</h4>
+                  <p class="small-note">O <code>curl</code> da chave é o único passo sem assinatura. A impressão digital tem de ser igual à do quadro ao lado; se não for, apague o arquivo e pare aqui.</p>
                   <div class="code-block">
                     <div class="code-head"><span class="mono">shell</span><button class="copy-btn" type="button" aria-label="Copiar comando">Copiar</button></div>
                     <pre tabindex="0"><code>gpg --show-keys --with-fingerprint /etc/apt/keyrings/roseus-archive-keyring.gpg</code></pre>
                   </div>
+                  <h4 class="disclosure-title">3. Adicionar a fonte e instalar</h4>
+                  <div class="code-block">
+                    <div class="code-head"><span class="mono">Debian · shell</span><button class="copy-btn" type="button" aria-label="Copiar comando">Copiar</button></div>
+                    <pre tabindex="0"><code>echo 'deb [arch=amd64 signed-by=/etc/apt/keyrings/roseus-archive-keyring.gpg] https://roseus.stella404.tech/apt roseus main' \
+  | sudo tee /etc/apt/sources.list.d/roseus.list
+
+sudo apt update &amp;&amp; sudo apt install roseus-desktop</code></pre>
+                  </div>
+                </div>
+              </details>
+
+              <details class="disclosure">
+                <summary>Retenção de versões</summary>
+                <div class="disclosure-body">
+                  <ul class="small-note">
+                    <li><strong>Repositório APT:</strong> o índice traz só a versão mais recente de cada pacote. O APT não rebaixa sozinho, e versões antigas não aparecem no <code>apt policy</code>. Os <code>.deb</code> anteriores continuam no <code>pool/</code> do repositório para quem precisar instalar uma versão específica com <code>apt install ./arquivo.deb</code>.</li>
+                    <li><strong>Índice assinado:</strong> o <code>InRelease</code> vale 14 dias (<code>Valid-Until</code>) e é reassinado a cada publicação. Arquivos <code>by-hash</code> de índices anteriores são mantidos por pelo menos 24 horas para cobrir o cache do GitHub Pages.</li>
+                    <li><strong>ISOs:</strong> toda release fica no GitHub Releases com as partes e o <code>.sha256</code>; nenhuma é apagada.</li>
+                  </ul>
                 </div>
               </details>
             </div>
@@ -521,7 +537,7 @@ sudo apt update &amp;&amp; sudo apt install roseus-desktop</code></pre>
             <div class="apt-key">
               <p class="fingerprint-label mono">Impressão digital da chave</p>
               <p class="fingerprint mono">5905 9ED0 B143 1161 7C52 D9BD 93C7 0133 829D D6B8</p>
-              <p class="small-note">Suite <code>roseus</code>, componente <code>main</code>, arquitetura <code>amd64</code>. A chave ed25519 é offline; o índice usa <code>Acquire-By-Hash</code> e <code>Valid-Until</code> de 14 dias para cobrir o cache de 10 minutos do GitHub Pages. A publicação é manual, com <code>reprepro</code> e <code>./scripts/repo-publish.sh</code>.</p>
+              <p class="small-note">Suite <code>roseus</code>, componente <code>main</code>, arquitetura <code>amd64</code>. A chave ed25519 é offline; o índice usa <code>Acquire-By-Hash</code> e <code>Valid-Until</code> de 14 dias para cobrir o cache de 10 minutos do GitHub Pages. O CI reassina o índice toda semana e publica os pacotes de cada release, com <code>reprepro</code> e <code>./scripts/repo-publish.sh</code>.</p>
             </div>
           </article>
         </div>

@@ -1,0 +1,84 @@
+# Roseus 0.7.1 instalada — VM QEMU/WHPX, BIOS (SeaBIOS), execução 3
+# Host: Windows 11, i3-1005G1, 4 GB; VM: 4 vCPU, 1792 MiB, virtio-blk qcow2.
+# NÃO é hardware real. Coleta 30 s após systemctl is-system-running --wait.
+
+# Roseus Linux — benchmark
+timestamp_utc=2026-12-20T04:40:44Z
+hostname=roseus-vm
+os=Roseus Linux 0.7.1 (Centifolia)
+kernel=6.12.121+deb13-amd64
+uptime_s=59.39
+
+## Boot / systemd
+systemd_analyze=Startup finished in 5.833s (kernel) + 8.132s (userspace) = 13.966s 
+systemd_critical_chain_end=                              └─dev-zram0.device @3.618s
+units_running=27
+units_failed=0
+units_masked=11
+packages_installed=2596
+
+## Memória e swap
+memtotal=1762340 kB
+memavailable=1224452 kB
+swaptotal=2978316 kB
+swapfree=2978316 kB
+swaps:
+  Filename				Type		Size		Used		Priority
+  /dev/vda2                               partition	2097148		0		-2
+  /dev/zram0                              partition	881168		0		100
+zram_comp_algorithm=lz4 lz4hc [zstd] deflate 
+zram_disksize=902320128
+zram_mm_stat=    4096       59    20480        0    20480        0        0        0        0
+
+## Kernel / sysctl
+vm.swappiness=180
+vm.page-cluster=0
+vm.vfs_cache_pressure=50
+vm.watermark_boost_factor=0
+vm.watermark_scale_factor=125
+
+## Journal
+journal_disk_usage=Archived and active journals take up 50.9M in the file system.
+
+## Processos
+process_count=182
+top_rss_kb:
+  110668 Xorg
+  87736 dockerd
+  51528 slick-greeter
+  48148 containerd
+  24760 libvirtd
+  20372 NetworkManager
+
+## Apps próprios (tamanho e arranque de --version)
+roseus-welcome_binary_bytes=649736
+roseus-welcome_version_avg_ms=31,60
+roseus-calculator_binary_bytes=522672
+roseus-calculator_version_avg_ms=31,26
+roseus-monitor_binary_bytes=649736
+roseus-monitor_version_avg_ms=30,00
+roseus-disk_binary_bytes=473608
+roseus-disk_version_avg_ms=29,51
+roseus-setup_binary=ausente
+
+fim
+
+## systemd-analyze blame (top 15)
+2.749s docker.service
+2.094s blueman-mechanism.service
+1.328s containerd.service
+ 937ms dev-vda3.device
+ 739ms udisks2.service
+ 687ms accounts-daemon.service
+ 556ms NetworkManager.service
+ 548ms networking.service
+ 528ms apparmor.service
+ 505ms polkit.service
+ 494ms avahi-daemon.service
+ 466ms lvm2-monitor.service
+ 447ms user@110.service
+ 424ms zramswap.service
+ 419ms lm-sensors.service
+## systemctl --failed
+## is-system-running
+running

@@ -3,7 +3,8 @@
 Documento da validação que antecedeu o bump de versão para 0.6.0 (as evidências
 abaixo foram coletadas sobre a base 0.5.1, com o código do instalador já
 presente). A release 0.6.0 está registrada em `CHANGELOG.md` e
-`docs/NOVIDADES.md`; a publicação do repositório APT continua manual.
+`docs/NOVIDADES.md`; a publicação do repositório APT era manual até 2026-12-20 e agora é feita
+pelo workflow `apt-publish`.
 
 ## Evidência de CI
 

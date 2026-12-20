@@ -380,6 +380,18 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
+      # Os .deb que entraram na imagem vao como artefato nas tags: o workflow
+      # apt-publish baixa este artefato e publica exatamente esses pacotes no
+      # repositorio APT, sem recompilar nada.
+      - name: Publicar os .deb da imagem
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@v4
+        with:
+          name: roseus-debs
+          path: overlay/packages.chroot/*.deb
+          if-no-files-found: error
+          retention-days: 30
+
       # O manifesto vai como artefato separado (poucos KB) para inspecionar a
       # imagem sem baixar o ISO inteiro.
       - name: Publicar manifesto de pacotes

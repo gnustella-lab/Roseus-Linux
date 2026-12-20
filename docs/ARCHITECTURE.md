@@ -279,32 +279,48 @@ mantenedor e **nunca** entra no repositório. O backup
 `~/roseus-archive-secret.asc` precisa estar fora da máquina: sem ele, perder o
 chaveiro significa nunca mais publicar atualização para quem já instalou.
 
-#### A publicação é manual, de propósito
+#### Publicação automática
 
-O CI **não** publica o repositório e não tem nenhum secret de GPG. A árvore é
-gerada e assinada na máquina do mantenedor, e o que vai para o git já está
-assinado. Rodar `./scripts/repo-publish.sh` e commitar `docs/apt/` é o último
-passo de um release, depois do bump de `VERSION`.
+Desde 2026-12-20 o workflow `.github/workflows/apt-publish.yml` publica e
+reassina o repositório. Antes disso a publicação era manual, de propósito; a
+decisão mudou porque o `Valid-Until` de 14 dias exige reassinar toda semana, e
+esquecer um passo manual deixa todas as máquinas instaladas com `apt update`
+quebrado.
 
-Isso é uma escolha, não uma lacuna. Com cinco pacotes e um publish por release,
-um job de CI só trocaria um comando local por: a chave privada guardada no
-GitHub, qualquer admin do repositório capaz de assinar em nome do projeto, e um
-workflow malicioso aprovado por engano com o mesmo poder. O ganho não paga o
-risco.
+- **Reassinatura semanal** (segunda, 06:17 UTC, e sob demanda por
+  `workflow_dispatch`): `./scripts/repo-publish.sh --resign` reconstrói o banco
+  do reprepro a partir do `Packages` já publicado, reexporta e assina. O índice
+  não muda; o `Release` ganha `Valid-Until` novo. Uma semana de folga cobre um
+  run que falhe.
+- **Publicação de release**: quando o `build-iso` termina verde numa tag `v*`,
+  ele deixa os `.deb` da imagem no artefato `roseus-debs`; o `apt-publish`
+  baixa esse artefato e roda `./scripts/repo-publish.sh`. Publica exatamente os
+  pacotes que entraram na ISO, sem recompilar.
+- O job commita `docs/apt/` na `main` como `github-actions[bot]`. O
+  `build-iso` ignora `docs/apt/**`, então isso não dispara build de ISO.
+
+A chave fica no secret `ROSEUS_GPG_KEY` do environment `apt-publish`, liberado
+só para a branch `main` e para tags `v*`: workflows de PR e de outros branches
+não recebem o secret. O job confere a fingerprint importada contra
+`59059ED0…D6B8` antes de assinar e apaga o chaveiro no fim. Não há aprovação
+manual, para o cron rodar sozinho.
+
+O risco que justificava o modo manual continua existindo e foi aceito: qualquer
+admin do repositório, ou um commit na `main` que altere o workflow, pode
+assinar em nome do projeto. Se a chave vazar, gere outra, publique o keyring
+novo e revogue a antiga com o certificado de revogação guardado fora da máquina.
 
 Duas consequências práticas:
 
-- **Ordem importa.** Publique depois do bump: o apt não rebaixa, então um repo
-  com versão menor que a da ISO deixa o metapacote do sistema instalado travado
-  para sempre, sem mensagem de erro. O `verify.sh` falha se o `.deb` do
-  metapacote divergir do `VERSION`.
+- **Ordem importa.** A tag tem de sair depois do bump: o apt não rebaixa, então
+  um repo com versão menor que a da ISO deixa o metapacote do sistema instalado
+  travado para sempre, sem mensagem de erro. O `build-iso` recusa tag que não
+  casa com `VERSION`.
 - **O Pages tem cache de 10 minutos.** Depois do push, espere antes de anunciar
   a release; o by-hash cobre a janela para quem já tem o índice antigo.
 
-Se um dia a publicação precisar ser automática, o caminho é um secret
-`ROSEUS_GPG_KEY` (a chave armored) mais `ROSEUS_GPG_FPR` numa variable, com o
-job protegido por `environment:` exigindo aprovação, para que assinar não seja
-silencioso.
+A publicação manual continua possível na máquina do mantenedor (seção acima),
+por exemplo para corrigir um índice sem esperar uma tag.
 
 
 Três arquivos decidem o comportamento:
@@ -586,8 +602,9 @@ menu típico por fabricante), o caminho avançado com chave própria
 Automatizar MOK no instalador exigiria gerar e embutir uma chave privada no ISO:
 a mesma chave em toda cópia publicada, e quem tem o ISO passa a poder assinar um
 kernel que a sua máquina aceita, sem forma de revogar. É o mesmo argumento de
-[A publicação é manual, de propósito](#a-publicação-é-manual-de-propósito): o que
-exige sigilo fica na máquina do mantenedor, fora do CI e fora do repositório. Fazer
+[Publicação automática](#publicação-automática), na forma original: o que
+exige sigilo deveria ficar fora do CI e do repositório — e no caso do MOK nem
+um secret resolve, porque a chave iria dentro do próprio ISO. Fazer
 certo significa chave por instalação, gerada no primeiro boot e confirmada no
 console, mais reassinatura de kernel e módulos a cada atualização — release
 própria, e só depois de existir teste de boot com Secure Boot ligado na matriz de

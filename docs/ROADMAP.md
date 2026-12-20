@@ -10,6 +10,9 @@ projeto.
 - [x] Criar partições numa única chamada ao `sgdisk` e conferir `/sys/class/block` contra `sfdisk -J` após apagar, criar e redimensionar
 - [x] Erro detalhado com partições vistas/esperadas e bloqueios; orientação de reinício após alteração parcial
 - [x] Declarar `mdadm` nas dependências do `roseus-setup` e cobrir os cenários com testes de regressão
+- [x] Instalador aceita o symlink `/etc/default/locale -> ../locale.conf` do rootfs trixie: grava `etc/locale.conf` e preserva o link, recusando symlinks para qualquer outro destino (a 0.7.1 parava em `configure`; achado instalando numa VM, com testes de regressão)
+- [x] Boot headless automatizado do ISO 0.7.1 em QEMU BIOS/UEFI e benchmark do sistema instalado numa VM (`docs/evidencias/vm-0.7.1/`) — referência de VM, não de hardware
+- [ ] A ISO publicada da 0.7.1 ainda traz o bug do locale: a correção só chega aos usuários numa nova ISO/pacote `roseus-setup`
 - [ ] Validação em hardware real e matriz de QA do instalador seguem abertas (ver seção 0.7.0 abaixo)
 
 ## 0.7.0 — Centifolia (desempenho)
@@ -31,6 +34,7 @@ Roseus instalado.
 - [x] `scripts/benchmark.sh` + `scripts/checks/performance.sh`
 - [x] Medição antes/depois em QEMU BIOS/UEFI (5 repetições por combinação, ISO 0.6.0 vs 0.7.0) com evidência em `docs/evidencias/otimizacao-0.7.0/qemu/`
 - [ ] Rodar o benchmark em hardware real (quando houver Roseus instalado)
+  - [x] Rodado no sistema instalado numa VM QEMU/WHPX: boot total mediano de 14,8 s, zram ativo e nenhuma unidade com falha (`docs/evidencias/vm-0.7.1/`). Não vale como hardware real.
 
 ## 0.6.0 — Centifolia (instalador Roseus)
 
@@ -142,13 +146,14 @@ com Flathub no primeiro login.
 - [x] Migrar listas de pacotes para dependências dos metapacotes
 - [ ] Release automatizada com zsync e checksums no CI
   - [x] `.zsync` por parte, gerado no workflow; `paths-ignore` no repo
-  - [x] Publicação do repo **manual por decisão** (chave privada não vai ao
-        CI); documentado em `docs/ARCHITECTURE.md`
+  - [x] Publicação do repo automática no CI desde 2026-12-20 (workflow
+        `apt-publish`: reassinatura semanal e publicação a cada tag; antes era
+        manual por decisão); documentado em `docs/ARCHITECTURE.md`
   - [x] Limitação documentada: o `zsync` 0.6.2 do trixie não linka TLS e o
         GitHub só serve HTTPS, então o `.zsync` só serve a clientes com TLS
-- [ ] Página de download e notas de release
+- [x] Página de download e notas de release
   - [x] Seção de download corrigida (tamanho e hash da 0.1.2, etapa de zsync)
-  - [ ] Ordem de instalação do repo e política de retenção na página
+  - [x] Ordem de instalação do repo (chave → conferência da impressão digital → fonte → instalação) e retenção de versões na página
 
 ## 0.1.2 — Rosalia (concluído)
 
@@ -176,6 +181,7 @@ com Flathub no primeiro login.
 - [x] ISO da v0.1.1 nos assets da [release](https://github.com/gnustella-lab/Roseus-Linux/releases/tag/v0.1.1) —
       2 partes (3,4 GiB), `join.sh`, `COMO-JUNTAR.txt` e `.sha256`
 - [ ] Matriz de teste completa (boot automatizado em QEMU — ver 0.4.0)
+  - [x] Boot automatizado em QEMU BIOS/UEFI existe (0.4.0); falta a matriz de hardware
 - [x] Roseus Calculator integrado e publicado na imagem
   - [x] App GTK4/libadwaita reescrito em Rust, sem código Vala
   - [x] `.deb` em `overlay/packages.chroot/` com
@@ -189,7 +195,8 @@ com Flathub no primeiro login.
 
 - [ ] Build arm64 (ISO e imagens para SBC)
 - [ ] Pipeline de CI multi-arquitetura
-- [ ] Testes automatizados de boot em QEMU headless
+- [x] Testes automatizados de boot em QEMU headless (`scripts/boot-test-qemu.sh`, `make boot-test`: BIOS e UEFI até o prompt de login; falha em panic, initramfs ou timeout)
+  - [ ] Rodar no CI depois do build do ISO (o runner precisa de `/dev/kvm`)
 
 ## 1.0.0
 
@@ -260,19 +267,16 @@ quando encontra `isDraft=true`, e a verificação final exige `isDraft=false` �
 rascunho não passa mais. A v0.1.1 foi publicada manualmente e a API responde
 200 sem autenticação.
 
-### Pendente: matriz de teste
+### Matriz de teste — estado em 0.7.1
 
-O ISO nunca foi bootado. Toda a verificação acima é estática — arquivo, vírgula
-de boot, manifesto de pacotes, checksums. Nenhum teste de instalação ou de
-primeiro boot em hardware ou QEMU foi feito.
+A afirmação de que "o ISO nunca foi bootado" valia até a 0.3.0 e caiu:
 
-**A 0.3.0 não muda isso.** O que ela entrega — tema, ícones, welcome, slideshow
-e Flatpak — foi validado por `verify.sh` e por inspeção dos arquivos, não por um
-boot real: a ISO 0.3.0 ainda não foi construída. Um tema que carrega no
-`cinnamon-settings` e um app que abre numa sessão Xephyr de teste provam que o
-CSS e o binário estão corretos, não que eles sobrevivem ao squashfs e ao
-primeiro login.
+- a 0.7.0 foi bootada e medida em QEMU BIOS/UEFI (`docs/evidencias/otimizacao-0.7.0/qemu/`);
+- a 0.7.1 foi instalada numa VM QEMU com o `roseus-setup-engine`, e o boot
+  live headless BIOS/UEFI passa até o login pelo `scripts/boot-test-qemu.sh`
+  (`docs/evidencias/vm-0.7.1/`).
 
-O boot automatizado em QEMU headless é item da 0.4.0. Até lá, o primeiro boot
-da 0.3.0 precisa ser feito à mão, com `./scripts/test-qemu.sh`, antes de
-anunciar a release.
+O que segue aberto é o que uma VM não prova: instalação e primeiro boot em
+hardware real (Intel, AMD, NVIDIA, Wi-Fi, suspensão, Secure Boot) e a matriz
+de QA completa do instalador (`docs/setup/QA.md`). O boot-test ainda não roda
+no CI.

@@ -29,8 +29,9 @@ Regras:
    Resposta de subagent sozinha não é evidência.
 5. Workflow inteiro (scout, workers, verificação, arquivos finais) numa única
    chamada execute; ao principal volta só o resumo, não o bruto.
-6. Publicar repositório APT (scripts/repo-publish.sh) é manual por decisão do
-   projeto — subagent nenhum publica.
+6. O repositório APT é publicado e reassinado pelo workflow apt-publish
+   (cron semanal + tags v*), com a chave no environment apt-publish. Subagent
+   nenhum roda scripts/repo-publish.sh com a chave real nem mexe no secret.
 
 ## Contexto do projeto
 

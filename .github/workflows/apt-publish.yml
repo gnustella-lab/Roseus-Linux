@@ -1,0 +1,152 @@
+name: apt-publish
+
+# Publica e reassina o repositorio APT (docs/apt/, servido pelo Pages em
+# https://roseus.stella404.tech/apt).
+#
+# - Toda semana, e sob demanda, REASSINA: o indice publicado nao muda, so o
+#   Release ganha Valid-Until novo (14 dias) e assinatura nova. Sem isto o
+#   repositorio expira e todo `apt update` das maquinas instaladas falha.
+# - Depois de um build-iso verde numa tag v*, PUBLICA os .deb que entraram na
+#   imagem (artefato roseus-debs daquele run).
+#
+# A chave privada fica no secret ROSEUS_GPG_KEY do environment apt-publish,
+# liberado so para a main e para tags v*: workflows de PR e de outros branches
+# nao a enxergam. Ver docs/ARCHITECTURE.md, "Publicacao automatica".
+
+on:
+  schedule:
+    # Segunda-feira 06:17 UTC. Com Valid-Until de 14 dias, uma semana de folga
+    # cobre um run que falhe ou atrase.
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+  workflow_run:
+    workflows: [build-iso]
+    types: [completed]
+
+concurrency:
+  group: apt-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    # workflow_run dispara para qualquer build-iso; so interessa tag verde.
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       startsWith(github.event.workflow_run.head_branch, 'v'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: apt-publish
+    permissions:
+      contents: write
+      actions: read
+    container:
+      image: debian:trixie-slim
+    env:
+      # Fingerprint publica da chave do arquivo (docs/index.html, roseus.key).
+      ROSEUS_SIGN_KEY: 59059ED0B14311617C52D9BD93C70133829DD6B8
+      MODE: ${{ github.event_name == 'workflow_run' && 'publish' || 'resign' }}
+    steps:
+      - name: Preparar container
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            git ca-certificates gnupg reprepro python3 apt
+          # O hook de assinatura usa date -d e sha512sum (coreutils, ja na base).
+
+      # Mesmo clone manual do build-iso: o repositorio e SHA-256 e o
+      # actions/checkout@v4 so inicializa SHA-1. Sempre a main: e nela que o
+      # Pages le docs/, e e para ela que o commit do indice vai.
+      - name: Checkout da main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git init --object-format=sha256 "$GITHUB_WORKSPACE"
+          cd "$GITHUB_WORKSPACE"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          git -c protocol.version=2 fetch --no-tags --depth=1 origin "+refs/heads/main:refs/remotes/origin/main"
+          git checkout -q -B main origin/main
+          echo "main em $(git rev-parse HEAD)"
+
+      - name: Baixar os .deb da tag
+        if: env.MODE == 'publish'
+        uses: actions/download-artifact@v4
+        with:
+          name: roseus-debs
+          path: debs
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Colocar os .deb no overlay
+        if: env.MODE == 'publish'
+        run: |
+          set -eu
+          ls -l debs/
+          rm -f overlay/packages.chroot/*.deb
+          cp debs/*.deb overlay/packages.chroot/
+
+      - name: Importar a chave de assinatura
+        env:
+          ROSEUS_GPG_KEY: ${{ secrets.ROSEUS_GPG_KEY }}
+        run: |
+          set -eu
+          if [ -z "$ROSEUS_GPG_KEY" ]; then
+            echo "FALHA: secret ROSEUS_GPG_KEY vazio ou fora do environment apt-publish" >&2
+            exit 1
+          fi
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          install -d -m 700 "$GNUPGHOME"
+          printf '%s\n' "$ROSEUS_GPG_KEY" | gpg --batch --quiet --import
+          # Assina so se a chave importada for a do arquivo; um secret trocado
+          # por engano nao pode publicar um indice que os clientes recusariam.
+          fpr="$(gpg --batch --with-colons --list-secret-keys | awk -F: '/^fpr:/{print $10; exit}')"
+          if [ "$fpr" != "$ROSEUS_SIGN_KEY" ]; then
+            echo "FALHA: chave importada ($fpr) nao e $ROSEUS_SIGN_KEY" >&2
+            exit 1
+          fi
+          echo "GNUPGHOME=$GNUPGHOME" >> "$GITHUB_ENV"
+
+      - name: Gerar e assinar o repositorio
+        run: |
+          set -eu
+          if [ "$MODE" = resign ]; then
+            ./scripts/repo-publish.sh --resign
+          else
+            ./scripts/repo-publish.sh
+          fi
+          grep -E '^(Date|Valid-Until):' docs/apt/dists/roseus/Release
+
+      - name: Commitar e enviar docs/apt
+        run: |
+          set -eu
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs/apt
+          if git diff --cached --quiet; then
+            echo "docs/apt sem mudancas"
+            exit 0
+          fi
+          if [ "$MODE" = resign ]; then
+            msg="apt: reassina o repositorio (Valid-Until $(sed -n 's/^Valid-Until: //p' docs/apt/dists/roseus/Release))"
+          else
+            msg="apt: publica os pacotes de ${{ github.event.workflow_run.head_branch }}"
+          fi
+          git commit -q -m "$msg"
+          # A main pode ter andado durante o job; docs/apt so e escrito aqui,
+          # entao um rebase nao conflita.
+          for i in 1 2 3; do
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            git fetch --no-tags --depth=50 origin main
+            git rebase origin/main
+          done
+          echo "FALHA: push para a main recusado 3 vezes" >&2
+          exit 1
+
+      - name: Apagar o chaveiro
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/gnupg"

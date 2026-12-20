@@ -4,6 +4,30 @@ Todas as mudanças relevantes desta distribuição. O formato segue
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Corrigido
+
+- **Instalador parava em `configure` no rootfs trixie:** `/etc/default/locale`
+  é symlink para `../locale.conf` na imagem, e `write_file` recusa escrever em
+  symlink ("Recusado escrever em symlink"). O motor agora grava
+  `etc/locale.conf` como arquivo regular e preserva o link quando ele aponta
+  para `../locale.conf` ou `/etc/locale.conf`. Qualquer outro destino continua
+  recusado. Achado instalando a ISO 0.7.1 numa VM QEMU; tem testes de
+  regressão.
+
+### Adicionado
+
+- `scripts/boot-test-qemu.sh` e `make boot-test`: boot headless do ISO em QEMU
+  (BIOS e UEFI) até o prompt de login. Falha em kernel panic, queda no
+  initramfs ou timeout. Evidências da 0.7.1 em `docs/evidencias/vm-0.7.1/`.
+- Repositório APT automático: o workflow `apt-publish` reassina o índice toda
+  semana (`scripts/repo-publish.sh --resign`, `Valid-Until` sempre renovado) e
+  publica os `.deb` de cada tag `v*` a partir do artefato `roseus-debs` do
+  `build-iso`. A chave fica no environment `apt-publish` (só `main` e `v*`).
+- Página: ordem de instalação do repositório APT, com a impressão digital
+  conferida antes de adicionar a fonte, e retenção de versões.
+
 ## [0.7.1] - 2026-12-16
 
 ### Roseus Linux 0.7.1 — Centifolia (correção do instalador)

@@ -7,11 +7,31 @@
 #   export ROSEUS_SIGN_KEY=<fingerprint>
 #
 #   ./scripts/repo-publish.sh              # gera, assina e valida
+#   ./scripts/repo-publish.sh --resign     # so renova a assinatura (Valid-Until)
 #   REPREPRO=/caminho/reprepro ./scripts/repo-publish.sh
+#
+# --resign reconstroi o banco do reprepro a partir do indice ja publicado em
+# docs/apt (os mesmos .deb, nas mesmas versoes) e reexporta. Nada muda no
+# Packages; o Release sai com Valid-Until novo e assinatura nova. E o que o
+# workflow apt-publish roda toda semana para o repositorio nao expirar.
 #
 # O que NAO e versionado: apt/db (reconstruivel a partir do pool/) e o
 # docs/apt/ inteiro e versionado, porque e ele que o Pages serve.
 set -euo pipefail
+
+MODE=publish
+case "${1:-}" in
+	"") ;;
+	--resign) MODE=resign ;;
+	-h | --help)
+		sed -n '2,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+		exit 0
+		;;
+	*)
+		printf 'erro: argumento desconhecido: %s\n' "$1" >&2
+		exit 2
+		;;
+esac
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
@@ -47,23 +67,54 @@ rm -rf "$BASE/conf/estoque"
 sed "s|@ROSEUS_SIGN_HOOK@|$HOOK_LINK|" \
 	"$BASE/conf/distributions.in" >"$BASE/conf/distributions"
 
-mkdir -p "$BASE/db" "$OUT"
-
-# Publica todo o diretorio: roseus-desktop depende de roseus-calculator e
-# flectar-mail, entao um subconjunto deixaria a instalacao irresolvivel.
 shopt -s nullglob
-debs=("$ROOT"/overlay/packages.chroot/*.deb)
-if [ ${#debs[@]} -eq 0 ]; then
-	printf 'erro: nenhum .deb em overlay/packages.chroot\n' >&2
-	exit 1
+if [ "$MODE" = resign ]; then
+	# O banco (apt/db) nao e versionado. Reconstrui-lo a partir do indice
+	# publicado garante que a reassinatura publica exatamente o que ja estava
+	# publicado: mesmos arquivos, mesmas versoes.
+	INDEX="$OUT/dists/roseus/main/binary-amd64/Packages"
+	if [ ! -s "$INDEX" ]; then
+		printf 'erro: %s ausente; nada para reassinar\n' "$INDEX" >&2
+		exit 1
+	fi
+	rm -rf "$BASE/db"
+	STAGE="$(mktemp -d)"
+	debs=()
+	while IFS= read -r rel; do
+		if [ ! -f "$OUT/$rel" ]; then
+			printf 'erro: o indice cita %s, que nao esta no pool\n' "$rel" >&2
+			exit 1
+		fi
+		cp "$OUT/$rel" "$STAGE/"
+		debs+=("$STAGE/$(basename "$rel")")
+	done < <(awk '/^Filename: /{print $2}' "$INDEX")
+	if [ ${#debs[@]} -eq 0 ]; then
+		printf 'erro: o indice %s nao lista pacotes\n' "$INDEX" >&2
+		exit 1
+	fi
+else
+	# Publica todo o diretorio: roseus-desktop depende de roseus-calculator e
+	# flectar-mail, entao um subconjunto deixaria a instalacao irresolvivel.
+	debs=("$ROOT"/overlay/packages.chroot/*.deb)
+	if [ ${#debs[@]} -eq 0 ]; then
+		printf 'erro: nenhum .deb em overlay/packages.chroot\n' >&2
+		exit 1
+	fi
 fi
+
+mkdir -p "$BASE/db" "$OUT"
 
 printf '==> publicando %d pacotes em %s\n' "${#debs[@]}" "$OUT"
 for deb in "${debs[@]}"; do
 	# includedeb e no-op quando o checksum ja esta no indice, entao rodar duas
 	# vezes seguidas e seguro.
-	"$REPREPRO" -b "$BASE" --outdir "$OUT" includedeb roseus "$deb"
+	# --keepunreferencedfiles: os .deb antigos ficam no pool/ para quem
+	# precisar instalar uma versao especifica (politica de retencao da pagina).
+	"$REPREPRO" -b "$BASE" --outdir "$OUT" --keepunreferencedfiles includedeb roseus "$deb"
 done
+if [ -n "${STAGE:-}" ]; then
+	rm -rf "$STAGE"
+fi
 
 # O keyring publico, que o usuario baixa e aponta no signed-by do sources.list.
 gpg --export "$ROSEUS_SIGN_KEY" >"$OUT/roseus-archive-keyring.gpg"

@@ -727,6 +727,35 @@ fn has_locale_gen_line(contents: &str, wanted: &str) -> bool {
     })
 }
 
+/// Destinos aceitos para `etc/default/locale` quando ele é symlink. O rootfs
+/// do trixie entrega `/etc/default/locale -> ../locale.conf` (convenção do
+/// systemd); qualquer outro destino continua recusado.
+const DEFAULT_LOCALE_LINKS: [&str; 2] = ["../locale.conf", "/etc/locale.conf"];
+
+/// Grava o locale padrão do sistema. Escreve sempre `etc/locale.conf` como
+/// arquivo regular; `etc/default/locale` é gravado também, a menos que já seja
+/// o symlink do trixie para `locale.conf` — nesse caso ele é preservado, porque
+/// já aponta para o arquivo recém-escrito. Symlinks para outros destinos
+/// seguem recusados por `write_file`.
+fn write_default_locale(target: &Path, contents: &str) -> Result<(), String> {
+    write_file(target, "etc/locale.conf", contents, Some(0o644))?;
+    let path = target_path_with_parents(target, "etc/default/locale")?;
+    if let Ok(meta) = fs::symlink_metadata(&path) {
+        if meta.file_type().is_symlink() {
+            let dest = fs::read_link(&path).map_err(|err| {
+                format!("Falha ao ler symlink '{}': {err}", path.display())
+            })?;
+            if DEFAULT_LOCALE_LINKS
+                .iter()
+                .any(|accepted| dest == Path::new(accepted))
+            {
+                return Ok(());
+            }
+        }
+    }
+    write_file(target, "etc/default/locale", contents, Some(0o644))
+}
+
 /// Aplica locale, fuso horário, teclado e relógio no sistema montado em
 /// `target`. Logue as etapas em `log`; `update-locale` é best-effort.
 pub fn apply_locale_time(
@@ -764,12 +793,7 @@ pub fn apply_locale_time(
         write_file(target, "etc/locale.gen", &contents, Some(0o644))?;
     }
 
-    write_file(
-        target,
-        "etc/default/locale",
-        &format!("LANG={locale}\n"),
-        Some(0o644),
-    )?;
+    write_default_locale(target, &format!("LANG={locale}\n"))?;
 
     log(format!("Executando locale-gen no target para {locale}."));
     run_in_chroot(target, "locale-gen", &[], None)
@@ -1044,6 +1068,60 @@ mod tests {
         symlink(&outside_file, target2.join("etc/passwd")).unwrap();
         assert!(write_file(&target2, "etc/passwd", "invasao", Some(0o644)).is_err());
         assert_eq!(fs::read_to_string(&outside_file).unwrap(), "original");
+    }
+
+    #[test]
+    fn write_default_locale_aceita_symlink_do_trixie_para_locale_conf() {
+        for dest in DEFAULT_LOCALE_LINKS {
+            let root = TestDir::new("locale-link");
+            let target = root.path.join("target");
+            fs::create_dir_all(target.join("etc/default")).unwrap();
+            symlink(dest, target.join("etc/default/locale")).unwrap();
+
+            write_default_locale(&target, "LANG=pt_BR.UTF-8\n").unwrap();
+
+            assert_eq!(
+                fs::read_to_string(target.join("etc/locale.conf")).unwrap(),
+                "LANG=pt_BR.UTF-8\n"
+            );
+            let link = target.join("etc/default/locale");
+            assert!(fs::symlink_metadata(&link).unwrap().file_type().is_symlink());
+            assert_eq!(fs::read_link(&link).unwrap(), Path::new(dest));
+        }
+    }
+
+    #[test]
+    fn write_default_locale_grava_arquivo_regular_sem_symlink() {
+        let root = TestDir::new("locale-regular");
+        let target = root.path.join("target");
+        fs::create_dir_all(&target).unwrap();
+
+        write_default_locale(&target, "LANG=en_US.UTF-8\n").unwrap();
+
+        for relative in ["etc/locale.conf", "etc/default/locale"] {
+            let path = target.join(relative);
+            assert!(fs::symlink_metadata(&path).unwrap().is_file(), "{relative}");
+            assert_eq!(fs::read_to_string(&path).unwrap(), "LANG=en_US.UTF-8\n");
+        }
+    }
+
+    #[test]
+    fn write_default_locale_recusa_symlink_para_outro_destino() {
+        let root = TestDir::new("locale-evil");
+        let target = root.path.join("target");
+        let outside = root.path.join("vítima");
+        fs::create_dir_all(target.join("etc/default")).unwrap();
+        fs::write(&outside, "original").unwrap();
+        symlink(&outside, target.join("etc/default/locale")).unwrap();
+
+        assert!(write_default_locale(&target, "LANG=pt_BR.UTF-8\n").is_err());
+        assert_eq!(fs::read_to_string(&outside).unwrap(), "original");
+
+        let target2 = root.path.join("target2");
+        fs::create_dir_all(target2.join("etc/default")).unwrap();
+        symlink("../shadow", target2.join("etc/default/locale")).unwrap();
+        assert!(write_default_locale(&target2, "LANG=pt_BR.UTF-8\n").is_err());
+        assert!(!target2.join("etc/shadow").exists());
     }
 
     #[test]

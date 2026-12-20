@@ -1,0 +1,25 @@
+# boot-test-qemu.sh --firmware uefi — ISO roseus-0.7.1-amd64.iso (sha256 49464207…f5a2), QEMU 11.2.0 WHPX, 1792 MiB
+# resultado: PASS em ~40 s; 0 linhas [FAILED]; trecho do log serial (sem ANSI) até o prompt de login
+
+[    0.000000] Linux version 6.12.121+deb13-amd64 (debian-kernel@lists.debian.org) (x86_64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0, GNU ld (GNU Binutils for Debian) 2.44) #1 SMP PREEMPT_DYNAMIC Debian 6.12.121-1 (2026-12-06)
+[    0.000000] Command line: initrd=initrd boot=live components username=roseus hostname=roseus locales=pt_BR.UTF-8 timezone=America/Sao_Paulo keyboard-layouts=br keyboard-variants=abnt2 console=tty0 console=ttyS0,115200n8
+[    0.000000] efi: EFI v2.7 by EDK II
+[...]
+         Starting libvirtd.service - libvirt legacy monolithic daemon...
+         Starting systemd-user-sessions.service - Permit User Sessions...
+[  OK  ] Finished blk-availability.service - Availability of block devices.
+[  OK  ] Finished systemd-user-sessions.service - Permit User Sessions.
+[  OK  ] Started NetworkManager-dispatcher.… Manager Script Dispatcher Service.
+         Starting lightdm.service - Light Display Manager...
+         Starting plymouth-quit-wait.servic…d until boot process finishes up...
+[  OK  ] Started cups.service - CUPS Scheduler.
+[  OK  ] Reached target printer.target - Printer Support.
+[  OK  ] Finished libvirt-guests.service - …virt guests suspend/resume service.
+[  OK  ] Started libvirtd.service - libvirt legacy monolithic daemon.
+[!p]104[?7h[!p]104[?7h[   34.083111] audit: type=1400 audit(1797741812.584:2): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1652 comm="apparmor_par
+[   34.123825] overlay: filesystem on /var/lib/docker/check-overlayfs-support62042867/upper not supported as upperdir
+[   34.185653] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+
+Roseus Linux 0.7.1 (Centifolia) roseus ttyS0
+roseus login: [   34.202542] Bridge firewalling registered
+[   35.137077] Initializing XFRM netlink socket

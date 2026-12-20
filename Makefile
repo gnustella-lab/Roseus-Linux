@@ -2,7 +2,7 @@ VERSION := $(shell cat VERSION)
 ISO := dist/roseus-$(VERSION)-amd64.iso
 PYTHON ?= python3
 
-.PHONY: all assets welcome monitor theme config build verify test release-check clean distclean help calculator flectar metapackages disk setup
+.PHONY: all assets welcome monitor theme config build verify test boot-test release-check clean distclean help calculator flectar metapackages disk setup
 
 all: build
 
@@ -105,8 +105,14 @@ verify: assets
 test:
 	./scripts/test-qemu.sh
 
-# Pipeline local de release. NAO publica nada: publicar o repositorio APT exige
-# a chave GPG e e manual por decisao (scripts/repo-publish.sh, fora do make).
+# Boot headless do ISO em QEMU ate o prompt de login (BIOS e UEFI). Sai com
+# erro em kernel panic, queda no initramfs ou timeout. Ver o --help do script.
+boot-test:
+	./scripts/boot-test-qemu.sh --firmware bios
+	./scripts/boot-test-qemu.sh --firmware uefi
+
+# Pipeline local de release. NAO publica nada: o repositorio APT e publicado
+# pelo workflow apt-publish no CI (scripts/repo-publish.sh, fora do make).
 # Aqui so roda a verificacao, gera os .deb e confere que tudo que o CI vai
 # empacotar existe. Sem rede, sem GPG, sem lb build.
 release-check: welcome calculator monitor disk setup metapackages
@@ -197,4 +203,5 @@ help:
 		'make verify        Valida scripts e arquivos de configuracao' \
 		'make release-check Roda verify e os builds de .deb, sem publicar nada' \
 		'make test          Inicializa o ISO no QEMU' \
+		'make boot-test     Boot headless do ISO no QEMU (BIOS e UEFI) ate o login' \
 		'make clean         Remove artefatos de build'
