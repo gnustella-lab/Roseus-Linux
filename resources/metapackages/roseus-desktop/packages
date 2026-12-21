@@ -17,6 +17,11 @@
 # que instala o metapacote. São os apps que definem a distro: sem eles a imagem
 # sai sem calculadora e sem cliente de email.
 
+# Identidade e padroes da distro. Por serem pacotes, tema, ilha e ajustes
+# chegam por apt a quem ja instalou.
+roseus-theme
+roseus-island
+roseus-settings
 cinnamon
 cinnamon-common
 cinnamon-control-center
@@ -48,6 +53,9 @@ roseus-disk
 file-roller
 evince
 eog
+# pipewire-audio traz o PipeWire com o modulo de Bluetooth e conflita com o
+# pulseaudio: os dois juntos disputavam o fone e o som sem fio nao saia.
+pipewire-audio
 pipewire
 pipewire-pulse
 wireplumber
@@ -80,6 +88,28 @@ simple-scan
 ufw
 gufw
 timeshift
+# Atualizacoes de seguranca sozinhas, uma vez por dia (politica em
+# etc/apt/apt.conf.d/52roseus-unattended-upgrades).
+unattended-upgrades
+# Notebook: perfis de energia no applet de bateria. Os gestos do Cinnamon
+# dependem do touchegg, que o trixie nao empacota.
+power-profiles-daemon
+# Leitor de digital, cadastrado em Detalhes da conta.
+fprintd
+libpam-fprintd
+# Leitor de tela (Alt+Super+S) e teclado virtual ja vem do Cinnamon.
+orca
+speech-dispatcher
+speech-dispatcher-espeak-ng
+espeak-ng
+# Impressoras HP; as demais ja sao cobertas pelo printer-driver-all.
+hplip
+# Ler, gravar e reduzir particoes do Windows (usado tambem pelo instalador).
+ntfs-3g
+# Corretor ortografico e miniaturas de video no Nemo.
+hunspell-pt-br
+ffmpegthumbnailer
+gnome-screenshot
 # Loja de aplicativos. O gnome-software 48 exige um dos plugins (-deb ou
 # -flatpak) como dependencia dura; o plugin flatpak satisfaz e e o que da
 # sentido ao flatpak que vem logo abaixo. O plugin fwupd aparece na aba

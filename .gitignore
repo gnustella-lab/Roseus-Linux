@@ -35,6 +35,9 @@
 # seriam centenas de MB de dependencias que o CI recompila em ~2 min.
 /resources/*/target/
 /overlay/packages.chroot/roseus-*_amd64.deb
+/overlay/packages.chroot/roseus-theme_*.deb
+/overlay/packages.chroot/roseus-island_*.deb
+/overlay/packages.chroot/roseus-settings_*.deb
 
 # Cache do Python dos geradores (tema, icones, slides).
 __pycache__/

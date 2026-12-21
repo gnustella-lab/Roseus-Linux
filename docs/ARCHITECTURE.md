@@ -257,7 +257,7 @@ Quatro detalhes obrigatórios:
   informações fracas de segurança".
 - **`apt/db/` fora do git** — é reconstruível a partir do `pool/`.
 
-O repositório entra na imagem por `overlay/archives/roseus.list` + `roseus.key`
+O repositório entra na imagem por `overlay/archives/roseus.list.chroot` + `roseus.key`
 (sufixo `.list`, não `.list.chroot`: só o `.list` permanece no sistema
 instalado). O `verify.sh` exige a chave PGP, o `signed-by` casando com
 `roseus.key.asc`, a versão dos metapacotes igual ao `VERSION` e a presença do
@@ -353,7 +353,7 @@ souber abrir arquivo pela linha de comando.
 
 Executados dentro do chroot, em ordem alfabética:
 
-- `9900-roseus-branding.hook.chroot` define `/usr/lib/os-release`, `/etc/lsb-release`,
+- `9900-roseus-branding.hook.chroot` confere o `os-release` do `roseus-settings` e define
   `/etc/issue`, `/etc/motd`, locale pt_BR, teclado ABNT2, fuso e recompila o dconf.
 - `9920-roseus-default-browser.hook.chroot` registra o Helium em `x-www-browser`.
 - `9940-roseus-flatpak.hook.chroot` registra o Flathub no sistema
@@ -386,10 +386,13 @@ O Firefox foi removido da lista de apps. O Helium (`helium-bin`) vem do
 repositório APT oficial do projeto, que é adicionado ao live e permanece no
 sistema instalado para atualizações:
 
-- `overlay/archives/helium.list` — linha `deb` com `signed-by`;
-- `overlay/archives/helium.key` — chave pública em ASCII;
-- o live-build copia a chave para `/etc/apt/trusted.gpg.d/helium.key.asc` antes
-  do `apt update`, e a linha do repositório aponta para esse caminho;
+- `overlay/archives/helium.list.chroot` — linha `deb` com `signed-by`;
+- `overlay/archives/helium.key.chroot` — chave pública em ASCII;
+- `overlay/archives/helium.list.binary` — a linha que fica no sistema final;
+- durante o build o live-build copia a chave para `/etc/apt/trusted.gpg.d/`, onde
+  o APT a aceitaria para qualquer repositório; no fim ele a remove, e a linha
+  final aponta para `/usr/share/keyrings/helium-archive-keyring.asc`, do pacote
+  `roseus-settings`. A chave do navegador só vale para o navegador;
 - `/etc/xdg/mimeapps.list` define o Helium para `http`, `https`, HTML e XML;
 - `9920-roseus-default-browser.hook.chroot` registra o binário em
   `x-www-browser` e atualiza o cache de aplicativos.

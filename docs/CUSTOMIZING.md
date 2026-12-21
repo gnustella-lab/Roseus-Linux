@@ -52,16 +52,17 @@ Regras:
 
 Para pacotes fora do Debian, use `overlay/archives/`:
 
-- `nome.list` — linha `deb` do repositório; fica no sistema instalado;
-- `nome.list.chroot` — apenas durante o build/live;
-- `nome.key` — chave pública; fica no sistema instalado;
-- `nome.key.chroot` — apenas durante o build.
+- `nome.list.chroot` — linha `deb` usada só durante o build;
+- `nome.list.binary` — linha `deb` que fica no sistema final;
+- `nome.key.chroot` — chave pública, usada só durante o build.
 
 O live-build copia chaves ASCII para `/etc/apt/trusted.gpg.d/nome.key.asc`
-antes do `apt update`. Exemplo atual, o Helium:
+antes do `apt update` e as retira no fim. No sistema final a chave vem do pacote
+`roseus-settings`, em `/usr/share/keyrings/`, e o `signed-by` da linha
+`.binary` aponta para lá: assim ela só assina o próprio repositório. Exemplo atual, o Helium:
 
 ```
-# overlay/archives/helium.list
+# overlay/archives/helium.list.chroot
 deb [arch=amd64 signed-by=/etc/apt/trusted.gpg.d/helium.key.asc] https://pkg.helium.computer/deb stable main
 ```
 
@@ -74,11 +75,11 @@ O repositório da própria distro usa o mesmo mecanismo, com a diferença de que
 árvore é gerada por `reprepro` e servida pelo GitHub Pages:
 
 ```
-# overlay/archives/roseus.list
+# overlay/archives/roseus.list.chroot
 deb [arch=amd64 signed-by=/etc/apt/trusted.gpg.d/roseus.key.asc] https://roseus.stella404.tech/apt roseus main
 ```
 
-`overlay/archives/roseus.key` é `gpg --armor --export <fingerprint>`. Para
+`overlay/archives/roseus.key.chroot` é `gpg --armor --export <fingerprint>`. Para
 publicar ou atualizar a árvore, veja `scripts/repo-publish.sh` e a seção
 "Repositório APT" em [ARCHITECTURE.md](ARCHITECTURE.md).
 

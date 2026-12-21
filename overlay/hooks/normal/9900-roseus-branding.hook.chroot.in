@@ -4,27 +4,10 @@ set -e
 VERSION="@VERSION@"
 CODENAME="@CODENAME@"
 
-cat > /usr/lib/os-release <<EOF
-PRETTY_NAME="Roseus Linux $VERSION ($CODENAME)"
-NAME="Roseus Linux"
-VERSION_ID="$VERSION"
-VERSION="$VERSION ($CODENAME)"
-VERSION_CODENAME="$CODENAME"
-ID=roseus
-ID_LIKE=debian
-HOME_URL="https://github.com/gnustella-lab/Linux-Roseus"
-SUPPORT_URL="https://github.com/gnustella-lab/Linux-Roseus/issues"
-BUG_REPORT_URL="https://github.com/gnustella-lab/Linux-Roseus/issues"
-EOF
-
-rm -f /etc/os-release
-ln -sf ../usr/lib/os-release /etc/os-release
-
-printf '%s\n' \
-	"DISTRIB_ID=Roseus" \
-	"DISTRIB_RELEASE=$VERSION" \
-	"DISTRIB_CODENAME=$CODENAME" \
-	"DISTRIB_DESCRIPTION=\"Roseus Linux $VERSION ($CODENAME)\"" > /etc/lsb-release
+# /usr/lib/os-release e /etc/lsb-release são do pacote roseus-settings, que
+# desvia a cópia do base-files. Sem ele a imagem se identificaria como Debian.
+grep -q '^ID=roseus$' /usr/lib/os-release
+test -s /etc/lsb-release
 
 printf 'Roseus Linux %s (%s) \\n \\l\n' "$VERSION" "$CODENAME" > /etc/issue
 printf 'Roseus Linux %s (%s)\n' "$VERSION" "$CODENAME" > /etc/issue.net
@@ -33,7 +16,7 @@ cat > /etc/motd <<EOF
   Roseus Linux $VERSION ($CODENAME)
   Debian trixie · Cinnamon · desenvolvimento
 
-  https://github.com/gnustella-lab/Linux-Roseus
+  https://roseus.stella404.tech/
 EOF
 
 if command -v locale-gen >/dev/null 2>&1; then

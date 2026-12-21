@@ -2,7 +2,7 @@ VERSION := $(shell cat VERSION)
 ISO := dist/roseus-$(VERSION)-amd64.iso
 PYTHON ?= python3
 
-.PHONY: all assets welcome monitor theme config build verify test boot-test release-check clean distclean help calculator flectar metapackages disk setup
+.PHONY: all assets welcome monitor theme config build verify test boot-test release-check clean distclean help calculator flectar metapackages disk setup system
 
 all: build
 
@@ -71,6 +71,10 @@ theme:
 metapackages:
 	./scripts/build-metapackages.sh
 
+# Tema, ilha e configuracoes, empacotados do overlay (sem compilar).
+system:
+	./scripts/build-system-debs.sh
+
 calculator:
 	./scripts/build-calculator-deb.sh
 
@@ -93,7 +97,7 @@ flectar:
 # config` é o atalho de 30 s de quem só quer rodar `lb config` sem toolchain.
 # A ordem certa no build completo é garantida por scripts/build.sh, que gera o
 # .deb do welcome (se estiver velho ou ausente) antes de chamar ./auto/config.
-config: metapackages
+config: metapackages system
 	./auto/config
 
 build:
@@ -115,7 +119,7 @@ boot-test:
 # pelo workflow apt-publish no CI (scripts/repo-publish.sh, fora do make).
 # Aqui so roda a verificacao, gera os .deb e confere que tudo que o CI vai
 # empacotar existe. Sem rede, sem GPG, sem lb build.
-release-check: welcome calculator monitor disk setup metapackages
+release-check: welcome calculator monitor disk setup system metapackages
 	$(MAKE) verify
 	@set -eu; fail=0; \
 	need() { \
@@ -162,6 +166,9 @@ release-check: welcome calculator monitor disk setup metapackages
 	deb_ok roseus-desktop all "$$ver"; \
 	deb_ok roseus-dev all "$$ver"; \
 	deb_ok roseus-installer all "$$ver"; \
+	deb_ok roseus-theme all "$$ver"; \
+	deb_ok roseus-island all "$$ver"; \
+	deb_ok roseus-settings all "$$ver"; \
 	deb_any() { \
 		n=0; \
 		for d in "$$base/$$1_"*.deb; do [ -f "$$d" ] && n=$$((n + 1)); done; \
@@ -174,8 +181,8 @@ release-check: welcome calculator monitor disk setup metapackages
 	deb_ok roseus-setup amd64 "$$ver"; \
 	deb_any flectar-mail; \
 	for list in overlay/package-lists/*.list.chroot; do need "$$list"; done; \
-	need overlay/archives/roseus.key; \
-	need overlay/archives/helium.key; \
+	need overlay/archives/roseus.key.chroot; \
+	need overlay/archives/helium.key.chroot; \
 	if [ "$$fail" -ne 0 ]; then \
 		echo "release-check falhou: corrija os itens acima antes de taguear." >&2; \
 		exit 1; \
@@ -195,6 +202,7 @@ help:
 		'make monitor       Compila o roseus-monitor e gera o .deb da imagem' \
 		'make theme         Regenera o tema e o icon theme a partir dos geradores' \
 		'make metapackages  Gera os metapacotes roseus-desktop/dev/installer' \
+		'make system        Gera os pacotes de tema, ilha e configuracoes' \
 		'make calculator    Gera o .deb do Roseus Calculator para a imagem' \
 		'make setup         Compila o instalador Roseus e gera o .deb da imagem' \
 		'make flectar       Baixa o .deb do Flectar Mail (cliente de email)' \

@@ -100,6 +100,30 @@ else
 	fail=1
 fi
 
+# Tema, ilha e configuracoes chegam a imagem por pacote; auto/config para se
+# eles faltarem. Sem rsvg-convert (host sem librsvg2-bin) so avisa: o CI tem.
+if command -v rsvg-convert >/dev/null 2>&1; then
+	if ./scripts/build-system-debs.sh >/dev/null 2>&1; then
+		printf 'ok    pacotes roseus-theme, roseus-island e roseus-settings gerados\n'
+	else
+		printf 'FALHA scripts/build-system-debs.sh (nao gerou os .deb)\n'
+		fail=1
+	fi
+else
+	printf 'aviso: rsvg-convert ausente; pacotes do sistema nao gerados\n'
+fi
+
+# Uma chave de terceiros em trusted.gpg.d assina qualquer repositorio.
+for repo in roseus helium; do
+	if grep -q "signed-by=/usr/share/keyrings/$repo-archive-keyring.asc" \
+		"overlay/archives/$repo.list.binary" 2>/dev/null; then
+		printf 'ok    %s: chave restrita ao proprio repositorio\n' "$repo"
+	else
+		printf 'FALHA overlay/archives/%s.list.binary nao aponta para /usr/share/keyrings\n' "$repo"
+		fail=1
+	fi
+done
+
 # Os metapacotes sao gerados por scripts/build-metapackages.sh e ignorados pelo
 # git, entao precisam existir em disco antes do lb build. Gerar aqui (e barato e
 # deterministico) em vez de exigir que o chamador rode na ordem certa: o
@@ -183,17 +207,17 @@ fi
 # O repositorio APT entra na imagem por overlay/archives e permanece no
 # sistema instalado. O keyring tem de ser armored para o live-build copiar
 # como .asc, e o signed-by tem de casar com esse nome.
-if grep -q 'BEGIN PGP PUBLIC KEY BLOCK' overlay/archives/roseus.key 2>/dev/null; then
-	printf 'ok    overlay/archives/roseus.key (chave pgp)\n'
+if grep -q 'BEGIN PGP PUBLIC KEY BLOCK' overlay/archives/roseus.key.chroot 2>/dev/null; then
+	printf 'ok    overlay/archives/roseus.key.chroot (chave pgp)\n'
 else
-	printf 'FALHA overlay/archives/roseus.key (chave pgp ausente)\n'
+	printf 'FALHA overlay/archives/roseus.key.chroot (chave pgp ausente)\n'
 	fail=1
 fi
 if grep -q 'signed-by=/etc/apt/trusted.gpg.d/roseus.key.asc' \
-	overlay/archives/roseus.list 2>/dev/null; then
-	printf 'ok    overlay/archives/roseus.list (signed-by casa com a chave)\n'
+	overlay/archives/roseus.list.chroot 2>/dev/null; then
+	printf 'ok    overlay/archives/roseus.list.chroot (signed-by casa com a chave)\n'
 else
-	printf 'FALHA overlay/archives/roseus.list nao aponta para roseus.key.asc\n'
+	printf 'FALHA overlay/archives/roseus.list.chroot nao aponta para roseus.key.asc\n'
 	fail=1
 fi
 
@@ -253,8 +277,8 @@ for f in \
 	overlay/includes.chroot/boot/grub/roseus-wallpaper.png \
 	overlay/includes.chroot/etc/default/grub.d/10-roseus.cfg \
 	overlay/includes.chroot/etc/xdg/mimeapps.list \
-	overlay/archives/helium.list \
-	overlay/archives/helium.key; do
+	overlay/archives/helium.list.chroot \
+	overlay/archives/helium.key.chroot; do
 	check_file "$f"
 done
 
@@ -268,10 +292,10 @@ else
 	fail=1
 fi
 
-if grep -q 'BEGIN PGP PUBLIC KEY BLOCK' overlay/archives/helium.key; then
-	printf 'ok    overlay/archives/helium.key (chave pgp)\n'
+if grep -q 'BEGIN PGP PUBLIC KEY BLOCK' overlay/archives/helium.key.chroot; then
+	printf 'ok    overlay/archives/helium.key.chroot (chave pgp)\n'
 else
-	printf 'FALHA overlay/archives/helium.key (chave pgp ausente)\n'
+	printf 'FALHA overlay/archives/helium.key.chroot (chave pgp ausente)\n'
 	fail=1
 fi
 

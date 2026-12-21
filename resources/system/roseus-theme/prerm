@@ -1,0 +1,8 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = remove ] && command -v plymouth-set-default-theme >/dev/null 2>&1 &&
+	[ "$(plymouth-set-default-theme)" = roseus ]; then
+	plymouth-set-default-theme --reset
+fi
+exit 0

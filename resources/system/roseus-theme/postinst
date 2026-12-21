@@ -1,0 +1,14 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = configure ]; then
+	# Só na primeira instalação: quem trocou a tela de abertura depois não a
+	# perde numa atualização do tema.
+	if [ -z "$2" ] && command -v plymouth-set-default-theme >/dev/null 2>&1; then
+		plymouth-set-default-theme roseus
+	fi
+	if command -v update-initramfs >/dev/null 2>&1; then
+		update-initramfs -u
+	fi
+fi
+exit 0

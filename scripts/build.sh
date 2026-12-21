@@ -29,6 +29,9 @@ python3 scripts/gen-assets.py
 # sempre custa milissegundos e evita um build com metapacote velho.
 ./scripts/build-metapackages.sh
 
+# Tema, ilha e configuracoes: empacotados do overlay, sem compilar nada.
+./scripts/build-system-debs.sh
+
 # Preparar os cinco pacotes antes de copiar o overlay. Reusar os produzidos
 # pelo CI somente se forem desta versão e mais novos que seus fontes.
 for app in welcome calculator monitor disk setup; do

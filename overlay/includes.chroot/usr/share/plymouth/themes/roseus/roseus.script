@@ -1,0 +1,74 @@
+# Roseus Linux — tela de abertura: marca, trilho de progresso e senha do disco.
+# Tinta #0e0e10 no fundo e rosa #e978a0 no progresso, como no resto da distro.
+
+Window.SetBackgroundTopColor(0.055, 0.055, 0.063);
+Window.SetBackgroundBottomColor(0.055, 0.055, 0.063);
+
+screen_w = Window.GetWidth();
+screen_h = Window.GetHeight();
+
+logo.image = Image("logo.png");
+logo.sprite = Sprite(logo.image);
+logo.sprite.SetX(Window.GetX() + screen_w / 2 - logo.image.GetWidth() / 2);
+logo.sprite.SetY(Window.GetY() + screen_h / 2 - logo.image.GetHeight());
+
+track.image = Image("track.png");
+track.x = Window.GetX() + screen_w / 2 - track.image.GetWidth() / 2;
+track.y = Window.GetY() + screen_h / 2 + 48;
+track.sprite = Sprite(track.image);
+track.sprite.SetPosition(track.x, track.y, 1);
+
+bar.original = Image("bar.png");
+bar.sprite = Sprite();
+bar.sprite.SetPosition(track.x, track.y, 2);
+bar.shown = 0;
+
+fun progress_callback (duration, progress) {
+    if (progress > 1) progress = 1;
+    if (progress < bar.shown) progress = bar.shown;
+    bar.shown = progress;
+    width = Math.Int(bar.original.GetWidth() * progress);
+    if (width < 1) width = 1;
+    bar.sprite.SetImage(bar.original.Scale(width, bar.original.GetHeight()));
+}
+Plymouth.SetBootProgressFunction(progress_callback);
+
+prompt.sprite = Sprite();
+bullets.sprite = Sprite();
+message.sprite = Sprite();
+
+fun centered (sprite, text, y, r, g, b) {
+    image = Image.Text(text, r, g, b);
+    sprite.SetImage(image);
+    sprite.SetPosition(Window.GetX() + screen_w / 2 - image.GetWidth() / 2, y, 10);
+    sprite.SetOpacity(1);
+}
+
+fun normal_callback () {
+    prompt.sprite.SetOpacity(0);
+    bullets.sprite.SetOpacity(0);
+    track.sprite.SetOpacity(1);
+    bar.sprite.SetOpacity(1);
+}
+Plymouth.SetDisplayNormalFunction(normal_callback);
+
+fun password_callback (text, count) {
+    track.sprite.SetOpacity(0);
+    bar.sprite.SetOpacity(0);
+    centered(prompt.sprite, text, track.y, 0.95, 0.95, 0.96);
+    dots = "";
+    for (i = 0; i < count; i++) dots += "• ";
+    if (count == 0) dots = " ";
+    centered(bullets.sprite, dots, track.y + 36, 0.91, 0.47, 0.63);
+}
+Plymouth.SetDisplayPasswordFunction(password_callback);
+
+fun message_callback (text) {
+    centered(message.sprite, text, track.y + 84, 0.6, 0.61, 0.64);
+}
+Plymouth.SetMessageFunction(message_callback);
+
+fun hide_message_callback (text) {
+    message.sprite.SetOpacity(0);
+}
+Plymouth.SetHideMessageFunction(hide_message_callback);

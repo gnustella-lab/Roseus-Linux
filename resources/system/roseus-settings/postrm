@@ -1,0 +1,12 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = remove ]; then
+	dpkg-divert --package roseus-settings --remove --rename \
+		--divert /usr/lib/os-release.debian /usr/lib/os-release
+	rm -f /etc/lsb-release
+	if command -v dconf >/dev/null 2>&1; then
+		dconf update || true
+	fi
+fi
+exit 0

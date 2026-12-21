@@ -21,6 +21,7 @@ ICONS = ROOT / "overlay/includes.chroot/usr/share/icons/hicolor/256x256/apps"
 GRUB_PC = ROOT / "overlay/bootloaders/grub-pc"
 SYSLINUX_COMMON = ROOT / "overlay/bootloaders/syslinux_common"
 GRUB_INSTALLED = ROOT / "overlay/includes.chroot/boot/grub"
+PLYMOUTH = ROOT / "overlay/includes.chroot/usr/share/plymouth/themes/roseus"
 
 PLUM_DARK = (26, 15, 22)
 PLUM = (58, 29, 45)
@@ -256,6 +257,16 @@ def make_mark(size: int) -> Image.Image:
     return Image.open(BytesIO(png)).convert('RGBA')
 
 
+def make_plymouth(mark: Image.Image) -> None:
+    """Marca, trilho e barra da tela de abertura (ver roseus.script)."""
+    PLYMOUTH.mkdir(parents=True, exist_ok=True)
+    mark.resize((144, 144), Image.LANCZOS).save(PLYMOUTH / "logo.png", optimize=True)
+    for name, color in (("track", (48, 50, 56, 255)), ("bar", ROSE + (255,))):
+        big = Image.new("RGBA", (220 * 4, 4 * 4), (0, 0, 0, 0))
+        ImageDraw.Draw(big).rounded_rectangle([0, 0, 220 * 4 - 1, 15], 8, fill=color)
+        big.resize((220, 4), Image.LANCZOS).save(PLYMOUTH / f"{name}.png", optimize=True)
+
+
 def main() -> None:
     for directory in (BACKGROUNDS, PIXMAPS, ICONS, GRUB_PC, SYSLINUX_COMMON, GRUB_INSTALLED):
         directory.mkdir(parents=True, exist_ok=True)
@@ -272,6 +283,7 @@ def main() -> None:
     logo = make_mark(256)
     logo.save(PIXMAPS / "roseus-logo.png", optimize=True)
     logo.save(ICONS / "roseus.png", optimize=True)
+    make_plymouth(logo)
 
     print(f"assets gerados em {ROOT / 'overlay/includes.chroot/usr/share'}")
 

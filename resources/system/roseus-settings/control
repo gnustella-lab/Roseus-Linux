@@ -1,0 +1,10 @@
+Section: misc
+Pre-Depends: dpkg (>= 1.19.4)
+Depends: python3, dconf-cli, dconf-gsettings-backend, unattended-upgrades
+Description: Configuracoes padrao da Roseus Linux
+ Padroes da area de trabalho (dconf, GTK, Qt, LightDM), identificacao do
+ sistema, ajustes de desempenho, atualizacoes automaticas de seguranca e as
+ chaves dos repositorios da distro.
+ .
+ As preferencias que cada pessoa ja mudou ficam na pasta pessoal e nao sao
+ alteradas por este pacote.

@@ -1,0 +1,21 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+	triggered)
+		# Uma falha aqui não pode travar a atualização do Cinnamon.
+		/usr/lib/roseus/roseus-apply-defaults || echo "roseus: padrões não reaplicados" >&2
+		;;
+	configure)
+		/usr/lib/roseus/roseus-apply-defaults || echo "roseus: padrões não aplicados" >&2
+		/usr/lib/roseus/roseus-migrate-apt-keys
+		dconf update
+
+		# Não é conffile: acompanha a versão, e uma pergunta do dpkg a cada
+		# release sobre um arquivo gerado não teria resposta útil.
+		. /usr/lib/os-release
+		printf 'DISTRIB_ID=Roseus\nDISTRIB_RELEASE=%s\nDISTRIB_CODENAME=%s\nDISTRIB_DESCRIPTION="%s"\n' \
+			"$VERSION_ID" "$VERSION_CODENAME" "$PRETTY_NAME" >/etc/lsb-release
+		;;
+esac
+exit 0

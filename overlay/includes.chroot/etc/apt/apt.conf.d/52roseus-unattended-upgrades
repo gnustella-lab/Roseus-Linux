@@ -1,0 +1,19 @@
+// Roseus Linux — atualizações automáticas de segurança.
+//
+// Carregado depois do 50unattended-upgrades do Debian. O codinome é literal:
+// o ${distro_codename} vem do lsb-release, que aqui diz o codinome da Roseus e
+// não "trixie", e com ele nenhum pacote do Debian casaria.
+#clear Unattended-Upgrade::Origins-Pattern;
+Unattended-Upgrade::Origins-Pattern {
+        "origin=Debian,codename=trixie,label=Debian-Security";
+        "origin=Debian,codename=trixie-security,label=Debian-Security";
+        "origin=Roseus,codename=roseus";
+        // Navegador: falha de segurança em navegador não pode esperar.
+        "origin=imput,label=Helium";
+};
+Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
+Unattended-Upgrade::Remove-Unused-Dependencies "false";
+// Nunca reiniciar sozinho: a pessoa pode estar trabalhando.
+Unattended-Upgrade::Automatic-Reboot "false";
+// Em notebook na bateria, espera a tomada.
+Unattended-Upgrade::OnlyOnACPower "true";
