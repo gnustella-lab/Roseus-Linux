@@ -1,0 +1,79 @@
+name: instalacao
+
+# Instala a ISO em máquinas virtuais e usa o sistema instalado: boot pelo GRUB
+# do disco, tela de login, pontos de volta, hibernação, Secure Boot e Windows ao
+# lado. Usa a ISO do último build-iso da mesma branch; não publica nada.
+
+on:
+  workflow_run:
+    workflows: [build-iso]
+    types: [completed]
+  push:
+    branches-ignore: [main]
+    paths:
+      - scripts/qa/**
+      - .github/workflows/instalacao.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: instalacao-${{ github.event.workflow_run.head_branch || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  vm:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        cenario: [bios-btrfs, uefi-ext4, uefi-luks-hibernar, secureboot-btrfs, ao-lado-ntfs]
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      BRANCH: ${{ github.event.workflow_run.head_branch || github.ref_name }}
+      REF: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - name: Preparar o runner
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' |
+            sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf \
+            ntfs-3g dosfstools e2fsprogs
+          ls -l /dev/kvm; df -h /
+
+      # Clone manual: o repositório é SHA-256 (ver build-iso.yml).
+      - name: Checkout
+        run: |
+          git init -q --object-format=sha256 "$GITHUB_WORKSPACE"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          git fetch -q --no-tags --depth=1 origin "+${REF}:refs/heads/build"
+          git checkout -q build
+
+      - name: Baixar a ISO
+        run: |
+          run=$(gh run list -R "$REPO" -w build-iso.yml -b "$BRANCH" -s success -L 1 \
+            --json databaseId --jq '.[0].databaseId')
+          test -n "$run" || { echo "nenhuma ISO pronta em $BRANCH" >&2; exit 1; }
+          echo "ISO do run $run"
+          gh run download "$run" -R "$REPO" -n roseus-iso -D iso
+          ls -lh iso
+
+      - name: Instalar e usar
+        run: sudo python3 scripts/qa/instalacao.py "${{ matrix.cenario }}" iso/roseus-*-amd64.iso resultado
+
+      - name: Guardar telas e registro
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vm-${{ matrix.cenario }}
+          path: resultado
+          if-no-files-found: warn
+          retention-days: 14

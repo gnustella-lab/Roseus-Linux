@@ -56,7 +56,7 @@ Para pacotes fora do Debian, use `overlay/archives/`:
 - `nome.list.binary` — linha `deb` que fica no sistema final;
 - `nome.key.chroot` — chave pública, usada só durante o build.
 
-O live-build copia chaves ASCII para `/etc/apt/trusted.gpg.d/nome.key.asc`
+O live-build copia chaves ASCII para `/etc/apt/trusted.gpg.d/nome.key.chroot.asc`
 antes do `apt update` e as retira no fim. No sistema final a chave vem do pacote
 `roseus-settings`, em `/usr/share/keyrings/`, e o `signed-by` da linha
 `.binary` aponta para lá: assim ela só assina o próprio repositório. Exemplo atual, o Helium:
