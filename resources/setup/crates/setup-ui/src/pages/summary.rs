@@ -85,7 +85,29 @@ pub fn build(ctx: &AppContext) -> gtk::Widget {
             );
             page.content().append(&warning.widget());
         }
-        InstallMode::Alongside => {}
+        InstallMode::Alongside => {
+            let body = match &plan.alongside_resize {
+                Some(resize) => {
+                    let size = format_size(resize.new_size_bytes);
+                    let device = &resize.partition;
+                    if pt {
+                        format!("A partição {device} será reduzida para {size}. Nenhuma partição existente será formatada.")
+                    } else {
+                        format!("Partition {device} will be shrunk to {size}. No existing partition will be formatted.")
+                    }
+                }
+                None => t(
+                    pt,
+                    "O Roseus usará só o espaço livre. Nenhuma partição existente será alterada.",
+                    "Roseus will only use the free space. No existing partition will be changed.",
+                ),
+            };
+            let warning = Callout::warn(
+                &t(pt, "O outro sistema será mantido", "The other system will be kept"),
+                &body,
+            );
+            page.content().append(&warning.widget());
+        }
     }
 
     let secure_boot = plan.firmware == Firmware::Uefi
@@ -403,7 +425,7 @@ fn swap_label(swap: SwapKind, pt: bool) -> String {
     match swap {
         SwapKind::None => t(pt, "Sem swap", "No swap"),
         SwapKind::Small => t(pt, "Swap pequeno", "Small swap"),
-        SwapKind::Suspend => t(pt, "Swap para suspender", "Swap for suspend"),
+        SwapKind::Suspend => t(pt, "Swap para hibernar", "Swap for hibernation"),
         SwapKind::File => t(pt, "Arquivo de swap", "Swap file"),
     }
 }

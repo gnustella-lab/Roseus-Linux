@@ -148,8 +148,25 @@ fn resolve_existing(
     let mut seen_devices: HashSet<String> = HashSet::new();
     let mut resolved = Vec::with_capacity(plan.partitions.len());
 
+    // Partições novas (modo ao lado) entram depois da maior já existente, a
+    // mesma numeração que `disk::create_partitions_append` usa.
+    let mut next_new = existing
+        .iter()
+        .filter_map(|part| partition_number(disk_path, part.path.trim()))
+        .max()
+        .unwrap_or(0);
+
     for (index, part) in plan.partitions.iter().enumerate() {
         let number = index + 1;
+        if part.device.is_none() && plan.mode == InstallMode::Alongside {
+            next_new += 1;
+            resolved.push(ResolvedPartition {
+                plan: part.clone(),
+                device: partition_device(disk_path, next_new),
+                is_new: true,
+            });
+            continue;
+        }
         let raw_device = part.device.as_deref().ok_or_else(|| {
             format!(
                 "Partição {}: os modos manual e ao lado exigem uma partição existente em device.",
@@ -284,6 +301,24 @@ pub fn validate_storage_plan(plan: &InstallPlan, probe: &ProbeResult) -> Result<
     }
 
     let disk = find_probe_disk(plan, probe)?;
+    if plan.mode == InstallMode::Alongside {
+        // O sgdisk converteria uma tabela MBR em GPT e o outro sistema
+        // deixaria de iniciar.
+        if disk.table.as_deref() != Some("gpt") {
+            return Err(format!(
+                "O disco '{}' não usa tabela GPT; não é possível instalar ao lado do outro sistema.",
+                disk.path
+            ));
+        }
+        if let Some(resize) = &plan.alongside_resize {
+            if !disk.partitions.iter().any(|part| part.path == resize.partition) {
+                return Err(format!(
+                    "A partição '{}' a reduzir não existe no disco '{}'.",
+                    resize.partition, disk.path
+                ));
+            }
+        }
+    }
     resolve_partitions(plan, &disk.partitions)?;
 
     Ok(())
@@ -346,6 +381,14 @@ fn validate_single_root(partitions: &[PartitionPlan]) -> Result<usize, String> {
         return Err("O plano deve conter apenas uma partição raiz (root).".to_string());
     }
     Ok(root_index)
+}
+
+fn partition_number(disk: &str, device: &str) -> Option<u32> {
+    if !device_belongs_to_disk(disk, device) {
+        return None;
+    }
+    let digits = device.strip_prefix(disk.trim_end_matches('/'))?;
+    digits.trim_start_matches('p').parse().ok()
 }
 
 /// Aceita apenas dispositivos que são partições diretas do disco informado,
@@ -420,6 +463,7 @@ mod tests {
                 false,
                 false,
                 SwapKind::None,
+                8192,
             ),
             alongside_resize: None,
             locale: "pt_BR.UTF-8".to_string(),
@@ -440,6 +484,7 @@ mod tests {
             fstype: Some("ext4".to_string()),
             mountpoint: None,
             label: None,
+            esp: false,
         }
     }
 
@@ -458,6 +503,7 @@ mod tests {
                     existing_part("/dev/sda2", 99 * 1024 * 1024 * 1024),
                 ],
                 free_bytes: 10 * 1024 * 1024 * 1024,
+                table: Some("gpt".to_string()),
             }],
             firmware: Firmware::Uefi,
             total_ram_mib: 4096,
@@ -517,6 +563,7 @@ mod tests {
             transport: Some("nvme".to_string()),
             partitions: manual_existing(),
             free_bytes: 5 * 1024 * 1024 * 1024,
+            table: Some("gpt".to_string()),
         }];
         probe
     }
@@ -545,6 +592,7 @@ mod tests {
             false,
             false,
             SwapKind::Small,
+            8192,
         );
         let resolved = resolve_partitions(&plan, &[]).unwrap();
         let devices: Vec<&str> = resolved.iter().map(|item| item.device.as_str()).collect();
@@ -695,6 +743,7 @@ mod tests {
             false,
             false,
             SwapKind::Small,
+            8192,
         );
         assert_eq!(required_space_mib(&plan), 512 + 2048);
 

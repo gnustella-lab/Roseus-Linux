@@ -14,6 +14,7 @@ use setup_plan::{Filesystem, InstallPlan, PartitionRole, SwapKind};
 
 use crate::configure::{run_in_chroot, write_file};
 use crate::exec;
+use crate::storage::MountedTarget;
 
 /// Nome do mapeamento LUKS que deve aparecer no `crypttab`.
 pub const CRYPTTAB_ROOT_NAME: &str = "roseus-crypt";
@@ -118,6 +119,54 @@ pub fn apply_initramfs(
     run_in_chroot(target, "/usr/sbin/update-initramfs", &["-u", "-k", "all"], None)
         .map_err(|err| format!("Falha ao atualizar o initramfs: {err}"))?;
     log("initramfs atualizado com sucesso".to_string());
+    Ok(())
+}
+
+/// Conteúdo de `conf.d/resume` e, na hibernação, do trecho do GRUB.
+///
+/// Fora da hibernação grava `RESUME=none`: sem isso o initramfs-tools escolhe
+/// a maior swap sozinho e o boot procura uma imagem que nunca vai existir.
+pub fn resume_files(swap: SwapKind, swap_uuid: Option<&str>) -> (String, Option<String>) {
+    match (swap, swap_uuid) {
+        (SwapKind::Suspend, Some(uuid)) => (
+            format!("RESUME=UUID={uuid}\n"),
+            Some(format!(
+                "# Roseus Linux — partição de onde a hibernação é retomada.\n\
+                 GRUB_CMDLINE_LINUX=\"$GRUB_CMDLINE_LINUX resume=UUID={uuid}\"\n"
+            )),
+        ),
+        _ => ("RESUME=none\n".to_string(), None),
+    }
+}
+
+/// Configura a retomada da hibernação. Precisa rodar antes do `grub-mkconfig`
+/// e do `update-initramfs`, que leem estes arquivos.
+pub fn apply_resume(
+    target: &Path,
+    plan: &InstallPlan,
+    mounted: &MountedTarget,
+    log: &mut dyn FnMut(String),
+) -> Result<(), String> {
+    let uuid = match (plan.swap, mounted.swap.as_deref()) {
+        (SwapKind::Suspend, Some(device)) => Some(crate::fstab::device_uuid(device)?),
+        _ => None,
+    };
+    let (initramfs, grub) = resume_files(plan.swap, uuid.as_deref());
+    write_file(
+        target,
+        "etc/initramfs-tools/conf.d/resume",
+        &initramfs,
+        Some(0o644),
+    )?;
+    if let Some(grub) = grub {
+        write_file(
+            target,
+            "etc/default/grub.d/20-roseus-resume.cfg",
+            &grub,
+            Some(0o644),
+        )?;
+        log("hibernação: retomada configurada no initramfs e no GRUB".to_string());
+    }
     Ok(())
 }
 
@@ -236,6 +285,17 @@ mod tests {
         assert!(!crypttab_has_root(
             "roseus-crypt-extra UUID=11111111-2222-3333-4444-555555555555 none luks\n"
         ));
+    }
+
+    #[test]
+    fn retomada_so_e_configurada_para_hibernacao() {
+        let uuid = "11111111-2222-3333-4444-555555555555";
+        let (initramfs, grub) = resume_files(SwapKind::Suspend, Some(uuid));
+        assert_eq!(initramfs, format!("RESUME=UUID={uuid}\n"));
+        assert!(grub.unwrap().contains(&format!("resume=UUID={uuid}")));
+        for swap in [SwapKind::None, SwapKind::Small, SwapKind::File] {
+            assert_eq!(resume_files(swap, Some(uuid)), ("RESUME=none\n".to_string(), None));
+        }
     }
 
     #[test]

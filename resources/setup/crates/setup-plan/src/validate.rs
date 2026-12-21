@@ -18,6 +18,7 @@ pub(crate) fn validate_plan(plan: &InstallPlan) -> Result<(), String> {
     validate_strings(plan)?;
     validate_partitions(plan)?;
     validate_firmware(plan)?;
+    validate_alongside(plan)?;
     validate_resize(plan)?;
     validate_total_size(plan)?;
 
@@ -131,9 +132,17 @@ fn validate_partitions(plan: &InstallPlan) -> Result<(), String> {
                 }
             }
             None => {
-                if matches!(plan.mode, InstallMode::Manual | InstallMode::Alongside) {
+                if plan.mode == InstallMode::Manual {
                     return Err(format!(
-                        "Partição {}: os modos manual e ao lado exigem uma partição existente em device.",
+                        "Partição {}: o modo manual exige uma partição existente em device.",
+                        number
+                    ));
+                }
+                if plan.mode == InstallMode::Alongside
+                    && !matches!(part.role, PartitionRole::Root | PartitionRole::Swap)
+                {
+                    return Err(format!(
+                        "Partição {}: ao lado de outro sistema, só a raiz e a swap são criadas.",
                         number
                     ));
                 }
@@ -230,6 +239,29 @@ fn validate_firmware(plan: &InstallPlan) -> Result<(), String> {
         // Nada a exigir: a partição swap é opcional neste caso.
     }
     Ok(())
+}
+
+/// Ao lado de outro sistema, nada que já existe pode ser formatado: a raiz e a
+/// swap são sempre novas e a única partição reaproveitada é a EFI.
+fn validate_alongside(plan: &InstallPlan) -> Result<(), String> {
+    if plan.mode != InstallMode::Alongside {
+        return Ok(());
+    }
+    if plan.firmware != Firmware::Uefi {
+        return Err("Instalar ao lado de outro sistema exige firmware UEFI.".to_string());
+    }
+    for part in &plan.partitions {
+        if part.device.is_some() && (part.role != PartitionRole::Efi || part.format) {
+            return Err(
+                "Ao lado de outro sistema, uma partição existente não pode ser formatada."
+                    .to_string(),
+            );
+        }
+    }
+    match plan.partitions.last() {
+        Some(root) if root.role == PartitionRole::Root && root.size_mib.is_none() => Ok(()),
+        _ => Err("Ao lado de outro sistema, a raiz deve ser a última partição.".to_string()),
+    }
 }
 
 fn validate_resize(plan: &InstallPlan) -> Result<(), String> {

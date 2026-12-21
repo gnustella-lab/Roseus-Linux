@@ -15,6 +15,11 @@ pub const SUBVOLS: &[(&str, &str)] = &[
     ("@home", "/home"),
     ("@cache", "/var/cache"),
     ("@log", "/var/log"),
+    // Dados de containers e máquinas virtuais não são "o sistema": ficam fora
+    // do @ para que voltar uma atualização não apague um banco de dados que
+    // roda no Docker nem o disco de uma VM.
+    ("@docker", "/var/lib/docker"),
+    ("@libvirt", "/var/lib/libvirt/images"),
 ];
 
 /// Subvolume opcional para swapfile (swap em arquivo exige subvolume proprio
@@ -80,7 +85,7 @@ fn create_one(top_level_mount: &str, name: &str) -> Result<(), String> {
     }
 }
 
-/// Cria os subvolumes padrao (`@`, `@home`, `@cache`, `@log`) dentro do
+/// Cria os subvolumes padrao (`SUBVOLS`) dentro do
 /// top-level btrfs montado em `top_level_mount`. Subvolumes ja existentes sao
 /// ignorados; qualquer outra falha retorna erro.
 pub fn create_subvolumes(top_level_mount: &str) -> Result<(), String> {
@@ -171,11 +176,13 @@ mod tests {
 
     #[test]
     fn subvols_padrao_e_pontos_de_montagem() {
-        assert_eq!(SUBVOLS.len(), 4);
+        assert_eq!(SUBVOLS.len(), 6);
         assert_eq!(SUBVOLS[0], ("@", "/"));
         assert_eq!(SUBVOLS[1], ("@home", "/home"));
         assert_eq!(SUBVOLS[2], ("@cache", "/var/cache"));
         assert_eq!(SUBVOLS[3], ("@log", "/var/log"));
+        assert_eq!(SUBVOLS[4], ("@docker", "/var/lib/docker"));
+        assert_eq!(SUBVOLS[5], ("@libvirt", "/var/lib/libvirt/images"));
     }
 
     #[test]

@@ -8,7 +8,9 @@ use setup_plan::{Firmware, ProbeDisk, ProbePartition, ProbeResult};
 use std::path::Path;
 use std::process::Command;
 
-const LSBLK_COLUMNS: &str = "NAME,PATH,SIZE,MODEL,SERIAL,RM,TRAN,TYPE,FSTYPE,MOUNTPOINT,LABEL";
+const LSBLK_COLUMNS: &str = "NAME,PATH,SIZE,MODEL,SERIAL,RM,TRAN,TYPE,FSTYPE,MOUNTPOINT,LABEL,PTTYPE,PARTTYPE";
+/// Tipo GPT da partição do sistema EFI.
+const ESP_TYPE: &str = "c12a7328-f81f-11d2-ba4b-00a0c93ec93b";
 const LIVE_SQUASHFS: &str = "/run/live/medium/live/filesystem.squashfs";
 const LIVE_MEDIUM_DIR: &str = "/run/live/medium";
 
@@ -194,6 +196,7 @@ fn build_disk(node: &Value) -> Option<ProbeDisk> {
         transport,
         partitions,
         free_bytes,
+        table: opt_string(node.get("pttype")),
     })
 }
 
@@ -237,6 +240,8 @@ fn build_partition(node: &Value) -> Option<ProbePartition> {
         fstype: opt_string(node.get("fstype")),
         mountpoint: opt_string(node.get("mountpoint")),
         label: opt_string(node.get("label")),
+        esp: opt_string(node.get("parttype"))
+            .is_some_and(|kind| kind.eq_ignore_ascii_case(ESP_TYPE)),
     })
 }
 

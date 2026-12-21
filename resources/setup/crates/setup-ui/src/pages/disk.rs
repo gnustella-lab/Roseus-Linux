@@ -1,11 +1,13 @@
 //! Página de escolha do disco e do modo de instalação (T4-04).
 
 use gtk::prelude::*;
-use setup_plan::{Firmware, InstallMode, ProbePartition};
+use setup_plan::{Firmware, InstallMode, ProbeDisk, ProbePartition};
 use setup_ui_kit::widgets::{secondary_button, titled_card, Callout, Page};
 
 use crate::app::AppContext;
-use crate::state::PageId;
+use crate::state::{
+    alongside_blocker, shrinkable_partitions, PageId, MIN_ALONGSIDE_GIB, MIN_LEFT_GIB,
+};
 
 const GIB: u64 = 1024 * 1024 * 1024;
 const MIN_DISK_BYTES: u64 = 12 * GIB;
@@ -182,11 +184,16 @@ fn validate_disk_page(ctx: &AppContext) -> Result<(), String> {
 
     match state.mode {
         InstallMode::Alongside => {
-            return Err(pick(
-                pt,
-                "O modo ao lado não está disponível nesta versão.",
-                "Alongside mode is not available in this version.",
-            ));
+            alongside_blocker(disk, probe.firmware)?;
+            // O plano confere os tamanhos; a conta ainda não foi preenchida,
+            // então só interessam os erros de disco.
+            if state.alongside_partition.is_none() && disk.free_bytes < MIN_ALONGSIDE_GIB * GIB {
+                return Err(pick(
+                    pt,
+                    "Escolha a partição que vai ceder espaço.",
+                    "Choose the partition that will give up space.",
+                ));
+            }
         }
         InstallMode::EraseDisk => {}
         InstallMode::Manual => {
@@ -212,6 +219,97 @@ fn validate_disk_page(ctx: &AppContext) -> Result<(), String> {
     }
 
     Ok(())
+}
+
+/// De onde vem o espaço do Roseus e quanto, no modo ao lado.
+fn alongside_card(ctx: &AppContext, disk: &ProbeDisk, pt: bool) -> gtk::Widget {
+    let body = gtk::Box::new(gtk::Orientation::Vertical, 6);
+    let shrinkable: Vec<ProbePartition> =
+        shrinkable_partitions(disk).into_iter().cloned().collect();
+
+    let mut sources: Vec<(Option<String>, String)> = Vec::new();
+    if disk.free_bytes >= MIN_ALONGSIDE_GIB * GIB {
+        sources.push((
+            None,
+            format!(
+                "{} ({})",
+                pick(pt, "Usar o espaço já livre", "Use the space already free"),
+                format_size(disk.free_bytes)
+            ),
+        ));
+    }
+    for part in &shrinkable {
+        sources.push((
+            Some(part.path.clone()),
+            format!(
+                "{} {}",
+                pick(pt, "Reduzir", "Shrink"),
+                partition_option(pt, part)
+            ),
+        ));
+    }
+
+    let current = ctx.state().alongside_partition;
+    let position = sources
+        .iter()
+        .position(|(path, _)| *path == current)
+        .unwrap_or(0);
+    let selected = sources.get(position).and_then(|(path, _)| path.clone());
+    if selected != current {
+        let value = selected.clone();
+        ctx.update(|state| state.alongside_partition = value);
+    }
+
+    let labels: Vec<&str> = sources.iter().map(|(_, label)| label.as_str()).collect();
+    let dropdown = gtk::DropDown::from_strings(&labels);
+    dropdown.set_selected(position as u32);
+    dropdown.set_hexpand(true);
+    body.append(&field_label(
+        &pick(pt, "De onde vem o _espaço", "Where the _space comes from"),
+        &dropdown,
+    ));
+    body.append(&dropdown);
+
+    if let Some(part) = shrinkable
+        .iter()
+        .find(|part| Some(&part.path) == selected.as_ref())
+    {
+        let max = part.size_bytes / GIB - MIN_LEFT_GIB;
+        let value = ctx.state().alongside_gib.clamp(MIN_ALONGSIDE_GIB, max);
+        ctx.update(|state| state.alongside_gib = value);
+        let spin = gtk::SpinButton::with_range(MIN_ALONGSIDE_GIB as f64, max as f64, 1.0);
+        spin.set_value(value as f64);
+        body.append(&field_label(
+            &pick(pt, "Espaço para o _Roseus (GiB)", "Space for _Roseus (GiB)"),
+            &spin,
+        ));
+        body.append(&spin);
+        let ctx_spin = ctx.clone();
+        spin.connect_value_changed(move |spin| {
+            let gib = spin.value() as u64;
+            ctx_spin.update(|state| state.alongside_gib = gib);
+        });
+    }
+
+    let ctx_source = ctx.clone();
+    dropdown.connect_selected_notify(move |dropdown| {
+        let Some((path, _)) = sources.get(dropdown.selected() as usize) else {
+            return;
+        };
+        if ctx_source.state().alongside_partition == *path {
+            return;
+        }
+        let path = path.clone();
+        ctx_source.update(|state| state.alongside_partition = path);
+        ctx_source.navigate(PageId::Disk);
+    });
+
+    titled_card(
+        &pick(pt, "Dividir o disco", "Share the disk"),
+        None,
+        &body,
+    )
+    .upcast()
 }
 
 pub fn build(ctx: &AppContext) -> gtk::Widget {
@@ -320,12 +418,12 @@ pub fn build(ctx: &AppContext) -> gtk::Widget {
         }
     };
 
-    if state.mode == InstallMode::Alongside {
+    let selected_disk = probe.disks[selected_index].clone();
+    let alongside = alongside_blocker(&selected_disk, probe.firmware);
+    if state.mode == InstallMode::Alongside && alongside.is_err() {
         ctx.update(|current| current.mode = InstallMode::EraseDisk);
         state = ctx.state();
     }
-
-    let selected_disk = probe.disks[selected_index].clone();
     let model_text = model_display(pt, &selected_disk.model);
     let size_text = format_size(selected_disk.size_bytes);
 
@@ -384,6 +482,7 @@ pub fn build(ctx: &AppContext) -> gtk::Widget {
             state.selected_disk = Some(disk_index);
             state.manual_root = None;
             state.manual_efi = None;
+            state.alongside_partition = None;
         });
         ctx_disk.navigate(PageId::Disk);
     });
@@ -449,17 +548,31 @@ pub fn build(ctx: &AppContext) -> gtk::Widget {
     page.content().append(&details_card);
 
     // Modo de instalação.
-    let mode_labels = [
+    let mut modes = vec![(
+        InstallMode::EraseDisk,
         pick(pt, "Usar o disco inteiro", "Use the entire disk"),
+    )];
+    if alongside.is_ok() {
+        modes.push((
+            InstallMode::Alongside,
+            pick(
+                pt,
+                "Instalar ao lado do sistema atual",
+                "Install alongside the current system",
+            ),
+        ));
+    }
+    modes.push((
+        InstallMode::Manual,
         pick(pt, "Usar partições existentes", "Use existing partitions"),
-    ];
+    ));
+    let mode_labels: Vec<String> = modes.iter().map(|(_, label)| label.clone()).collect();
     let mode_label_refs: Vec<&str> = mode_labels.iter().map(String::as_str).collect();
     let mode_dropdown = gtk::DropDown::from_strings(&mode_label_refs);
-    let mode_position = if state.mode == InstallMode::Manual {
-        1
-    } else {
-        0
-    };
+    let mode_position = modes
+        .iter()
+        .position(|(mode, _)| *mode == state.mode)
+        .unwrap_or(0) as u32;
     mode_dropdown.set_selected(mode_position);
     mode_dropdown.set_hexpand(true);
 
@@ -475,6 +588,12 @@ pub fn build(ctx: &AppContext) -> gtk::Widget {
             "Formata apenas a partição raiz escolhida e reaproveita a partição EFI existente em UEFI.",
             "Formats only the chosen root partition and reuses the existing EFI partition on UEFI.",
         )
+    } else if state.mode == InstallMode::Alongside {
+        pick(
+            pt,
+            "Mantém o sistema e os arquivos que já estão no disco. Ao ligar o computador, um menu pergunta qual sistema abrir.",
+            "Keeps the system and files already on the disk. When the computer starts, a menu asks which system to open.",
+        )
     } else {
         pick(
             pt,
@@ -483,14 +602,19 @@ pub fn build(ctx: &AppContext) -> gtk::Widget {
         )
     };
     mode_body.append(&hint_label(&mode_description, false));
-    mode_body.append(&hint_label(
-        &pick(
-            pt,
-            "Instalar ao lado com redimensionamento automático não está disponível nesta versão.",
-            "Installing alongside with automatic resizing is not available in this version.",
-        ),
-        true,
-    ));
+    if let (Err(reason), false) = (&alongside, selected_disk.partitions.is_empty()) {
+        mode_body.append(&hint_label(
+            &format!(
+                "{} {reason}",
+                pick(
+                    pt,
+                    "Instalar ao lado não está disponível neste disco:",
+                    "Installing alongside is not available on this disk:",
+                )
+            ),
+            true,
+        ));
+    }
     let mode_card = titled_card(
         &pick(pt, "Como usar o disco", "How to use the disk"),
         None,
@@ -500,10 +624,10 @@ pub fn build(ctx: &AppContext) -> gtk::Widget {
 
     let ctx_mode = ctx.clone();
     mode_dropdown.connect_selected_notify(move |dropdown| {
-        let new_mode = match dropdown.selected() {
-            1 => InstallMode::Manual,
-            _ => InstallMode::EraseDisk,
+        let Some((new_mode, _)) = modes.get(dropdown.selected() as usize) else {
+            return;
         };
+        let new_mode = new_mode.clone();
         let current = ctx_mode.state();
         if current.mode == new_mode {
             return;
@@ -511,6 +635,11 @@ pub fn build(ctx: &AppContext) -> gtk::Widget {
         ctx_mode.update(|state| state.mode = new_mode);
         ctx_mode.navigate(PageId::Disk);
     });
+
+    if state.mode == InstallMode::Alongside {
+        page.content()
+            .append(&alongside_card(ctx, &selected_disk, pt));
+    }
 
     // Partições no modo manual.
     if state.mode == InstallMode::Manual {
@@ -694,6 +823,16 @@ pub fn build(ctx: &AppContext) -> gtk::Widget {
             &manual_warning_body,
         );
         page.content().append(&manual_warning.widget());
+    } else if state.mode == InstallMode::Alongside {
+        let warning = Callout::warn(
+            &pick(pt, "Faça uma cópia dos seus arquivos", "Back up your files"),
+            &pick(
+                pt,
+                "Reduzir uma partição é seguro na maioria das vezes, mas uma queda de energia no meio pode causar perda de dados. No Windows, desligue por completo (sem Inicialização Rápida) antes de continuar.",
+                "Shrinking a partition is safe in most cases, but a power cut halfway through can cause data loss. On Windows, shut down fully (without Fast Startup) before continuing.",
+            ),
+        );
+        page.content().append(&warning.widget());
     } else {
         let erase_body = pick(
             pt,

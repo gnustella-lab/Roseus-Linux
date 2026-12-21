@@ -40,7 +40,7 @@ fn sample_plan(
         encrypt,
         lvm,
         swap,
-        partitions: default_erase_partitions(firmware, filesystem, encrypt, lvm, swap),
+        partitions: default_erase_partitions(firmware, filesystem, encrypt, lvm, swap, 8192),
         alongside_resize: None,
         locale: "pt_BR.UTF-8".to_string(),
         timezone: "America/Sao_Paulo".to_string(),
@@ -60,6 +60,7 @@ fn probe_partition(path: &str, size_bytes: u64, fstype: &str) -> ProbePartition 
         fstype: Some(fstype.to_string()),
         mountpoint: None,
         label: None,
+        esp: false,
     }
 }
 
@@ -77,6 +78,7 @@ fn sample_probe(plan: &InstallPlan) -> ProbeResult {
                 probe_partition("/dev/sda2", 63 * 1024 * 1024 * 1024, "ext4"),
             ],
             free_bytes: 0,
+            table: Some("gpt".to_string()),
         }],
         firmware: plan.firmware,
         total_ram_mib: 4096,

@@ -43,7 +43,10 @@ pub struct MountedTarget {
     pub root_source: String,
     pub root_fs: Filesystem,
     pub efi: Option<String>,
+    /// Dispositivo de swap ativo: a partição, ou o mapper quando cifrada.
     pub swap: Option<String>,
+    /// Partição física da swap cifrada (o cabeçalho LUKS), quando houver.
+    pub swap_luks_source: Option<String>,
     pub btrfs: bool,
     pub encrypted: bool,
     pub lvm: bool,
@@ -318,6 +321,26 @@ fn prepare_storage_steps(
                 disk::resize_existing_partition(plan)?;
                 mounts::settle_udev();
             }
+            let new: Vec<_> = resolved.iter().filter(|part| part.is_new).collect();
+            if !new.is_empty() {
+                log(format!(
+                    "Criando {} partições no espaço livre de {}",
+                    new.len(),
+                    plan.disk.path
+                ));
+                let parts: Vec<_> = new.iter().map(|part| part.plan.clone()).collect();
+                disk::ensure_contiguous_space(&plan.disk.path, &parts)?;
+                let created =
+                    disk::create_partitions_append(&plan.disk.path, plan.disk.size_bytes, &parts, 0)?;
+                // Formatar o dispositivo errado apagaria o outro sistema.
+                if !created.iter().eq(new.iter().map(|part| &part.device)) {
+                    return Err(format!(
+                        "As partições criadas ({}) não são as planejadas; nada foi formatado.",
+                        created.join(", ")
+                    ));
+                }
+                mounts::settle_udev();
+            }
         }
     }
 
@@ -339,6 +362,9 @@ fn prepare_storage_steps(
                 ));
                 fs::make_filesystem(&device, Filesystem::Vfat)?;
             }
+        } else if part.plan.role == PartitionRole::Swap && part.plan.encrypted {
+            // A chave sai da raiz, que ainda não foi aberta; ver adiante.
+            continue;
         } else if should_format {
             log(format!(
                 "Formatando {device} como {}",
@@ -529,7 +555,19 @@ fn prepare_storage_steps(
         .iter()
         .find(|part| part.plan.role == PartitionRole::Swap)
     {
-        let device = validate_device(&swap_part.device)?;
+        let mut device = validate_device(&swap_part.device)?;
+        if swap_part.plan.encrypted {
+            let mapper = mounted.luks_mapper.clone().ok_or_else(|| {
+                "A swap cifrada precisa de uma raiz cifrada para derivar a chave.".to_string()
+            })?;
+            log(format!("Cifrando a swap em {device}"));
+            let key = crypto::derived_key(&mapper)?;
+            crypto::format_luks1(&device, &key)?;
+            let mapped = crypto::open_luks(&device, crypto::SWAP_MAPPER, &key)?;
+            mounted.swap_luks_source = Some(device);
+            device = mapped;
+            fs::make_filesystem(&device, Filesystem::Swap)?;
+        }
         log(format!("Ativando swap em {device}"));
         exec::run("swapon", &[device.as_str()], None)
             .map_err(|err| format!("Falha ao ativar swap em {device}: {err}"))?;
@@ -609,6 +647,7 @@ pub fn prepare_storage(
         root_fs,
         efi: None,
         swap: None,
+        swap_luks_source: None,
         btrfs: root_fs == Filesystem::Btrfs,
         encrypted: root_encrypted,
         lvm: root_lvm,
@@ -679,6 +718,13 @@ fn cleanup_storage_inner(mounted: &MountedTarget, keep_lvm: bool, log: &mut dyn 
         match exec::run("swapoff", &[swap_device.as_str()], None) {
             Ok(_) => log(format!("Limpeza: swap desativado em {swap_device}")),
             Err(err) => log(format!("Limpeza: falha ao desativar swap {swap_device}: {err}")),
+        }
+    }
+
+    if mounted.swap_luks_source.is_some() {
+        match crypto::close_luks(crypto::SWAP_MAPPER) {
+            Ok(()) => log("Limpeza: swap cifrada fechada".to_string()),
+            Err(err) => log(format!("Limpeza: falha ao fechar a swap cifrada: {err}")),
         }
     }
 

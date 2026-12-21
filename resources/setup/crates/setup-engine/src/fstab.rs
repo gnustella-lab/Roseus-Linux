@@ -279,6 +279,18 @@ pub fn render_crypttab(luks_source_uuid: &str) -> Result<String, String> {
     ))
 }
 
+/// Linha do `crypttab` para a swap cifrada com a chave derivada da raiz.
+///
+/// `initramfs` abre o volume cedo, antes de o kernel procurar a imagem de
+/// hibernação; `decrypt_derived` evita uma segunda senha.
+pub fn render_crypttab_swap(swap_luks_uuid: &str) -> Result<String, String> {
+    let uuid = normalize_uuid(swap_luks_uuid)?;
+    Ok(format!(
+        "{} UUID={uuid} {CRYPTTAB_NAME} luks,initramfs,keyscript=decrypt_derived\n",
+        crate::crypto::SWAP_MAPPER
+    ))
+}
+
 /// Gera e grava `/target/etc/fstab` e, se a criptografia estiver ativa,
 /// `/target/etc/crypttab`.
 ///
@@ -319,7 +331,13 @@ pub fn write_fstab_and_crypttab(
                 uuid
             }
         };
-        Some(render_crypttab(&raw_uuid)?)
+        let mut content = render_crypttab(&raw_uuid)?;
+        if let Some(source) = mounted.swap_luks_source.as_deref() {
+            let uuid = device_uuid(source)?;
+            log(format!("crypttab: swap {source} -> UUID={uuid}"));
+            content.push_str(&render_crypttab_swap(&uuid)?);
+        }
+        Some(content)
     } else {
         None
     };
