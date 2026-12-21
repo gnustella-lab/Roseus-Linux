@@ -672,11 +672,19 @@ mod tests {
     }
 
     #[test]
-    fn manual_e_alongside_exigem_dispositivo_existente() {
+    fn manual_exige_dispositivo_existente_e_alongside_so_cria() {
         let mut plan = sample_manual_plan();
-        plan.mode = InstallMode::Alongside;
         plan.partitions[1].device = None;
         assert!(plan.validate().is_err());
+
+        // Ao lado, a raiz é sempre nova; reaproveitar uma existente a apagaria.
+        plan.mode = InstallMode::Alongside;
+        plan.partitions[0].format = false;
+        plan.partitions[1].size_mib = None;
+        assert_eq!(plan.validate(), Ok(()));
+        plan.partitions[0].format = true;
+        assert!(plan.validate().is_err());
+        assert!(sample_alongside_with_existing_root().validate().is_err());
 
         let mut plan = sample_manual_plan();
         plan.partitions[0].device = Some("nvme0n1p1".to_string());
@@ -767,10 +775,18 @@ mod tests {
         assert!(plan.validate().is_err());
     }
 
-    #[test]
-    fn alongside_valida_redimensionamento() {
+    fn sample_alongside_with_existing_root() -> InstallPlan {
         let mut plan = sample_manual_plan();
         plan.mode = InstallMode::Alongside;
+        plan.partitions[0].format = false;
+        plan
+    }
+
+    #[test]
+    fn alongside_valida_redimensionamento() {
+        let mut plan = sample_alongside_with_existing_root();
+        plan.partitions[1].device = None;
+        plan.partitions[1].size_mib = None;
         plan.alongside_resize = Some(ResizePlan {
             partition: "/dev/nvme0n1p2".to_string(),
             new_size_bytes: 50 * 1024 * 1024 * 1024,
