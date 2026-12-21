@@ -180,7 +180,7 @@ pub struct ProbeResult {
 
 Funções públicas obrigatórias em `setup_plan`:
 - `impl InstallPlan { pub fn canonical_json(&self) -> Result<String, String>; pub fn confirmation_hash(&self) -> String; pub fn validate(&self) -> Result<(), String>; }`
-- `pub fn default_erase_partitions(firmware: Firmware, filesystem: Filesystem, encrypt: bool, lvm: bool, swap: SwapKind) -> Vec<PartitionPlan>`
+- `pub fn default_erase_partitions(firmware: Firmware, filesystem: Filesystem, encrypt: bool, lvm: bool, swap: SwapKind, total_ram_mib: u64) -> Vec<PartitionPlan>` — com `encrypt`, a swap também é cifrada
 - `pub fn partition_device(disk: &str, index: u32) -> String` (ex.: `/dev/sda1`, `/dev/nvme0n1p1`).
 - Validação: username `^[a-z_][a-z0-9_-]{0,31}$`, hostname RFC-ish, locale/timezone não vazios, `version == PLAN_VERSION`, disco começa com `/dev/`, UEFI exige partição EFI, modo EraseDisk não aceita `device: Some`, modos manuais exigem `device: Some` para partições existentes, soma dos tamanhos não excede o disco quando conhecida.
 
@@ -290,7 +290,7 @@ O engine pode chamar ferramentas do sistema já presentes em `roseus-installer`:
   - `/usr/share/icons/hicolor/scalable/apps/roseus-setup.svg`
   - `/usr/share/roseus-setup/version` (marcador de versão)
   - docs/licença.
-  Depends mínimo: `libc6 (>= 2.34), libglib2.0-0t64 (>= 2.80), libgtk-4-1 (>= 4.10), libadwaita-1-0 (>= 1.4), pkexec, parted, gdisk, dosfstools, e2fsprogs, xfsprogs, btrfs-progs, f2fs-tools, cryptsetup, lvm2, mdadm, squashfs-tools, rsync, util-linux, grub-common, grub2-common, grub-pc-bin, grub-efi-amd64-bin, efibootmgr, os-prober`.
+  Depends mínimo: `libc6 (>= 2.34), libglib2.0-0t64 (>= 2.80), libgtk-4-1 (>= 4.10), libadwaita-1-0 (>= 1.4), pkexec, parted, gdisk, fdisk, dosfstools, e2fsprogs, xfsprogs, btrfs-progs, f2fs-tools, ntfs-3g, cryptsetup, lvm2, mdadm, squashfs-tools, rsync, util-linux, grub-common, grub2-common, grub-pc-bin, grub-efi-amd64-bin, efibootmgr, os-prober`.
 - `resources/metapackages/roseus-installer/recommends`: adicionar `roseus-setup`
   (junto de calamares até o cutover; na Onda 3 remover `calamares`).
 - `overlay/includes.chroot/usr/share/applications/install-roseus.desktop`: atualizar

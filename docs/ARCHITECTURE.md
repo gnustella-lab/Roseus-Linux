@@ -358,13 +358,22 @@ Executados dentro do chroot, em ordem alfabética:
 - `9920-roseus-default-browser.hook.chroot` registra o Helium em `x-www-browser`.
 - `9940-roseus-flatpak.hook.chroot` registra o Flathub no sistema
   (`flatpak remote-add --system`) e tenta baixar o `org.gnome.Platform`.
+- `9910-roseus-panel.hook.chroot` aplica os padrões dos applets do Cinnamon pelo
+  `roseus-apply-defaults`, o mesmo que o pacote `roseus-settings` repete quando o
+  Cinnamon é atualizado.
+- `9950-roseus-performance.hook.chroot` desliga esperas do boot e deixa o Docker
+  iniciar pelo socket.
+- `9960-roseus-firewall.hook.chroot` liga o ufw, com exceções para a `virbr0`.
 - `9950-roseus-icons.hook.chroot` roda `gtk-update-icon-cache -f -t
   /usr/share/icons/Roseus`.
 - `9990-roseus-cleanup.hook.chroot` limpa cache do apt, temporários e logs.
 
 ### Includes
 
-`overlay/includes.chroot/` espelha o rootfs. Os pontos principais:
+`overlay/includes.chroot/` espelha o rootfs. O que é tema, ilha ou configuração
+vira pacote (`roseus-theme`, `roseus-island`, `roseus-settings`; ver
+[resources/system/README.md](../resources/system/README.md)) e chega à imagem por
+ele. Os pontos principais:
 
 - `/etc/lightdm/` — greeter e sessão Cinnamon;
 - `/etc/dconf/` — tema, ícones e wallpaper padrão do usuário;
@@ -515,9 +524,11 @@ aviso explícito apontando para [SECURE-BOOT.md](SECURE-BOOT.md).
 
 ### Limitações conhecidas
 
-- **`Alongside` não é oferecido na UI.** O tipo existe no plano, mas a tela de
-  disco só oferece `EraseDisk` e `Manual`; escolher o modo ao lado retorna erro
-  de indisponibilidade nesta versão.
+- **Ao lado de outro sistema só em UEFI com GPT.** O instalador reduz uma
+  partição NTFS ou ext4, ou usa espaço livre contíguo de 20 GiB ou mais. A
+  partição EFI existente é reaproveitada sem formatar, e a raiz é sempre nova.
+  BitLocker ativo, inicialização rápida do Windows e NTFS com erros são
+  recusados antes de qualquer escrita.
 - **Manual reutiliza partições existentes.** A UI escolhe uma partição raiz (e
   uma EFI em UEFI) já presentes no disco selecionado; a raiz é formatada e a EFI
   é preservada. Criar partições novas ou redimensionar livremente não faz parte

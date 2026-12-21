@@ -15,17 +15,17 @@ o que entra na imagem e em que linguagem os apps da distro são escritos.
 
 - **Toolchain pronta na imagem:** `rustc` e `cargo` 1.85 vêm instalados, junto
   de GCC/Clang/LLVM, para quem quer comparar ou portar código.
-- **Aplicativos próprios em Rust:** os cinco apps da distro —
+- **Aplicativos próprios em Rust:** os apps da distro —
   `roseus-welcome`, `roseus-monitor`, `roseus-disk`, a calculadora padrão
-  (Roseus Calculator) e o instalador (`roseus-setup` + motor
-  `roseus-setup-engine`) — são Rust com GTK4 e libadwaita. A fonte dos cinco
-  vive neste repositório, em `resources/`.
+  (Roseus Calculator), os pontos de volta (`roseus-voltar`) e o instalador
+  (`roseus-setup` + motor `roseus-setup-engine`) — são Rust com GTK4 e
+  libadwaita. O `roseus-ambiente` é Rust, para o terminal. A fonte de todos vive neste repositório, em `resources/`.
 - **Build travado:** cada app declara `rust-version = "1.85"` e fixa as
   dependências no `Cargo.lock` (o workspace do instalador gera/valida o lock no
   CI); os scripts compilam com `--locked` quando o lock está versionado, sobre
   gtk4 0.10.3 (feature `v4_10`) e libadwaita 0.8.1 (feature `v1_4`). É o que
   evita que o build local e o da release resolvam árvores diferentes.
-- **Versão única:** `VERSION` é a fonte da verdade. Os `Cargo.toml` dos cinco
+- **Versão única:** `VERSION` é a fonte da verdade. Os `Cargo.toml` dos
   apps, os `.deb` e os metapacotes acompanham o mesmo número — não existe
   versão paralela de aplicativo para dessincronizar.
 - **Escolha de apps de terceiros:** quando existe um cliente nativo em Rust que
@@ -51,13 +51,18 @@ memória em repouso, abertura instantânea e menos superfície de ataque.
   memória e swap, rede, discos e lista de processos com busca e encerrar.
 - **`roseus-disk`** no lugar do `baobab`: ocupação de cada disco montado e as
   maiores pastas e arquivos da pasta escolhida, com varredura cancelável.
+- **`roseus-voltar`**: guarda o sistema antes de cada atualização e volta por um
+  aplicativo, pelo terminal ou pelo menu do GRUB. Usa snapshots btrfs, o padrão
+  do instalador; a pasta pessoal não muda.
+- **`roseus-ambiente`**: um contêiner Podman por projeto, com o Node, Python,
+  Rust ou Go que ele pede e sem acesso ao resto da pasta pessoal.
 - **Roseus Calculator** como calculadora padrão (substitui o gnome-calculator),
   com a fonte em `resources/calculator/`.
 - **Flatpak com Flathub registrado no sistema** e `gnome-software` na imagem: a
   loja abre com o Flathub listado e instala aplicativos sem `apt`.
 - **`roseus-setup`** como instalador gráfico em Rust/GTK4/libadwaita: fluxo
-  offline em português (ou inglês), particionamento, LUKS1/LVM/btrfs, GRUB
-  BIOS/UEFI e remoção dos pacotes live. A interface roda sem privilégio e chama
+  offline em português (ou inglês), instalação ao lado de outro sistema, LUKS1/LVM/btrfs,
+  hibernação, GRUB BIOS/UEFI e remoção dos pacotes live. A interface roda sem privilégio e chama
   o motor `roseus-setup-engine` via `pkexec`; o log fica em
   `/var/log/roseus-setup.log`.
 - Helium como navegador padrão, além de Flectar Mail, LibreOffice, VLC e mpv.
@@ -116,6 +121,9 @@ gpg --show-keys --with-fingerprint /etc/apt/keyrings/roseus-archive-keyring.gpg
 │   ├── welcome/             fonte do roseus-welcome (workspace cargo, Rust/GTK4)
 │   ├── monitor/             fonte do roseus-monitor (workspace cargo, Rust/GTK4)
 │   ├── disk/                fonte do roseus-disk (workspace cargo, Rust/GTK4)
+│   ├── voltar/              fonte do roseus-voltar (cargo, Rust/GTK4)
+│   ├── ambiente/            fonte do roseus-ambiente (cargo, Rust)
+│   ├── system/              pacotes roseus-theme, roseus-island e roseus-settings
 │   ├── calculator/          fonte do Roseus Calculator (cargo, Rust/GTK4)
 │   ├── setup/               fonte do roseus-setup (workspace cargo, Rust/GTK4)
 │   └── metapackages/        listas que geram roseus-desktop/dev/installer
@@ -125,6 +133,9 @@ gpg --show-keys --with-fingerprint /etc/apt/keyrings/roseus-archive-keyring.gpg
 │   ├── build-welcome-deb.sh   compila o roseus-welcome e gera o .deb
 │   ├── build-monitor-deb.sh   compila o roseus-monitor e gera o .deb
 │   ├── build-disk-deb.sh      compila o roseus-disk e gera o .deb
+│   ├── build-app-deb.sh       compila voltar ou ambiente e gera o .deb
+│   ├── build-system-debs.sh   empacota tema, ilha e configurações
+│   ├── qa/                    instala a ISO em VM e usa o sistema (CI)
 │   ├── build-calculator-deb.sh  compila resources/calculator e gera o .deb
 │   ├── build-setup-deb.sh   compila resources/setup e gera o .deb do instalador
 │   ├── gen-setup-tokens.py  gera/valida os tokens do design pack no tema do instalador
@@ -221,6 +232,9 @@ abrir a janela: `/usr/libexec/roseus-setup-engine --probe`.
 | `make welcome` | Compila o `roseus-welcome` e gera o `.deb` da imagem |
 | `make monitor` | Compila o `roseus-monitor` e gera o `.deb` da imagem |
 | `./scripts/build-disk-deb.sh` | Compila o `roseus-disk` e gera o `.deb` da imagem |
+| `make voltar` | Compila o `roseus-voltar` e gera o `.deb` da imagem |
+| `make ambiente` | Compila o `roseus-ambiente` e gera o `.deb` da imagem |
+| `make system` | Empacota tema, ilha e configurações |
 | `make theme` | Roda os geradores de tema e ícones que existirem em `scripts/` |
 | `make metapackages` | Gera os três metapacotes em `overlay/packages.chroot/` |
 | `make calculator` | Compila `resources/calculator` e gera o `.deb` da imagem |

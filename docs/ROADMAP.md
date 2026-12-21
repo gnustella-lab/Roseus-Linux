@@ -1,5 +1,19 @@
 # Roadmap
 
+## 0.8.0 — uso diário (em desenvolvimento)
+
+- [x] Pontos de volta em btrfs, com janela, terminal e menu do GRUB (`roseus-voltar`)
+- [x] btrfs como padrão; Docker e máquinas virtuais em subvolumes próprios
+- [x] Instalar ao lado de Windows ou outro Linux (UEFI/GPT)
+- [x] Hibernação e swap cifrada
+- [x] Tema, ilha e ajustes em pacotes atualizáveis
+- [x] Atualizações automáticas de segurança, firewall ligado, chaves restritas
+- [x] Assistente do driver NVIDIA, com registro da chave no Secure Boot
+- [x] Contêiner isolado por projeto (`roseus-ambiente`)
+- [ ] Validar em hardware real: suspensão, hibernação, NVIDIA, Bluetooth, digital
+- [ ] Gestos do touchpad: o Cinnamon depende do `touchegg`, ausente do trixie
+- [ ] Tema claro
+
 ## 0.7.1 — Centifolia (correção do instalador)
 
 Correção de armazenamento sobre a 0.7.0, com a versão alinhada em todo o
