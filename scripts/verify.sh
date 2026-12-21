@@ -231,11 +231,11 @@ else
 	printf 'FALHA overlay/archives/roseus.key.chroot (chave pgp ausente)\n'
 	fail=1
 fi
-if grep -q 'signed-by=/etc/apt/trusted.gpg.d/roseus.key.asc' \
+if grep -q 'signed-by=/etc/apt/trusted.gpg.d/roseus.key.chroot.asc' \
 	overlay/archives/roseus.list.chroot 2>/dev/null; then
 	printf 'ok    overlay/archives/roseus.list.chroot (signed-by casa com a chave)\n'
 else
-	printf 'FALHA overlay/archives/roseus.list.chroot nao aponta para roseus.key.asc\n'
+	printf 'FALHA overlay/archives/roseus.list.chroot nao aponta para roseus.key.chroot.asc\n'
 	fail=1
 fi
 

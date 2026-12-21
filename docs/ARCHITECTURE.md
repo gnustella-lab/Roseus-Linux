@@ -260,7 +260,7 @@ Quatro detalhes obrigatórios:
 O repositório entra na imagem por `overlay/archives/roseus.list.chroot` + `roseus.key`
 (sufixo `.list`, não `.list.chroot`: só o `.list` permanece no sistema
 instalado). O `verify.sh` exige a chave PGP, o `signed-by` casando com
-`roseus.key.asc`, a versão dos metapacotes igual ao `VERSION` e a presença do
+`roseus.key.chroot.asc`, a versão dos metapacotes igual ao `VERSION` e a presença do
 `InRelease`.
 
 No cliente instalado:

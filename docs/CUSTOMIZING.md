@@ -63,7 +63,7 @@ antes do `apt update` e as retira no fim. No sistema final a chave vem do pacote
 
 ```
 # overlay/archives/helium.list.chroot
-deb [arch=amd64 signed-by=/etc/apt/trusted.gpg.d/helium.key.asc] https://pkg.helium.computer/deb stable main
+deb [arch=amd64 signed-by=/etc/apt/trusted.gpg.d/helium.key.chroot.asc] https://pkg.helium.computer/deb stable main
 ```
 
 ```sh
@@ -76,7 +76,7 @@ O repositório da própria distro usa o mesmo mecanismo, com a diferença de que
 
 ```
 # overlay/archives/roseus.list.chroot
-deb [arch=amd64 signed-by=/etc/apt/trusted.gpg.d/roseus.key.asc] https://roseus.stella404.tech/apt roseus main
+deb [arch=amd64 signed-by=/etc/apt/trusted.gpg.d/roseus.key.chroot.asc] https://roseus.stella404.tech/apt roseus main
 ```
 
 `overlay/archives/roseus.key.chroot` é `gpg --armor --export <fingerprint>`. Para

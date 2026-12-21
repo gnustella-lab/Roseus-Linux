@@ -1,1 +1,1 @@
-deb [arch=amd64 signed-by=/etc/apt/trusted.gpg.d/helium.key.asc] https://pkg.helium.computer/deb stable main
+deb [arch=amd64 signed-by=/etc/apt/trusted.gpg.d/helium.key.chroot.asc] https://pkg.helium.computer/deb stable main
