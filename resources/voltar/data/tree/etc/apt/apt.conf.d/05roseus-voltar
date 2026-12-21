@@ -1,0 +1,3 @@
+// Ponto de volta antes de instalar, atualizar ou remover pacotes. O comando
+// "auto" nunca devolve erro: um problema aqui não pode impedir a atualização.
+DPkg::Pre-Invoke { "if [ -x /usr/bin/roseus-voltar ]; then /usr/bin/roseus-voltar auto || true; fi"; };

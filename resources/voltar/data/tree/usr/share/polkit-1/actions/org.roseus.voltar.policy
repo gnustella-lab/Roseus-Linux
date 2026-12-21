@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>Roseus Linux</vendor>
+  <vendor_url>https://roseus.stella404.tech/</vendor_url>
+  <action id="org.roseus.voltar.run">
+    <description>Manage system restore points</description>
+    <description xml:lang="pt_BR">Gerenciar os pontos de volta do sistema</description>
+    <message>Authentication is required to change system restore points</message>
+    <message xml:lang="pt_BR">Digite sua senha para alterar os pontos de volta do sistema</message>
+    <icon_name>org.roseus.Voltar</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/roseus-voltar</annotate>
+  </action>
+</policyconfig>

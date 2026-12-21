@@ -100,6 +100,24 @@ else
 	fail=1
 fi
 
+voltar_deb="overlay/packages.chroot/roseus-voltar_${ver}_amd64.deb"
+if [ -s "$voltar_deb" ]; then
+	voltar_lista="$(dpkg-deb -c "$voltar_deb")"
+	for path in usr/bin/roseus-voltar usr/bin/roseus-voltar-gui \
+		etc/apt/apt.conf.d/05roseus-voltar etc/grub.d/41_roseus_voltar \
+		usr/share/polkit-1/actions/org.roseus.voltar.policy; do
+		if grep -q " \./$path\$" <<<"$voltar_lista"; then
+			printf 'ok    roseus-voltar contem /%s\n' "$path"
+		else
+			printf 'FALHA %s sem /%s\n' "$voltar_deb" "$path"
+			fail=1
+		fi
+	done
+else
+	printf 'FALHA %s (ausente; make voltar)\n' "$voltar_deb"
+	fail=1
+fi
+
 # Tema, ilha e configuracoes chegam a imagem por pacote; auto/config para se
 # eles faltarem. Sem rsvg-convert (host sem librsvg2-bin) so avisa: o CI tem.
 if command -v rsvg-convert >/dev/null 2>&1; then

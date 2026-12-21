@@ -50,6 +50,8 @@ gnome-terminal
 roseus-monitor
 gnome-disk-utility
 roseus-disk
+# Pontos de volta em btrfs: criados antes de cada atualizacao.
+roseus-voltar
 file-roller
 evince
 eog

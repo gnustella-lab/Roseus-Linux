@@ -1,0 +1,15 @@
+[Unit]
+Description=Lista de pontos de volta da Roseus Linux
+After=local-fs.target
+ConditionKernelCommandLine=!boot=live
+
+[Service]
+Type=oneshot
+# Em ext4 o comando termina com erro porque não há pontos; não é uma falha.
+ExecCondition=/bin/sh -c 'test "$(findmnt -no FSTYPE /)" = btrfs'
+ExecStart=/usr/bin/roseus-voltar atualizar
+Nice=10
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=multi-user.target

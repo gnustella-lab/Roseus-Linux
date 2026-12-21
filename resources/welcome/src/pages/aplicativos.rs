@@ -46,6 +46,14 @@ pub const APPS: &[CatalogApp] = &[
         tag: "padrão da distro",
     },
     CatalogApp {
+        name: "Roseus Voltar",
+        summary: "Desfaz uma atualização que deu errado. Um ponto é criado antes de cada uma.",
+        desktop: "org.roseus.Voltar.desktop",
+        binary: "roseus-voltar-gui",
+        icon: "org.roseus.Voltar",
+        tag: "padrão da distro",
+    },
+    CatalogApp {
         name: "Flectar Mail",
         summary: "Cliente de e-mail nativo da distro, no lugar do Thunderbird.",
         desktop: "com.flectar.mail.desktop",

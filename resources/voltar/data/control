@@ -1,0 +1,8 @@
+Section: admin
+Depends: libc6 (>= 2.34), libglib2.0-0t64 (>= 2.80), libgtk-4-1 (>= 4.10), libadwaita-1-0 (>= 1.4), btrfs-progs, util-linux, pkexec
+Description: Pontos de volta do sistema da Roseus Linux
+ Guarda o sistema antes de cada atualizacao e permite voltar com um clique ou
+ pelo menu do GRUB, quando a area de trabalho nao abre. Usa snapshots btrfs do
+ subvolume do sistema; a pasta pessoal nao muda ao voltar.
+ .
+ Em instalacoes que nao usam btrfs o programa explica o motivo e nao faz nada.

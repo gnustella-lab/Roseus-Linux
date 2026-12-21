@@ -17,6 +17,7 @@ APPS = {
     'calculator': 'org.roseus.Calculator roseus-calculator gnome-calculator accessories-calculator',
     'monitor': 'org.roseus.Monitor roseus-monitor',
     'disk': 'org.roseus.Disk roseus-disk',
+    'voltar': 'org.roseus.Voltar roseus-voltar',
     'mail': 'com.flectar.mail flectar-mail',
     'browser': 'helium helium-browser',
     'archive': 'org.gnome.FileRoller file-roller',

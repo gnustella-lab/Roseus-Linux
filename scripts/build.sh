@@ -32,9 +32,9 @@ python3 scripts/gen-assets.py
 # Tema, ilha e configuracoes: empacotados do overlay, sem compilar nada.
 ./scripts/build-system-debs.sh
 
-# Preparar os cinco pacotes antes de copiar o overlay. Reusar os produzidos
+# Preparar os seis pacotes antes de copiar o overlay. Reusar os produzidos
 # pelo CI somente se forem desta versão e mais novos que seus fontes.
-for app in welcome calculator monitor disk setup; do
+for app in welcome calculator monitor disk voltar setup; do
     release=$VERSION
     if [ "$app" = calculator ]; then release="1:$VERSION"; fi
     deb="overlay/packages.chroot/roseus-${app}_${release}_amd64.deb"

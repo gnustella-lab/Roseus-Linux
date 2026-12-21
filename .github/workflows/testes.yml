@@ -23,16 +23,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [setup, welcome, monitor, disk]
+        app: [setup, welcome, monitor, disk, voltar]
     container:
       image: debian:trixie-slim
+      # Dispositivos de loop, para testar em btrfs e LUKS de verdade.
+      options: --privileged -v /dev:/dev
     steps:
       - name: Instalar dependencias
         run: |
           apt-get update
           apt-get install -y --no-install-recommends git ca-certificates \
             cargo rustc build-essential pkg-config libgtk-4-dev libadwaita-1-dev \
-            util-linux fdisk e2fsprogs
+            util-linux fdisk e2fsprogs btrfs-progs grub-common
 
       # Clone manual: o repositorio e SHA-256 (ver build-iso.yml).
       - name: Checkout
@@ -59,3 +61,10 @@ jobs:
 
       - name: cargo test
         run: cd "resources/${{ matrix.app }}" && cargo test --locked --workspace
+
+      - name: Pontos de volta num btrfs em loop
+        if: matrix.app == 'voltar'
+        run: |
+          cd resources/voltar
+          cargo build --locked
+          bash tests/btrfs.sh target/debug/roseus-voltar

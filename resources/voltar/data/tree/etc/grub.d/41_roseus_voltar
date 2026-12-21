@@ -1,0 +1,10 @@
+#!/bin/sh
+# Pontos de volta no menu do GRUB. O roseus-voltar regrava o arquivo a cada
+# ponto; aqui só se aponta para ele, então criar um ponto não exige update-grub.
+set -e
+
+cat <<'EOF'
+if [ -f ${prefix}/roseus-voltar.cfg ]; then
+	source ${prefix}/roseus-voltar.cfg
+fi
+EOF
