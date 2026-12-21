@@ -2,7 +2,7 @@ VERSION := $(shell cat VERSION)
 ISO := dist/roseus-$(VERSION)-amd64.iso
 PYTHON ?= python3
 
-.PHONY: all assets welcome monitor theme config build verify test boot-test release-check clean distclean help calculator flectar metapackages disk voltar setup system
+.PHONY: all assets welcome monitor theme config build verify test boot-test release-check clean distclean help calculator flectar metapackages disk voltar ambiente setup system
 
 all: build
 
@@ -85,6 +85,9 @@ disk:
 voltar:
 	./scripts/build-voltar-deb.sh
 
+ambiente:
+	./scripts/build-ambiente-deb.sh
+
 .PHONY: setup
 setup:
 	./scripts/build-setup-deb.sh
@@ -122,7 +125,7 @@ boot-test:
 # pelo workflow apt-publish no CI (scripts/repo-publish.sh, fora do make).
 # Aqui so roda a verificacao, gera os .deb e confere que tudo que o CI vai
 # empacotar existe. Sem rede, sem GPG, sem lb build.
-release-check: welcome calculator monitor disk voltar setup system metapackages
+release-check: welcome calculator monitor disk voltar ambiente setup system metapackages
 	$(MAKE) verify
 	@set -eu; fail=0; \
 	need() { \
@@ -182,6 +185,7 @@ release-check: welcome calculator monitor disk voltar setup system metapackages
 	deb_ok roseus-monitor amd64 "$$ver"; \
 	deb_ok roseus-disk amd64 "$$ver"; \
 	deb_ok roseus-voltar amd64 "$$ver"; \
+	deb_ok roseus-ambiente amd64 "$$ver"; \
 	deb_ok roseus-setup amd64 "$$ver"; \
 	deb_any flectar-mail; \
 	for list in overlay/package-lists/*.list.chroot; do need "$$list"; done; \
@@ -209,6 +213,7 @@ help:
 		'make system        Gera os pacotes de tema, ilha e configuracoes' \
 		'make calculator    Gera o .deb do Roseus Calculator para a imagem' \
 		'make voltar        Compila o Roseus Voltar (pontos de volta) e gera o .deb' \
+		'make ambiente      Compila o roseus-ambiente (projetos isolados) e gera o .deb' \
 		'make setup         Compila o instalador Roseus e gera o .deb da imagem' \
 		'make flectar       Baixa o .deb do Flectar Mail (cliente de email)' \
 		'make config        Configura o live-build e aplica o overlay' \

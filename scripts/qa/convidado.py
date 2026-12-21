@@ -230,6 +230,8 @@ def primeiro(cenario):
     geral(cenario)
     if cenario["modo"] == "alongside":
         outro_sistema()
+    if cenario.get("ambiente"):
+        ambiente()
     if cenario["fs"] != "btrfs":
         recusa = roda("roseus-voltar", "criar")
         confere(recusa.returncode != 0 and "btrfs" in recusa.stderr, "Voltar explica a falta do btrfs")
@@ -242,6 +244,33 @@ def primeiro(cenario):
     Path("/home/teste/arquivo").write_text("pessoal")
     voltou = roda("roseus-voltar", "voltar", ponto)
     confere(voltou.returncode == 0, "voltar para o ponto", voltou.stderr)
+
+
+def ambiente():
+    """Um projeto isolado de verdade, com a conta criada pelo instalador."""
+    roda("loginctl", "enable-linger", "teste")
+    uid = saida("id", "-u", "teste")
+    espera(lambda: Path(f"/run/user/{uid}/bus").exists(), 30)
+    projeto = Path("/home/teste/loja")
+
+    def comum(*args):
+        return roda("runuser", "-u", "teste", "--", "env", "HOME=/home/teste",
+                    f"XDG_RUNTIME_DIR=/run/user/{uid}",
+                    f"DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{uid}/bus", *args, cwd=str(projeto))
+
+    roda("runuser", "-u", "teste", "--", "sh", "-c",
+         "mkdir -p /home/teste/loja /home/teste/.ssh && echo segredo > /home/teste/.ssh/id")
+    criado = comum("roseus-ambiente", "criar", "--node", "22", "--python", "3.12")
+    confere(criado.returncode == 0, "criar ambiente", criado.stderr[-400:])
+    versoes = comum("roseus-ambiente", "rodar", "sh", "-c",
+                    "node --version && python3 --version && python3 -c 'import ssl, sqlite3' && touch feito")
+    confere("v22." in versoes.stdout and "Python 3.12" in versoes.stdout,
+            "versões pedidas no ambiente", (versoes.stdout + versoes.stderr)[-400:])
+    confere((projeto / "feito").exists() and (projeto / "feito").owner() == "teste",
+            "arquivos do projeto continuam da pessoa")
+    espia = comum("roseus-ambiente", "rodar", "sh", "-c", "cat /home/teste/.ssh/id; ls /home")
+    confere("segredo" not in espia.stdout and espia.stdout.split() == ["dev"],
+            "o ambiente não alcança a pasta pessoal", espia.stdout)
 
 
 def segundo(cenario):

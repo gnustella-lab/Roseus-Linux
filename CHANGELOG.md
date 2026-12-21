@@ -6,7 +6,52 @@ Todas as mudanças relevantes desta distribuição. O formato segue
 
 ## [Não lançado]
 
+## [0.8.0] - ainda não lançada
+
+### Roseus Linux 0.8.0 — Centifolia (uso diário)
+
+### Adicionado
+
+- **Roseus Voltar** (`roseus-voltar`): em instalações btrfs, um ponto de volta
+  do sistema é criado antes de cada atualização. Dá para voltar pela janela,
+  pelo terminal ou pelo menu do GRUB. A pasta pessoal não muda e o sistema
+  anterior também fica guardado.
+- **Roseus Ambiente** (`roseus-ambiente`): um contêiner por projeto, sem root,
+  com as versões de Node, Python, Rust e Go que ele pede. As dependências não
+  alcançam as chaves SSH nem o resto da pasta pessoal.
+- **Instalar ao lado de outro sistema** (UEFI): o instalador reduz uma partição
+  NTFS ou ext4, ou usa espaço livre, e põe o outro sistema no menu do GRUB.
+- **Hibernação**, com swap do tamanho da memória. Com disco cifrado, a swap
+  também é cifrada; antes ela ficava em claro. Não funciona com Secure Boot,
+  que o kernel bloqueia.
+- **Pacotes `roseus-theme`, `roseus-island` e `roseus-settings`:** tema, ilha e
+  padrões chegam por apt a quem já instalou, e uma atualização do Debian ou do
+  Cinnamon não desfaz mais a identidade da distro.
+- **Atualizações automáticas de segurança** (Debian, Roseus e navegador), sem
+  reiniciar sozinho.
+- **Driver da NVIDIA em um clique** em Boas-vindas > Drivers, inclusive com
+  Secure Boot.
+- A ilha mostra a mídia em reprodução. Clique do meio pausa e a roda do mouse
+  troca de faixa.
+- Tela de abertura própria (Plymouth), perfis de energia, leitor de digital,
+  leitor de tela, corretor em português, NTFS e impressoras HP.
+- CI: testes dos crates a cada push e instalação da ISO em VM (BIOS, UEFI,
+  disco cifrado, Secure Boot e Windows ao lado).
+
+### Alterado
+
+- **btrfs é o sistema de arquivos padrão** do instalador; Docker e máquinas
+  virtuais ficam em subvolumes próprios, fora dos pontos de volta.
+- O firewall vem ligado na imagem, com exceção para máquinas virtuais.
+- O Docker só inicia no primeiro uso.
+- As chaves de terceiros valem só para o próprio repositório.
+
 ### Corrigido
+
+- **Som por Bluetooth:** o `pulseaudio` vinha junto do PipeWire e disputava o
+  dispositivo; saiu em favor do `pipewire-audio`.
+- `docs/SECURE-BOOT.md` dizia que o lockdown permite hibernar e carregar módulo
+  sem chave inscrita. Ele bloqueia os dois.
 
 - **Instalador parava em `configure` no rootfs trixie:** `/etc/default/locale`
   é symlink para `../locale.conf` na imagem, e `write_file` recusa escrever em

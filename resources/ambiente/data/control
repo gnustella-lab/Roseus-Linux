@@ -1,0 +1,6 @@
+Section: devel
+Depends: libc6 (>= 2.34), podman, uidmap, passt
+Description: Ambientes de desenvolvimento isolados por projeto
+ Cria um conteiner Podman, sem root, para cada projeto, com as versoes de Node,
+ Python, Rust e Go que ele pede. O codigo e as dependencias rodam sem acesso a
+ pasta pessoal: so enxergam o projeto e uma pasta pessoal propria.

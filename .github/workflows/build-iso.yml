@@ -114,6 +114,7 @@ jobs:
             resources/monitor/target
             resources/disk/target
             resources/voltar/target
+            resources/ambiente/target
           key: cargo-apps-${{ runner.os }}-${{ hashFiles('resources/welcome/Cargo.lock', 'resources/monitor/Cargo.lock', 'resources/disk/Cargo.lock', 'resources/voltar/Cargo.lock') }}
           restore-keys: |
             cargo-apps-${{ runner.os }}-
@@ -139,7 +140,7 @@ jobs:
           # commitado viajaria calado para dentro da ISO.
           app=""
           # O disk fica por ultimo: ele encadeia o instalador e o verify.
-          for app in welcome monitor voltar disk; do
+          for app in welcome monitor voltar ambiente disk; do
             script="scripts/build-${app}-deb.sh"
             if [ ! -x "$script" ]; then
               echo "FALHA: $script ausente ou sem permissao de execucao" >&2
@@ -244,7 +245,7 @@ jobs:
 
           # Tema, ilha, ajustes e pontos de volta: fora do manifesto, a maquina
           # instalada nunca mais receberia atualizacao deles.
-          for pkg in roseus-theme roseus-island roseus-settings roseus-voltar \
+          for pkg in roseus-theme roseus-island roseus-settings roseus-voltar roseus-ambiente \
             pipewire-audio unattended-upgrades power-profiles-daemon; do
             if grep -qE "^${pkg}([[:space:]]|$)" /tmp/image-packages.txt; then
               echo "ok: ${pkg} esta na imagem"

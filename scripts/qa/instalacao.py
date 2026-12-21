@@ -20,7 +20,8 @@ AQUI = Path(__file__).resolve().parent
 SENHA = "1357913579"  # só dígitos: iguais em qualquer teclado e inertes no menu do GRUB
 CENARIOS = {
     "bios-btrfs": {"firmware": "bios", "fs": "btrfs", "modo": "erase_disk", "telas": True},
-    "uefi-ext4": {"firmware": "uefi", "fs": "ext4", "modo": "erase_disk"},
+    "uefi-ext4": {"firmware": "uefi", "fs": "ext4", "modo": "erase_disk",
+                  "ambiente": True},
     "uefi-luks-hibernar": {"firmware": "uefi", "fs": "btrfs", "modo": "erase_disk",
                            "cifrar": True, "swap": "suspend"},
     "secureboot-btrfs": {"firmware": "uefi", "fs": "btrfs", "modo": "erase_disk",
@@ -202,7 +203,7 @@ def main():
     else:
         roda("truncate", "-s", "48G", str(vm.disco))
 
-    fases = [("instalar", 2400), ("primeiro", 600)]
+    fases = [("instalar", 2400), ("primeiro", 1200)]
     if cenario["fs"] == "btrfs":
         fases += [("segundo", 600), ("terceiro", 420)]
     passou = True

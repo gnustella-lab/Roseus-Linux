@@ -1,6 +1,6 @@
 # Roseus Calculator
 
-Calculadora nativa da **Roseus Linux v0.7.1** (app ID
+Calculadora nativa da **Roseus Linux v0.8.0** (app ID
 `org.roseus.Calculator`), escrita em Rust com GTK4 e libadwaita. Substitui o
 `gnome-calculator` na imagem e é o aplicativo padrão do atalho de calculadora
 do Cinnamon.

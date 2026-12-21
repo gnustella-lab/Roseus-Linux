@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [setup, welcome, monitor, disk, voltar]
+        app: [setup, welcome, monitor, disk, voltar, ambiente]
     container:
       image: debian:trixie-slim
       # Dispositivos de loop, para testar em btrfs e LUKS de verdade.
