@@ -858,14 +858,65 @@ mod tests {
         plan.partitions[1].device = Some("/dev/nvme0n1p8".to_string());
         assert!(validate_storage_plan(&plan, &manual_probe()).is_err());
 
+    }
+
+    /// Ao lado: reaproveita a EFI existente e cria swap e raiz.
+    fn alongside_plan() -> InstallPlan {
         let mut plan = manual_plan();
         plan.mode = InstallMode::Alongside;
+        plan.partitions.retain(|part| part.role == PartitionRole::Efi);
+        for part in &mut plan.partitions {
+            part.format = false;
+        }
+        plan.partitions.extend(setup_plan::swap_and_root(
+            Filesystem::Btrfs,
+            false,
+            false,
+            SwapKind::Small,
+            8192,
+        ));
+        plan
+    }
+
+    #[test]
+    fn ao_lado_numera_as_particoes_novas_depois_das_existentes() {
+        let plan = alongside_plan();
         let probe = manual_probe();
-        assert!(validate_storage_plan(&plan, &probe).is_ok());
+        assert_eq!(validate_storage_plan(&plan, &probe), Ok(()));
+
+        let existing = &probe.disks[0].partitions;
+        let last = existing
+            .iter()
+            .filter_map(|part| partition_number("/dev/nvme0n1", &part.path))
+            .max()
+            .unwrap();
+        let resolved = resolve_partitions(&plan, existing).unwrap();
+        assert!(!resolved[0].is_new, "a EFI do outro sistema é reaproveitada");
+        for (offset, part) in resolved[1..].iter().enumerate() {
+            assert!(part.is_new);
+            assert_eq!(
+                part.device,
+                partition_device("/dev/nvme0n1", last + 1 + offset as u32)
+            );
+            assert!(!existing.iter().any(|old| old.path == part.device));
+        }
+    }
+
+    #[test]
+    fn ao_lado_nunca_formata_o_que_existe_nem_converte_mbr() {
+        // Uma raiz apontando para partição existente apagaria o outro sistema.
+        let mut plan = manual_plan();
+        plan.mode = InstallMode::Alongside;
+        assert!(validate_storage_plan(&plan, &manual_probe()).is_err());
+
+        let mut probe = manual_probe();
+        probe.disks[0].table = Some("dos".to_string());
+        let err = validate_storage_plan(&alongside_plan(), &probe).unwrap_err();
+        assert!(err.contains("GPT"), "{err}");
 
         let mut probe_empty = manual_probe();
         probe_empty.disks[0].partitions.clear();
-        assert!(validate_storage_plan(&plan, &probe_empty).is_err());
+        assert!(validate_storage_plan(&alongside_plan(), &probe_empty).is_err());
     }
 
     #[test]
