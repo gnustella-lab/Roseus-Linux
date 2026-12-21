@@ -34,6 +34,12 @@
         "default": true,
         "description": "Mostrar contagem de notificações"
     },
+    "showMedia": {
+        "type": "switch",
+        "default": true,
+        "description": "Mostrar a música ou o vídeo em reprodução",
+        "tooltip": "Clique do meio na pill pausa; a roda do mouse troca de faixa."
+    },
     "section3": {
         "type": "section",
         "description": "Atalhos de teclado"

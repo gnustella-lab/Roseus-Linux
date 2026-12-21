@@ -272,9 +272,9 @@ não há como o pacote fazer isso por você, porque a chave é sua.
 ### 5. Assinar módulos
 
 O kernel do Debian é compilado com `CONFIG_MODULE_SIG=y` mas **sem**
-`CONFIG_MODULE_SIG_FORCE`, então módulo sem assinatura ainda carrega; o que muda é
-que o kernel fica *tainted* e o lockdown registra a violação. Quem exige assinatura
-é você, ao ligar `module.sig_enforce=1` — ou o DKMS, que já assina por padrão.
+`CONFIG_MODULE_SIG_FORCE`. Com Secure Boot desligado, módulo sem assinatura carrega
+e o kernel fica *tainted*. Com ele ligado, o lockdown recusa qualquer módulo cuja
+assinatura não venha de uma chave conhecida (a da Debian ou uma inscrita em MOK).
 
 O binário do `sign-file` no Debian fica no `linux-kbuild`, não nos headers:
 
@@ -463,22 +463,16 @@ não boota", o que vale é `efibootmgr -v` mais o conteúdo do ESP.
   `sudo mokutil --db | grep -i 'UEFI CA'` mostra o que há.
 - **NVIDIA e DKMS.** Driver proprietário é módulo fora da árvore: o DKMS compila na
   sua máquina e assina com a chave dele (`/var/lib/dkms/mok.key`), que **não** é a
-  chave da Debian — logo, não está inscrita em MOK até você inscrever. Enquanto
-  `CONFIG_MODULE_SIG_FORCE` está desligado, o módulo carrega e o kernel fica
-  tainted; no dia em que alguém liga `module.sig_enforce=1`, ele para de carregar.
-  O caminho é `sudo mokutil --import /var/lib/dkms/mok.pub` antes do primeiro build
-  com Secure Boot ligado, ou apontar o DKMS para a sua chave (§ assinar módulos).
-  O `nvidia-driver` do repositório não-livre da Debian não muda isso: o módulo que
-  aparece em `/lib/modules` foi compilado na sua máquina.
-- **Hibernação.** O kernel do Debian tem `CONFIG_HIBERNATION=y` e
-  `CONFIG_LOCK_DOWN_IN_EFI_SECURE_BOOT=y`; com Secure Boot ele entra em lockdown
-  modo `integrity`, que fecha `/dev/mem`, `kexec` de imagem não assinada e
-  `kprobes`, mas **não** bloqueia hibernar. O problema é outro: a imagem de
-  hibernação não é assinada nem verificada no resume, então ela é exatamente o
-  buraco que o Secure Boot não cobre — quem consegue escrever no swap consegue
-  injetar estado no kernel que volta. Se você ligou o Secure Boot por segurança e
-  hiberna, saiba que está confiando em algo fora da cadeia. O caminho sem surpresa
-  é Secure Boot desligado, ou não hibernar.
+  chave da Debian. Com Secure Boot ligado o kernel entra em lockdown e recusa módulo
+  sem assinatura reconhecida, mesmo sem `CONFIG_MODULE_SIG_FORCE`: a placa volta ao
+  driver básico até você inscrever a chave com
+  `sudo mokutil --import /var/lib/dkms/mok.pub` e confirmar na tela azul do próximo
+  boot. O botão "Instalar" em Boas-vindas > Drivers faz esse pedido sozinho.
+- **Hibernação.** Com Secure Boot o kernel entra em lockdown modo `integrity`, que
+  **bloqueia a hibernação** (`man kernel_lockdown`): a imagem gravada na swap não é
+  assinada, e quem escrevesse nela injetaria estado no kernel. "Hibernar" some do
+  menu e `systemctl hibernate` recusa. Suspender continua funcionando. Quem precisa
+  hibernar tem de desligar o Secure Boot.
 - **Fallback `\EFI\BOOT\BOOTX64.EFI` em instalações antigas.** Instalações feitas
   por versões anteriores do motor têm o GRUB nesse caminho, não o shim; o
   conserto manual está na seção anterior. O motor atual usa

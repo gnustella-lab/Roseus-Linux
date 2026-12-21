@@ -1,8 +1,8 @@
-// Página Drivers: diagnóstico SOMENTE LEITURA e sem bloquear a interface.
+// Página Drivers: diagnóstico somente leitura e sem bloquear a interface.
 //
 // A varredura roda numa thread e envia um retrato por etapa (lspci, dkms,
-// fwupd); o spinner some quando o último chega. Nada aqui usa sudo, pkexec ou
-// polkit: as sugestões de instalação são texto para o usuário copiar.
+// fwupd); o spinner some quando o último chega. A leitura não usa privilégio. A
+// única ação é o driver da NVIDIA, que abre um terminal e pede a senha lá.
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::mpsc::{self, Receiver, TryRecvError};
@@ -57,7 +57,7 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
     body.append(&header);
 
     let banner = adw::Banner::new(
-        "Somente leitura: nada é instalado nesta página e nenhuma senha é pedida.",
+        "A leitura não muda nada. Um driver só é instalado se você pedir.",
     );
     banner.set_revealed(true);
     body.append(&banner);
@@ -104,9 +104,8 @@ pub fn build(ctx: &Ctx) -> gtk::Widget {
 
     body.append(&notice(
         "dialog-information-symbolic",
-        "Esta página não instala driver nem mexe em módulo do kernel. Os comandos \
-         sugeridos são para você revisar e executar no terminal; o sudo pede a \
-         senha na hora.",
+        "Placas Intel e AMD já funcionam com o driver do kernel. Os comandos \
+         sugeridos são para você revisar e executar no terminal.",
     ));
 
     let ui = Rc::new(Ui {
@@ -264,6 +263,30 @@ fn apply(ui: &Ui, report: &DriverReport) {
             suggestions.append(&notice("dialog-information-symbolic", hint));
         }
         ui.detail.append(&suggestions);
+    }
+
+    if report.nvidia() && !report.nvidia_proprietary() && system::nvidia_installer_available() {
+        let nvidia = group(
+            "Driver da NVIDIA",
+            "Escolhe a versão certa para a placa e cuida do Secure Boot. Exige internet \
+             e um reinício.",
+        );
+        let row = action_row(
+            "Instalar o driver proprietário",
+            "Abre um terminal com o andamento e pede a sua senha.",
+        );
+        let install = gtk::Button::with_label("Instalar");
+        install.add_css_class("suggested-action");
+        install.set_valign(gtk::Align::Center);
+        let ctx = ui.ctx.clone();
+        install.connect_clicked(move |_| {
+            if let Err(error) = system::launch_nvidia_installer() {
+                ctx.toast(&error);
+            }
+        });
+        row.add_suffix(&install);
+        nvidia.add(&row);
+        ui.detail.append(&nvidia);
     }
 
     let diagnostic = report.diagnostic();

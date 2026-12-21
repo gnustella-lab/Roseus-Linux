@@ -117,6 +117,7 @@ contrato = [
     ("ignoreTransientNotifications", "switch", True),
     ("expandSeconds", "spinbutton", 6),
     ("showNotificationCount", "switch", True),
+    ("showMedia", "switch", True),
     ("keyOpen", "keybinding", "<Super>n"),
     ("keyFocus", "keybinding", "<Shift><Super>n"),
     ("keyClear", "keybinding", "<Shift><Super>c"),

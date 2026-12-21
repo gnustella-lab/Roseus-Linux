@@ -678,9 +678,8 @@ fn build_hints(report: &DriverReport) -> Vec<String> {
     let mut hints = Vec::new();
     if report.nvidia() && !report.nvidia_proprietary() {
         hints.push(
-            "Placa NVIDIA detectada com o driver livre (nouveau). O driver proprietário \
-             está em non-free e pode ser instalado com: sudo apt install nvidia-driver \
-             firmware-misc-nonfree"
+            "Placa NVIDIA detectada com o driver livre (nouveau). Para jogos, CUDA e \
+             aceleração de vídeo, use o driver proprietário (pacote nvidia-driver)."
                 .to_string(),
         );
     }
@@ -779,6 +778,19 @@ pub fn launch_installer() -> Result<(), String> {
         return spawn_detached(&["roseus-setup"]);
     }
     Err("o instalador roseus-setup não está instalado nesta imagem".into())
+}
+
+/// Assistente do roseus-settings que instala o driver da NVIDIA.
+const NVIDIA_HELPER: &str = "/usr/lib/roseus/roseus-nvidia-install";
+
+pub fn nvidia_installer_available() -> bool {
+    std::path::Path::new(NVIDIA_HELPER).is_file() && which("gnome-terminal").is_some()
+}
+
+/// Abre o assistente num terminal, para a pessoa acompanhar o apt e responder
+/// ao registro da chave do Secure Boot. O pkexec pede a senha.
+pub fn launch_nvidia_installer() -> Result<(), String> {
+    spawn_detached(&["gnome-terminal", "--", "pkexec", NVIDIA_HELPER])
 }
 
 pub fn launch_program(argv: &[&str]) -> Result<(), String> {

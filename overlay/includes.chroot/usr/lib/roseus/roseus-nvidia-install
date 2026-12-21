@@ -1,0 +1,65 @@
+#!/bin/sh
+# Instala o driver proprietário da NVIDIA. Aberto pelo Boas-vindas (Drivers)
+# num terminal, com pkexec: a pessoa vê o que o apt faz e pode responder ao
+# pedido de senha do Secure Boot.
+set -eu
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+
+pausa() {
+	printf '\nPressione Enter para fechar. '
+	read -r _ || true
+}
+trap pausa EXIT
+
+falha() {
+	printf '\nNão foi possível concluir: %s\n' "$*" >&2
+	exit 1
+}
+
+[ "$(id -u)" -eq 0 ] || falha "execute com pkexec ou sudo."
+if grep -qw boot=live /proc/cmdline; then
+	falha "instale a Roseus primeiro; na sessão live o driver sumiria ao reiniciar."
+fi
+lspci -n | grep -q ' 03[0-9a-f]*: 10de:' || falha "nenhuma placa NVIDIA encontrada."
+
+echo "==> Identificando a placa"
+apt-get update
+apt-get install -y nvidia-detect || falha "o pacote nvidia-detect não está disponível; confira se 'non-free' está em /etc/apt/sources.list."
+# O nvidia-detect sai com erro em placas antigas demais; a saída diz o motivo.
+relato="$(nvidia-detect || true)"
+printf '%s\n' "$relato"
+driver="$(printf '%s\n' "$relato" | sed -n 's/^[[:space:]]*\(nvidia-[a-z0-9.-]*driver\)[[:space:]]*$/\1/p' | head -n 1)"
+[ -n "$driver" ] || falha "a NVIDIA não oferece driver para esta placa no Debian 13. O driver livre (nouveau) continua em uso."
+
+echo
+echo "==> Instalando $driver"
+# O DKMS precisa dos cabeçalhos do kernel em uso e do metapacote, para que o
+# módulo também seja compilado quando o kernel for atualizado.
+DEBIAN_FRONTEND=noninteractive apt-get install -y \
+	linux-headers-amd64 "linux-headers-$(uname -r)" dkms mokutil "$driver" firmware-misc-nonfree
+
+modinfo nvidia-current >/dev/null 2>&1 || modinfo nvidia >/dev/null 2>&1 ||
+	falha "o módulo não foi compilado para o kernel $(uname -r); veja 'dkms status'."
+
+chave=/var/lib/dkms/mok.pub
+if mokutil --sb-state 2>/dev/null | grep -q 'SecureBoot enabled'; then
+	[ -s "$chave" ] || falha "Secure Boot ativo, mas o DKMS não gerou $chave."
+	if ! mokutil --test-key "$chave" 2>/dev/null | grep -q 'already enrolled'; then
+		cat <<'EOF'
+
+==> Secure Boot
+O módulo foi assinado com uma chave desta máquina, que o firmware ainda não
+conhece. Sem isso o driver não carrega.
+
+  1. Crie agora uma senha simples (só será usada uma vez).
+  2. No próximo boot, na tela azul "MOK management", escolha
+     "Enroll MOK", depois "Continue", "Yes", e digite essa senha.
+
+EOF
+		mokutil --import "$chave" || falha "a chave não foi registrada; rode de novo para tentar outra vez."
+	fi
+fi
+
+echo
+echo "Pronto. Reinicie para usar o driver da NVIDIA."
+echo "Se a tela não abrir, escolha no menu do GRUB 'Voltar para um ponto anterior'."
