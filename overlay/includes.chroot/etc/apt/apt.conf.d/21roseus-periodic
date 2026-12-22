@@ -1,0 +1,4 @@
+// Roseus Linux — verificação diária (apt-daily.timer e apt-daily-upgrade.timer).
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+APT::Periodic::AutocleanInterval "7";

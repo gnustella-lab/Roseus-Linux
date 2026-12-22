@@ -678,9 +678,8 @@ fn build_hints(report: &DriverReport) -> Vec<String> {
     let mut hints = Vec::new();
     if report.nvidia() && !report.nvidia_proprietary() {
         hints.push(
-            "Placa NVIDIA detectada com o driver livre (nouveau). O driver proprietário \
-             está em non-free e pode ser instalado com: sudo apt install nvidia-driver \
-             firmware-misc-nonfree"
+            "Placa NVIDIA detectada com o driver livre (nouveau). Para jogos, CUDA e \
+             aceleração de vídeo, use o driver proprietário (pacote nvidia-driver)."
                 .to_string(),
         );
     }
@@ -781,6 +780,37 @@ pub fn launch_installer() -> Result<(), String> {
     Err("o instalador roseus-setup não está instalado nesta imagem".into())
 }
 
+/// Assistente do roseus-settings que instala o driver da NVIDIA.
+const NVIDIA_HELPER: &str = "/usr/lib/roseus/roseus-nvidia-install";
+
+pub fn nvidia_installer_available() -> bool {
+    std::path::Path::new(NVIDIA_HELPER).is_file() && which("gnome-terminal").is_some()
+}
+
+/// Abre o assistente num terminal, para a pessoa acompanhar o apt e responder
+/// ao registro da chave do Secure Boot. O pkexec pede a senha.
+pub fn launch_nvidia_installer() -> Result<(), String> {
+    spawn_detached(&["gnome-terminal", "--", "pkexec", NVIDIA_HELPER])
+}
+
+/// Troca o kernel estável pelo do trixie-backports, ou desfaz a troca.
+const KERNEL_HELPER: &str = "/usr/lib/roseus/roseus-kernel-novo";
+/// Fonte que o assistente cria: existe enquanto a troca estiver ativa.
+const BACKPORTS_SOURCE: &str = "/etc/apt/sources.list.d/roseus-backports.sources";
+
+pub fn kernel_helper_available() -> bool {
+    std::path::Path::new(KERNEL_HELPER).is_file() && which("gnome-terminal").is_some()
+}
+
+pub fn newer_kernel_enabled() -> bool {
+    std::path::Path::new(BACKPORTS_SOURCE).exists()
+}
+
+pub fn launch_kernel_helper(remove: bool) -> Result<(), String> {
+    let action = if remove { "remover" } else { "instalar" };
+    spawn_detached(&["gnome-terminal", "--", "pkexec", KERNEL_HELPER, action])
+}
+
 pub fn launch_program(argv: &[&str]) -> Result<(), String> {
     spawn_detached(argv)
 }
@@ -819,21 +849,21 @@ mod tests {
         let text = r#"
 # comentário
 NAME="Roseus Linux"
-PRETTY_NAME="Roseus Linux 0.7.1 (Centifolia)"
-VERSION_ID="0.7.1"
+PRETTY_NAME="Roseus Linux 0.8.0 (Centifolia)"
+VERSION_ID="0.8.0"
 VERSION_CODENAME='Centifolia'
 ID_LIKE=debian
 HOME_URL="https://roseus.stella404.tech/"
 SOMETHING=else
 "#;
         let os = parse_os_release(text);
-        assert_eq!(os.pretty, "Roseus Linux 0.7.1 (Centifolia)");
+        assert_eq!(os.pretty, "Roseus Linux 0.8.0 (Centifolia)");
         assert_eq!(os.name, "Roseus Linux");
-        assert_eq!(os.version_id, "0.7.1");
+        assert_eq!(os.version_id, "0.8.0");
         assert_eq!(os.codename, "Centifolia");
         assert_eq!(os.id_like, "debian");
         assert!(os.is_roseus());
-        assert_eq!(os.version_line(), "0.7.1 · Centifolia");
+        assert_eq!(os.version_line(), "0.8.0 · Centifolia");
         assert_eq!(os.base_line(), "Debian 13 trixie");
     }
 

@@ -314,9 +314,8 @@ que a ISO final instala sem Calamares e sem pacotes live no alvo.
   LUKS+LVM é o layout simplificado de um PV/VG/LV descrito em `PARITY.md`.
 - Modo manual trabalha com partições existentes (`device: Some`); criação
   manual avançada de layout livre não é o foco inicial.
-- Instalar ao lado de NTFS/Windows detecta e preserva a partição, mas o
-  redimensionamento NTFS depende de ferramenta não garantida nas dependências
-  atuais; fica como P1/limitação até existir teste com `ntfsresize`.
+- Instalar ao lado exige UEFI com GPT. NTFS é reduzido com `ntfsresize` (pacote
+  `ntfs-3g`, dependência do `roseus-setup`) e ext4 com `resize2fs`.
 - Sem rollback após o commit destrutivo de partição/wipefs; cancelamento só é
   seguro antes desse ponto ou em pontos seguros sinalizados pelo motor.
 - Secure Boot no sistema instalado não é suportado/testado (ADR-010).

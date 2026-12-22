@@ -23,7 +23,14 @@ name='Roseus'
 [org/cinnamon/desktop/interface]
 gtk-theme='Roseus'
 icon-theme='Roseus'
+cursor-theme='Roseus-Cursor'
 font-name='Inter 10'
+
+# No Cinnamon quem responde "claro ou escuro?" aos aplicativos é o portal do
+# XApp, e ele só lê esta chave. Sem ela, libadwaita, Flatpaks e o navegador
+# abrem claros numa área de trabalho escura.
+[org/x/apps/portal]
+color-scheme='prefer-dark'
 
 [org/gnome/desktop/interface]
 color-scheme='prefer-dark'

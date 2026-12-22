@@ -1,18 +1,15 @@
 # Secure Boot e MOK
 
-Este documento explica o que o UEFI Secure Boot faz, por que o ISO da Roseus inicia
-com ele ligado e o sistema instalado não, e como sair de cada situação — inclusive
-da pior: a máquina que parou de dar boot depois que o Secure Boot foi ativado.
+Este documento explica o que o UEFI Secure Boot faz, como a Roseus inicia com ele
+ligado, o que fica indisponível e como sair de cada situação — inclusive da pior: a
+máquina que parou de dar boot depois que o Secure Boot foi ativado.
 
-Estado atual (VERSION 0.7.1): **Secure Boot no
-sistema instalado não é suportado**. A ISO inicia com Secure Boot ligado porque usa
-binários assinados pela Debian; o sistema que o instalador Roseus
-(`roseus-setup`) instala não tem essa garantia. O caminho recomendado é desativar
-o Secure Boot no firmware. O caminho avançado (chave própria inscrita em MOK)
-funciona, mas é manual e por sua conta. O instalador não automatiza MOK: quando o
-firmware é UEFI e o Secure Boot está ligado, o resumo mostra um aviso explícito
-apontando para este documento. A seção final explica por que a distro não
-automatiza isso.
+Estado atual (VERSION 0.8.0): **a ISO e o sistema instalado iniciam com Secure Boot
+ligado**, pela cadeia assinada da Debian. O teste `secureboot-btrfs` do workflow
+`instalacao` instala a ISO numa VM com as chaves da Microsoft no firmware, inicia o
+sistema instalado e confere `mokutil --sb-state`. Falta medir em computadores reais.
+Kernel próprio e driver de fora da Debian pedem uma chave sua, inscrita em MOK; o
+instalador não automatiza isso, e a seção final explica por quê.
 
 Versões de referência (Debian 13 trixie): `shim-signed` 1.51~1+deb13u1+16.1-2~deb13u1,
 `grub-efi-amd64-signed` 1+2.12+9+deb13u4, `grub-common`/`grub2-common` 2.12,
@@ -72,10 +69,9 @@ UEFI (`MokNew`) que só o shim lê; a inscrição de fato acontece no próximo b
 tela azul. Essa separação é deliberada: malware rodando como root no Linux não
 consegue inscrever uma chave sozinho, porque a confirmação exige alguém no console.
 
-## Por que a ISO dá boot assinado e o sistema instalado não
+## Por que a ISO dá boot assinado, e como o sistema instalado também
 
-O ISO e o sistema instalado usam caminhos diferentes, e é essa diferença que
-explica tudo.
+O ISO e o sistema instalado chegam à mesma cadeia por caminhos diferentes.
 
 **A ISO.** `auto/config` pede `--bootloaders "syslinux,grub-efi"` e não mexe em
 `--uefi-secure-boot`, então o `live-build` fica no padrão `auto`: ele instala
@@ -102,23 +98,17 @@ estar instalado, não de o Secure Boot estar ligado naquela máquina.
 Três consequências práticas:
 
 1. A cadeia assinada só é gravada se `shim-signed` e `grub-efi-amd64-signed`
-   estiverem presentes no alvo no momento da instalação. O `roseus-installer`
-   declara os dois em `Depends`, então eles normalmente estão — mas o instalador
-   não verifica o resultado, e nada no build testa um boot com Secure Boot ligado.
-   **Não medimos esse caminho**: o `grub-install` do trixie não roda no host de
-   build (o `libdevmapper` é mais antigo que o exigido), então o que está escrito
-   aqui vem da leitura do código-fonte do `grub-install` 2.12 e do módulo `boot`
-   do `roseus-setup-engine`, não de um boot observado.
-2. O motor do `roseus-setup` chama `grub-install --force-extra-removable`, que
-   grava também `\EFI\BOOT\BOOTX64.EFI` — o caminho que o firmware usa quando a
-   entrada da NVRAM se perde (BIOS atualizada, CMOS limpo, disco movido de
-   máquina). Com o shim instalado, o `grub-install` da Debian grava o **shim**
-   nesse caminho, o que é o que o Secure Boot exige. (Versões anteriores do motor
-   copiavam o `grubx64.efi` por cima, e o firmware recusava esse fallback.) Isso
-   também não foi medido em boot real.
-3. Nada disso foi testado em hardware real: o ROADMAP registra que nenhum ISO da
-   Roseus foi inicializado até hoje. "Não suportado" aqui significa exatamente
-   isso — não é uma promessa de que quebra, é a ausência de garantia.
+   estiverem no alvo no momento da instalação. O `roseus-installer` declara os dois
+   em `Depends`. O motor não confere o que foi gravado; quem confere é o teste em
+   VM, que só passa se o sistema instalado iniciar com Secure Boot ligado.
+2. O motor chama `grub-install --force-extra-removable`, que grava também
+   `\EFI\BOOT\BOOTX64.EFI` — o caminho que o firmware usa quando a entrada da NVRAM
+   se perde (BIOS atualizada, CMOS limpo, disco movido de máquina). Com o shim
+   instalado, o `grub-install` da Debian grava o **shim** nesse caminho. (Versões
+   anteriores do motor copiavam o `grubx64.efi` por cima, e o firmware recusava
+   esse fallback.) O boot por esse caminho não foi medido.
+3. Nada disso foi testado em hardware real. Firmware de fabricante tem bugs que o
+   OVMF da VM não tem; se o seu recusar, a seção de desativação serve de saída.
 
 O `--bootloader-id=debian` passado pelo motor do `roseus-setup` ao
 `grub-install` existe porque o `grubx64.efi` assinado pela Debian tem
@@ -128,12 +118,19 @@ menu. Quem instala em outro diretório precisa do GRUB próprio, assinado por co
 própria — ou seja, do caminho avançado abaixo. É por isso que a distro mantém o id
 `debian` no ESP.
 
-## Caminho recomendado: desativar o Secure Boot no firmware
+## Caminho recomendado: deixar o Secure Boot como está
 
-Para a versão atual, desative o Secure Boot no firmware. Não há ganho em
-configurar MOK para instalar uma distro cujo suporte a Secure Boot ainda está no
-roadmap; o instalador apenas avisa quando o firmware está em UEFI com Secure Boot
-ligado.
+Se ele está ligado, instale com ele ligado. Se está desligado, a Roseus funciona do
+mesmo jeito. Com ele ligado, duas coisas mudam:
+
+- a **hibernação** não funciona, porque o kernel a bloqueia;
+- **módulo de terceiro** (NVIDIA, VirtualBox) só carrega depois que a chave que o
+  assinou é inscrita. O botão "Instalar" em Boas-vindas > Drivers pede a inscrição.
+
+## Quando desativar, e como
+
+Desative se precisar hibernar, ou se o firmware recusar a cadeia assinada
+(`Security Violation` ao iniciar).
 
 1. Reinicie e entre no setup do firmware. A tecla varia por fabricante e não há
    padrão; as abaixo são as usuais (se nenhuma funcionar, procure "boot menu" ou
@@ -155,8 +152,8 @@ ligado.
    `Install default Secure Boot keys`, não use agora: isso reescreve o db e pode
    piorar o estado antes de você ter o sistema instalado funcionando.
 
-3. Instale normalmente. O sistema instalado inicia sem a cadeia assinada, porque
-   o firmware não valida mais nada.
+3. Instale ou inicie normalmente. A cadeia assinada continua no disco, mas o
+   firmware não a valida mais.
 
 Dois detalhes que mordem:
 
@@ -272,9 +269,9 @@ não há como o pacote fazer isso por você, porque a chave é sua.
 ### 5. Assinar módulos
 
 O kernel do Debian é compilado com `CONFIG_MODULE_SIG=y` mas **sem**
-`CONFIG_MODULE_SIG_FORCE`, então módulo sem assinatura ainda carrega; o que muda é
-que o kernel fica *tainted* e o lockdown registra a violação. Quem exige assinatura
-é você, ao ligar `module.sig_enforce=1` — ou o DKMS, que já assina por padrão.
+`CONFIG_MODULE_SIG_FORCE`. Com Secure Boot desligado, módulo sem assinatura carrega
+e o kernel fica *tainted*. Com ele ligado, o lockdown recusa qualquer módulo cuja
+assinatura não venha de uma chave conhecida (a da Debian ou uma inscrita em MOK).
 
 O binário do `sign-file` no Debian fica no `linux-kbuild`, não nos headers:
 
@@ -337,7 +334,7 @@ merge e você perde a edição.)
 Se o Secure Boot foi ligado depois da instalação e a máquina agora cai em
 `Security Violation`, no menu do firmware ou num prompt `grub>`:
 
-1. **Desligue o Secure Boot** (§ caminho recomendado) e entre no sistema. Sem isso
+1. **Desligue o Secure Boot** (§ quando desativar, e como) e entre no sistema. Sem isso
    não há como consertar nada — o sistema não inicia para receber o conserto.
 2. Reinstale a cadeia assinada e regrave o ESP:
 
@@ -463,22 +460,16 @@ não boota", o que vale é `efibootmgr -v` mais o conteúdo do ESP.
   `sudo mokutil --db | grep -i 'UEFI CA'` mostra o que há.
 - **NVIDIA e DKMS.** Driver proprietário é módulo fora da árvore: o DKMS compila na
   sua máquina e assina com a chave dele (`/var/lib/dkms/mok.key`), que **não** é a
-  chave da Debian — logo, não está inscrita em MOK até você inscrever. Enquanto
-  `CONFIG_MODULE_SIG_FORCE` está desligado, o módulo carrega e o kernel fica
-  tainted; no dia em que alguém liga `module.sig_enforce=1`, ele para de carregar.
-  O caminho é `sudo mokutil --import /var/lib/dkms/mok.pub` antes do primeiro build
-  com Secure Boot ligado, ou apontar o DKMS para a sua chave (§ assinar módulos).
-  O `nvidia-driver` do repositório não-livre da Debian não muda isso: o módulo que
-  aparece em `/lib/modules` foi compilado na sua máquina.
-- **Hibernação.** O kernel do Debian tem `CONFIG_HIBERNATION=y` e
-  `CONFIG_LOCK_DOWN_IN_EFI_SECURE_BOOT=y`; com Secure Boot ele entra em lockdown
-  modo `integrity`, que fecha `/dev/mem`, `kexec` de imagem não assinada e
-  `kprobes`, mas **não** bloqueia hibernar. O problema é outro: a imagem de
-  hibernação não é assinada nem verificada no resume, então ela é exatamente o
-  buraco que o Secure Boot não cobre — quem consegue escrever no swap consegue
-  injetar estado no kernel que volta. Se você ligou o Secure Boot por segurança e
-  hiberna, saiba que está confiando em algo fora da cadeia. O caminho sem surpresa
-  é Secure Boot desligado, ou não hibernar.
+  chave da Debian. Com Secure Boot ligado o kernel entra em lockdown e recusa módulo
+  sem assinatura reconhecida, mesmo sem `CONFIG_MODULE_SIG_FORCE`: a placa volta ao
+  driver básico até você inscrever a chave com
+  `sudo mokutil --import /var/lib/dkms/mok.pub` e confirmar na tela azul do próximo
+  boot. O botão "Instalar" em Boas-vindas > Drivers faz esse pedido sozinho.
+- **Hibernação.** Com Secure Boot o kernel entra em lockdown modo `integrity`, que
+  **bloqueia a hibernação** (`man kernel_lockdown`): a imagem gravada na swap não é
+  assinada, e quem escrevesse nela injetaria estado no kernel. "Hibernar" some do
+  menu e `systemctl hibernate` recusa. Suspender continua funcionando. Quem precisa
+  hibernar tem de desligar o Secure Boot.
 - **Fallback `\EFI\BOOT\BOOTX64.EFI` em instalações antigas.** Instalações feitas
   por versões anteriores do motor têm o GRUB nesse caminho, não o shim; o
   conserto manual está na seção anterior. O motor atual usa
@@ -515,7 +506,6 @@ recurso, porque a chave teria de ir dentro do próprio ISO.
 
 Automatizar direito significaria: uma chave por instalação, gerada no primeiro boot,
 inscrita com confirmação no console, e um hook que reassina kernel e módulos a cada
-atualização. É trabalho de release própria, não de documentação, e enquanto não
-houver teste de boot com Secure Boot ligado na matriz de QA, seria automação sem
-verificação. Por isso o instalador entrega o guia, o caminho recomendado e a
-recuperação; o suporte continua no roadmap.
+atualização. O kernel da Debian não precisa de nada disso, e o DKMS já gera a chave
+da máquina e assina os módulos com ela; o assistente da NVIDIA usa essa chave. Fica
+manual só o kernel compilado em casa.

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Roseus-Claro
+Comment=Light variant of the Roseus Linux theme
+Comment[pt_BR]=Variante clara do tema da Roseus Linux
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Roseus-Claro
+IconTheme=Roseus
+CursorTheme=Adwaita
+ButtonLayout=:minimize,maximize,close

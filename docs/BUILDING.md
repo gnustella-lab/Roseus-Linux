@@ -121,8 +121,8 @@ make config
 ## Saída
 
 ```
-dist/roseus-0.7.1-amd64.iso
-dist/roseus-0.7.1-amd64.iso.sha256
+dist/roseus-0.8.0-amd64.iso
+dist/roseus-0.8.0-amd64.iso.sha256
 ```
 
 O ISO é híbrido: funciona em CD/DVD, em pendrive (`dd`) e em máquina virtual.
@@ -226,7 +226,7 @@ No live:
 | Boas-vindas no live | `roseus-welcome` abre sozinho na sessão live; drivers listam hardware real; nenhum pedido de senha ao abrir |
 | Boas-vindas no instalado | depois de instalar e logar, `roseus-welcome` **não** abre sozinho; continua no menu e nos favoritos |
 | Monitor e disco | `roseus-monitor` lista processos e encerra um deles; `roseus-disk` bate com o `du -sb` numa pasta de teste |
-| Calculadora | `roseus-calculator` faz uma conta encadeada e a janela "Sobre" mostra 0.7.1 |
+| Calculadora | `roseus-calculator` faz uma conta encadeada e a janela "Sobre" mostra 0.8.0 |
 | Tema aplicado | após instalar, `gsettings get org.cinnamon.theme name` devolve `'Roseus'`; janelas Nemo/terminal com a decoração e as cores da distro |
 | Ícones aplicados | `gsettings get org.gnome.desktop.interface icon-theme` devolve `'Roseus'`; menu, pastas e applets sem ícone quebrado |
 | Loja com Flathub | `gnome-software` abre com o Flathub listado em "Fontes"; `flatpak remote-list --system` mostra `flathub` |

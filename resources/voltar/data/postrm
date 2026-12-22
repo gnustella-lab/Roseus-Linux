@@ -1,0 +1,16 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+	remove)
+		# Os pontos continuam no disco: apagar o programa não pode apagar o que
+		# a pessoa guardou. Só o menu do GRUB sai.
+		rm -f /boot/grub/roseus-voltar.cfg
+		;;
+	purge)
+		if command -v deb-systemd-helper >/dev/null 2>&1; then
+			deb-systemd-helper purge roseus-voltar.service >/dev/null || true
+		fi
+		;;
+esac
+exit 0

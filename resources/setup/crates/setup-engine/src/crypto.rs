@@ -11,6 +11,33 @@ use std::process::{Command, Stdio};
 /// Nome padrao do mapper criado para a raiz criptografada.
 pub const LUKS_MAPPER: &str = "roseus-crypt";
 
+/// Mapper da swap cifrada.
+pub const SWAP_MAPPER: &str = "roseus-swap";
+
+/// Script do pacote cryptsetup que deriva uma chave do volume já aberto. O
+/// mesmo script roda no initramfs, então a chave calculada aqui e a do boot são
+/// a mesma e a pessoa digita só uma senha.
+const DECRYPT_DERIVED: &str = "/lib/cryptsetup/scripts/decrypt_derived";
+
+/// Deriva a chave da swap a partir da raiz já aberta em `mapper`.
+///
+/// O valor é um segredo: não pode ir para log nem para argumentos.
+pub fn derived_key(mapper: &str) -> Result<String, String> {
+    validate_mapper(mapper)?;
+    let output = Command::new(DECRYPT_DERIVED)
+        .arg(mapper)
+        .stdin(Stdio::null())
+        .output()
+        .map_err(|e| format!("falha ao executar {DECRYPT_DERIVED}: {e}"))?;
+    let key = String::from_utf8_lossy(&output.stdout).into_owned();
+    if !output.status.success() || key.is_empty() {
+        return Err(format!(
+            "não foi possível derivar a chave da swap a partir de {mapper}"
+        ));
+    }
+    Ok(key)
+}
+
 struct CmdOutput {
     success: bool,
     code: Option<i32>,

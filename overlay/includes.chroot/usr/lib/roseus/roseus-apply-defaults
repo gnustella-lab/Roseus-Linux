@@ -1,0 +1,114 @@
+#!/usr/bin/python3
+"""Reaplica os padrões da Roseus sobre arquivos que pertencem a outros pacotes.
+
+Os applets do Cinnamon guardam o valor inicial em settings-schema.json, e as
+categorias do menu guardam o ícone em .directory. Não há diretório de override
+para nenhum dos dois, então os arquivos são editados no lugar. Uma atualização
+do Cinnamon os regrava; por isso o roseus-settings declara triggers dpkg nesses
+caminhos e roda este script de novo.
+
+Só mexe em valores iniciais: o que a pessoa já configurou fica em ~/.config.
+É idempotente e grava apenas quando algo muda.
+"""
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1] if len(sys.argv) > 1 else '/')
+SHARE = ROOT / 'usr/share'
+
+APPLETS = {
+    # Menu nativo: ícone de 34px (mesmo módulo do dock), alvos maiores, popup
+    # mais largo e busca por caminhos ligada.
+    'menu': {
+        'menu-custom': True,
+        'menu-icon': 'roseus',
+        'menu-label': '',
+        'menu-icon-size': 34,
+        'category-icon-size': 24,
+        'application-icon-size': 24,
+        'fav-icon-size': 36,
+        'popup-width': 640,
+        'popup-height': 560,
+        'search-filesystem': True,
+        'enable-animation': True,
+    },
+    # Sino sempre visível, com contagem e histórico acessíveis mesmo quando não
+    # há notificações (showEmptyTray esconde o applet por padrão).
+    'notifications': {
+        'showEmptyTray': True,
+        'showNotificationCount': True,
+        'ignoreTransientNotifications': True,
+        'keyOpen': '<Super>n',
+        'keyClear': '<Shift><Super>c',
+    },
+    'grouped-window-list': {'pinned-apps': [
+        'nemo.desktop', 'helium.desktop', 'com.flectar.mail.desktop',
+        'org.gnome.Terminal.desktop', 'org.roseus.Calculator.desktop',
+        'org.gnome.Software.desktop', 'cinnamon-settings.desktop',
+    ]},
+}
+
+# Em X-Cinnamon só kdesystemsettings aparece; systemsettings é exclusivo do KDE.
+ICONS = {
+    'applications/kdesystemsettings.desktop': 'kdesystemsettings',
+    'applications/qt6ct.desktop': 'qt6ct',
+    'desktop-directories/cinnamon-menu-applications.directory': 'roseus-menu-applications',
+    'desktop-directories/cinnamon-look-and-feel.directory': 'roseus-look-and-feel',
+    'desktop-directories/cinnamon-settings.directory': 'roseus-preferences',
+    'desktop-directories/cinnamon-settings-system.directory': 'roseus-administration',
+    'desktop-directories/cinnamon-system.directory': 'roseus-system',
+    'desktop-directories/cinnamon-internet-and-network.directory': 'roseus-connections',
+    'desktop-directories/cinnamon-personal.directory': 'roseus-personal',
+    'desktop-directories/cinnamon-utility-accessibility.directory': 'roseus-accessibility',
+    'desktop-directories/cinnamon-c.directory': 'roseus-control-center',
+}
+
+
+def replace(path, text):
+    """Troca o conteúdo de uma vez, preservando o modo do arquivo."""
+    tmp = path.with_name(path.name + '.roseus-new')
+    tmp.write_text(text)
+    os.chmod(tmp, path.stat().st_mode & 0o7777)
+    os.replace(tmp, path)
+
+
+def applets():
+    for name, wanted in APPLETS.items():
+        path = SHARE / f'cinnamon/applets/{name}@cinnamon.org/settings-schema.json'
+        if not path.is_file():
+            continue
+        schema = json.loads(path.read_text())
+        changed = False
+        for key, value in wanted.items():
+            # Uma versão nova do Cinnamon pode renomear a chave; isso não pode
+            # derrubar o apt no meio da atualização.
+            if key not in schema:
+                print(f'roseus: aviso: {name} não tem a opção {key}', file=sys.stderr)
+                continue
+            if schema[key].get('default') != value:
+                schema[key]['default'] = value
+                changed = True
+        if changed:
+            replace(path, json.dumps(schema, ensure_ascii=False, indent=2) + '\n')
+            print(f'roseus: padrões do applet {name} aplicados')
+
+
+def icons():
+    for relative, icon in ICONS.items():
+        path = SHARE / relative
+        if not path.is_file():
+            continue
+        old = path.read_text()
+        # Só a primeira ocorrência: é a do grupo [Desktop Entry]. As ações
+        # secundárias e o OnlyShowIn ficam como estão.
+        new = re.sub(r'(?m)^Icon=.*$', f'Icon={icon}', old, count=1)
+        if new != old:
+            replace(path, new)
+
+
+if __name__ == '__main__':
+    applets()
+    icons()

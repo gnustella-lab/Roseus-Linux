@@ -78,6 +78,8 @@ httpie
 docker.io
 docker-compose
 podman
+# Conteiner por projeto, com as versoes de linguagem que ele pede.
+roseus-ambiente
 buildah
 skopeo
 qemu-system-x86

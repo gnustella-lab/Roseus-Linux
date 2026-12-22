@@ -31,6 +31,16 @@ use sysinfo::{
     ProcessesToUpdate, RefreshKind, Signal, System, UpdateKind,
 };
 
+/// O que ler de cada processo. Sem `without_tasks` o sysinfo devolve também cada
+/// thread, com a memória do processo inteiro repetida em todas.
+fn leitura_de_processos() -> ProcessRefreshKind {
+    ProcessRefreshKind::nothing()
+        .with_cpu()
+        .with_memory()
+        .with_cmd(UpdateKind::Always)
+        .without_tasks()
+}
+
 /// Quantas amostras o gráfico guarda: 120 a uma por segundo = 2 minutos.
 pub const HISTORICO_LEN: usize = 120;
 /// Linhas exibidas sem busca ativa.
@@ -204,7 +214,7 @@ impl Coletor {
             RefreshKind::nothing()
                 .with_cpu(CpuRefreshKind::everything())
                 .with_memory(MemoryRefreshKind::everything())
-                .with_processes(ProcessRefreshKind::nothing().with_cpu().with_memory().with_cmd(UpdateKind::Always)),
+                .with_processes(leitura_de_processos()),
         );
         Self {
             sys,
@@ -221,7 +231,7 @@ impl Coletor {
         self.sys.refresh_processes_specifics(
             ProcessesToUpdate::All,
             true,
-            ProcessRefreshKind::nothing().with_cpu().with_memory().with_cmd(UpdateKind::Always),
+            leitura_de_processos(),
         );
         self.discos.refresh(true);
         self.redes.refresh(true);
@@ -342,7 +352,7 @@ pub fn encerrar(alvo: &Alvo) -> Encerramento {
     sys.refresh_processes_specifics(
         ProcessesToUpdate::Some(&pids),
         true,
-        ProcessRefreshKind::nothing().with_cpu(),
+        ProcessRefreshKind::nothing().with_cpu().without_tasks(),
     );
 
     let encontrado = sys.process(pid).map(|processo| processo.start_time());
@@ -705,6 +715,22 @@ pub fn percentual(parte: u64, total: u64) -> f64 {
 #[cfg(test)]
 mod testes {
     use super::*;
+
+    #[test]
+    fn threads_nao_aparecem_como_processos() {
+        let (fim, espera) = std::sync::mpsc::channel::<()>();
+        let thread = std::thread::Builder::new()
+            .name("thread-de-teste".into())
+            .spawn(move || {
+                let _ = espera.recv();
+            })
+            .unwrap();
+        let amostra = Coletor::new().sample().unwrap();
+        fim.send(()).unwrap();
+        thread.join().unwrap();
+        assert!(amostra.processos.iter().any(|p| p.pid == std::process::id()));
+        assert!(amostra.processos.iter().all(|p| p.nome != "thread-de-teste"));
+    }
 
     fn processo(pid: u32, nome: &str, cpu: f32, memoria: u64, inicio: u64) -> ProcessoInfo {
         ProcessoInfo {

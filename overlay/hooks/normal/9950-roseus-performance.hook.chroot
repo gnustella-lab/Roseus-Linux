@@ -41,6 +41,15 @@ if [ -f /usr/lib/systemd/system/zramswap.service ]; then
 		/etc/systemd/system/multi-user.target.wants/zramswap.service
 fi
 
+# Docker sob demanda: o socket fica de pé e o daemon só sobe no primeiro
+# comando `docker`. Iniciado em todo boot, custava de 2,8 a 4,2 s e memória a
+# quem nunca o abre. Quem usa contêineres com restart=always pode voltar com
+# `systemctl enable docker.service`.
+if [ -f /usr/lib/systemd/system/docker.service ]; then
+	systemctl disable docker.service containerd.service
+	systemctl enable docker.socket
+fi
+
 if [ ! -s /etc/sysctl.d/90-roseus-performance.conf ]; then
 	echo "aviso: /etc/sysctl.d/90-roseus-performance.conf ausente no chroot" >&2
 fi

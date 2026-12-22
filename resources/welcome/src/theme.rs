@@ -324,24 +324,60 @@ progressbar > trough > progress {
 }
 "#;
 
-pub fn install() {
-    let Some(display) = gdk::Display::default() else {
-        return;
-    };
-    let provider = gtk::CssProvider::new();
+// Aparência clara: só os tokens mudam, com os valores --theme-light do pack.
+// Um @define-color repetido vale pela última definição, então este bloco entra
+// depois do CSS. ROSE_SOFT e CREAM são cor de texto: no claro, escurecem.
+const CLARO: &str = r#"
+@define-color ROSE_SOFT   #a83e63;
+@define-color ROSE_LIGHT  #a83e63;
+@define-color CREAM       #1d1d1f;
+@define-color BG_WINDOW   #f2f3f5;
+@define-color BG_CHROME   #eceef2;
+@define-color BG_CONTENT  #ffffff;
+@define-color BG_SIDEBAR  #eceef2;
+@define-color BG_CARD     #ffffff;
+@define-color BG_FIELD    #e9eaee;
+@define-color BG_ELEVATED #ffffff;
+@define-color BG_HOVER    #e5e7eb;
+@define-color BG_SELECTED #dadce0;
+@define-color TEXT    #1d1d1f;
+@define-color TEXT_2  #5f6067;
+@define-color TEXT_3  #6e6e73;
+@define-color TEXT_4  #8a8a91;
+@define-color GREEN   #1f7a3d;
+@define-color AMBER   #8a5a00;
+@define-color CORAL   #c0333b;
+@define-color RED     #c0333b;
+@define-color headerbar_shade_color rgba(0, 0, 0, 0.09);
+@define-color sidebar_shade_color   rgba(0, 0, 0, 0.09);
+@define-color card_shade_color      rgba(0, 0, 0, 0.09);
+@define-color shade_color           rgba(0, 0, 0, 0.09);
+@define-color scrollbar_outline_color rgba(255, 255, 255, 0.6);
+@define-color WELCOME_BOTTOM #eceef2;
+.hero { background-image: linear-gradient(135deg, #ffffff 0%, #fbf8f9 55%, #fbe9ef 100%); }
+"#;
+
+fn carregar(provider: &gtk::CssProvider, escuro: bool) {
+    let css = if escuro { CSS.to_string() } else { format!("{CSS}{CLARO}") };
     // load_from_data está deprecado a partir do GTK 4.12 em favor de
     // load_from_string, mas o piso do pacote é libgtk-4-1 >= 4.10 (trixie):
     // o build usa a feature v4_10 e a chamada antiga funciona nos dois.
     #[allow(deprecated)]
-    provider.load_from_data(CSS);
+    provider.load_from_data(&css);
+}
+
+pub fn install() {
+    let Some(display) = gdk::Display::default() else {
+        return;
+    };
+    let estilo = adw::StyleManager::default();
+    let provider = gtk::CssProvider::new();
+    carregar(&provider, estilo.is_dark());
     gtk::style_context_add_provider_for_display(
         &display,
         &provider,
         gtk::STYLE_PROVIDER_PRIORITY_USER,
     );
-
-    // A paleta é escura por desenho (tokens .theme-dark): força o esquema
-    // escuro para que os widgets do libadwaita não misturem branco do tema
-    // do sistema.
-    adw::StyleManager::default().set_color_scheme(adw::ColorScheme::ForceDark);
+    // Segue Configurações > Temas sem reabrir o aplicativo.
+    estilo.connect_dark_notify(move |estilo| carregar(&provider, estilo.is_dark()));
 }

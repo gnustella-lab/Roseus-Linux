@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Roseus
+Description=Tela de abertura da Roseus Linux
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/roseus
+ScriptFile=/usr/share/plymouth/themes/roseus/roseus.script

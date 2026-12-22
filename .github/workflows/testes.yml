@@ -1,0 +1,70 @@
+name: testes
+
+# Ciclo rápido: testes dos crates Rust e verificação estática, sem gerar ISO.
+# O build-iso continua sendo a prova completa; este responde em poucos minutos
+# e roda em qualquer branch de trabalho. Não publica nada.
+
+on:
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [setup, welcome, monitor, disk, voltar, ambiente]
+    container:
+      image: debian:trixie-slim
+      # Dispositivos de loop, para testar em btrfs e LUKS de verdade.
+      options: --privileged -v /dev:/dev
+    steps:
+      - name: Instalar dependencias
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates \
+            cargo rustc build-essential pkg-config libgtk-4-dev libadwaita-1-dev \
+            util-linux fdisk e2fsprogs btrfs-progs grub-common
+
+      # Clone manual: o repositorio e SHA-256 (ver build-iso.yml).
+      - name: Checkout
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          REF: ${{ github.sha }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git init -q --object-format=sha256 "$GITHUB_WORKSPACE"
+          cd "$GITHUB_WORKSPACE"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          git fetch -q --no-tags --depth=1 origin "+${REF}:refs/heads/build"
+          git checkout -q build
+
+      - name: Cache do cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            resources/${{ matrix.app }}/target
+          key: testes-${{ matrix.app }}-${{ hashFiles(format('resources/{0}/Cargo.lock', matrix.app)) }}
+          restore-keys: testes-${{ matrix.app }}-
+
+      - name: cargo test
+        run: cd "resources/${{ matrix.app }}" && cargo test --locked --workspace
+
+      - name: Pontos de volta num btrfs em loop
+        if: matrix.app == 'voltar'
+        run: |
+          cd resources/voltar
+          cargo build --locked
+          bash tests/btrfs.sh target/debug/roseus-voltar

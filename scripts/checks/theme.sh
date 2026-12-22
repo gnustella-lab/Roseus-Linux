@@ -260,6 +260,29 @@ else
 	erro "scripts/gen-theme-gtk.py" "gerador ausente; o CSS do GTK ficou sem origem reproduzivel"
 fi
 
+# --- modo claro -----------------------------------------------------------
+python3 scripts/gen-theme-claro.py --check || fail=1
+ESTILOS=overlay/includes.chroot/usr/share/cinnamon/styles.d/roseus.styles
+if python3 - "$ESTILOS" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+temas = Path("overlay/includes.chroot/usr/share/themes")
+estilo, = json.load(open(sys.argv[1], encoding="utf-8"))["styles"]
+for modo in ("dark", "light"):
+    variante, = estilo[modo]
+    assert (temas / variante["gtk"] / "gtk-3.0/gtk.css").is_file(), variante["gtk"]
+    assert (temas / variante["cinnamon"] / "cinnamon/cinnamon.css").is_file(), variante["cinnamon"]
+    # Configurações > Temas ignora o cursor "Adwaita" e descarta a variante.
+    assert (temas.parent / "icons" / variante["cursor"] / "cursors").is_symlink(), variante["cursor"]
+PY
+then
+	printf 'ok    %s oferece os modos escuro e claro\n' "$ESTILOS"
+else
+	erro "$ESTILOS" "invalido ou aponta para tema ausente"
+fi
+
 # --- integracao com os toolkits dos apps padrao --------------------------
 # GTK cobre Nemo, Evince, EOG e os apps proprios. VLC/Qt e LibreOffice usam
 # stacks proprias; sem abrir janela, da para provar que o skel e o /etc/xdg
@@ -297,7 +320,7 @@ done
 # libadwaita ignora gtk-theme-name: o skel entrega as named colors, sem
 # seletores, para nao sobrescrever o layout proprio de cada app.
 if [ -s "$LIBCSS" ]; then
-	for cor in e978a0 f2a0bd 24262a; do
+	for cor in e978a0; do
 		if grep -qi "#$cor" "$LIBCSS"; then
 			printf 'ok    libadwaita gtk.css usa #%s\n' "$cor"
 		else

@@ -274,16 +274,16 @@ pub fn build(ctx: &AppContext) -> gtk::Widget {
         }
 
         if probe.secure_boot {
-            let warning = Callout::new(
-                CalloutKind::Warn,
+            let note = Callout::new(
+                CalloutKind::Info,
                 pick(pt, "Secure Boot ativo", "Secure Boot enabled"),
                 pick(
                     pt,
-                    "O sistema instalado não é compatível com Secure Boot nesta versão. Para iniciar o Roseus Linux depois de instalar, desative o Secure Boot no firmware. Se possível, desative antes de reiniciar.",
-                    "The installed system does not support Secure Boot in this version. To boot Roseus Linux after installation, disable Secure Boot in the firmware. If possible, disable it before restarting.",
+                    "A Roseus instala e inicia com ele ligado. Só a hibernação fica indisponível, e drivers de terceiros, como o da NVIDIA, pedem o registro de uma chave.",
+                    "Roseus installs and boots with it enabled. Only hibernation is unavailable, and third-party drivers such as NVIDIA need a key to be enrolled.",
                 ),
             );
-            page.content().append(&warning.widget());
+            page.content().append(&note.widget());
         }
 
         if ram_ok && live_ok && disk_ok {

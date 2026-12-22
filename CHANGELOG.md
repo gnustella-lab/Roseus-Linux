@@ -6,7 +6,84 @@ Todas as mudanças relevantes desta distribuição. O formato segue
 
 ## [Não lançado]
 
+## [0.8.0] - 2026-12-22
+
+### Roseus Linux 0.8.0 — Centifolia (uso diário)
+
+### Adicionado
+
+- **Roseus Voltar** (`roseus-voltar`): em instalações btrfs, um ponto de volta
+  do sistema é criado antes de cada atualização. Dá para voltar pela janela,
+  pelo terminal ou pelo menu do GRUB. A pasta pessoal não muda e o sistema
+  anterior também fica guardado.
+- **Roseus Ambiente** (`roseus-ambiente`): um contêiner por projeto, sem root,
+  com as versões de Node, Python, Rust e Go que ele pede. As dependências não
+  alcançam as chaves SSH nem o resto da pasta pessoal.
+- **Instalar ao lado de outro sistema** (UEFI): o instalador reduz uma partição
+  NTFS ou ext4, ou usa espaço livre, e põe o outro sistema no menu do GRUB.
+- **Hibernação**, com swap do tamanho da memória. Com disco cifrado, a swap
+  também é cifrada; antes ela ficava em claro. Não funciona com Secure Boot,
+  que o kernel bloqueia.
+- **Pacotes `roseus-theme`, `roseus-island` e `roseus-settings`:** tema, ilha e
+  padrões chegam por apt a quem já instalou, e uma atualização do Debian ou do
+  Cinnamon não desfaz mais a identidade da distro.
+- **Atualizações automáticas de segurança** (Debian, Roseus e navegador), sem
+  reiniciar sozinho.
+- **Driver da NVIDIA em um clique** em Boas-vindas > Drivers, inclusive com
+  Secure Boot.
+- **Kernel mais novo como opção** em Boas-vindas > Drivers, do Debian backports,
+  para placas que o 6.12 não conhece. A troca pode ser desfeita no mesmo lugar.
+- A ilha avisa quando uma atualização só vale depois de reiniciar.
+- A ilha mostra a mídia em reprodução. Clique do meio pausa e a roda do mouse
+  troca de faixa.
+- A ilha mostra o andamento de instalações pela loja e avisa quando as
+  atualizações automáticas estão rodando. O relógio na ilha é opcional e vem
+  desligado, porque o dock já tem um.
+- **Modo claro** (`Roseus-Claro`) em Configurações > Temas, para os aplicativos
+  GTK, libadwaita e os da Roseus. O painel, o menu e a ilha continuam escuros,
+  e aplicativos Qt também.
+- **Edição essencial da ISO** (2,05 GB, um arquivo só), sem as ferramentas de
+  desenvolvimento, que voltam com `apt install roseus-dev`. A completa caiu de
+  3,69 para 3,20 GB: saíram fontes repetidas em outros pesos, firmware de
+  datacenter e os papéis de parede do GNOME.
+- Tela de abertura própria (Plymouth), perfis de energia, leitor de digital,
+  leitor de tela, corretor em português, NTFS e impressoras HP.
+- CI: testes dos crates a cada push e instalação da ISO em VM (BIOS, UEFI,
+  disco cifrado, Secure Boot e Windows ao lado).
+
+### Alterado
+
+- **btrfs é o sistema de arquivos padrão** do instalador; Docker e máquinas
+  virtuais ficam em subvolumes próprios, fora dos pontos de volta.
+- O firewall vem ligado na imagem, com exceção para máquinas virtuais.
+- O Docker só inicia no primeiro uso.
+- As chaves de terceiros valem só para o próprio repositório.
+
 ### Corrigido
+
+- Correções de segurança do shim e do GRUB agora chegam à partição EFI. Antes o
+  pacote era atualizado, mas o computador seguia iniciando pela versão antiga.
+- Os papéis de parede da Roseus aparecem em Configurações > Planos de fundo.
+- O menu do GRUB mostra "Roseus" em vez de "GNU/Linux" e segue o idioma escolhido
+  na instalação nos textos que o GRUB tem traduzidos.
+- **Instalação em UEFI:** o motor recusava o identificador da partição EFI
+  (`2014-CED2`, formato da FAT) ao gravar o `fstab`, e a instalação parava em
+  "Falha ao gravar fstab e crypttab". O defeito existia desde a 0.6.0; os testes
+  anteriores só tinham instalado em BIOS.
+- **Aplicativos claros na área de trabalho escura:** o portal do Cinnamon não
+  recebia a preferência pelo escuro, e o instalador, os Flatpaks e outros
+  aplicativos libadwaita abriam claros.
+- **Tela de login:** mostra as contas em vez de pedir o nome digitado, no centro
+  da tela e com a fonte da distro.
+- **Monitor do Sistema:** contava cada thread como um processo, com a memória
+  repetida.
+- O instalador mandava desligar o Secure Boot sem necessidade: o sistema
+  instalado inicia com ele ligado.
+- Boas-vindas sem a faixa vazia no rodapé, e o sino no centro da ilha.
+- **Som por Bluetooth:** o `pulseaudio` vinha junto do PipeWire e disputava o
+  dispositivo; saiu em favor do `pipewire-audio`.
+- `docs/SECURE-BOOT.md` dizia que o lockdown permite hibernar e carregar módulo
+  sem chave inscrita. Ele bloqueia os dois.
 
 - **Instalador parava em `configure` no rootfs trixie:** `/etc/default/locale`
   é symlink para `../locale.conf` na imagem, e `write_file` recusa escrever em

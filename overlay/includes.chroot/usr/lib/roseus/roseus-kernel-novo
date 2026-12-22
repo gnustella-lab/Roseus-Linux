@@ -1,0 +1,86 @@
+#!/bin/sh
+# Troca o kernel do Debian estável pelo do trixie-backports, para placas mais
+# novas que ele, ou desfaz a troca. Aberto pelo Boas-vindas (Drivers) num
+# terminal, com pkexec.
+#
+#   roseus-kernel-novo instalar | remover
+set -eu
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export DEBIAN_FRONTEND=noninteractive
+FONTE=/etc/apt/sources.list.d/roseus-backports.sources
+
+pausa() {
+	[ -t 0 ] || return 0
+	printf '\nPressione Enter para fechar. '
+	read -r _ || true
+}
+trap pausa EXIT
+
+falha() {
+	printf '\nNão foi possível concluir: %s\n' "$*" >&2
+	exit 1
+}
+
+# Pacotes instalados cujo nome casa com $1 e cuja versão casa com $2.
+instalados() {
+	dpkg-query -W -f='${db:Status-Status} ${Package} ${Version}\n' "$1" 2>/dev/null |
+		awk -v versao="$2" '$1 == "installed" && $3 ~ versao { print $2 }'
+}
+
+[ "$(id -u)" -eq 0 ] || falha "execute com pkexec ou sudo."
+if grep -qw boot=live /proc/cmdline; then
+	falha "instale a Roseus primeiro; na sessão ao vivo o kernel sumiria ao reiniciar."
+fi
+
+case "${1:-instalar}" in
+instalar)
+	if [ -n "$(instalados 'nvidia*-dkms' .)" ]; then
+		falha "o driver da NVIDIA do Debian 13 pode não compilar no kernel novo, e a tela não abriria. Remova o driver antes, se quiser mesmo trocar."
+	fi
+	cat >"$FONTE" <<'EOF'
+# Criado por roseus-kernel-novo. O APT só tira daqui o que for pedido.
+Types: deb
+URIs: http://deb.debian.org/debian
+Suites: trixie-backports
+Components: main contrib non-free non-free-firmware
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+EOF
+	echo "==> Procurando o kernel mais novo"
+	if ! apt-get update; then
+		rm -f "$FONTE"
+		falha "sem acesso ao repositório do Debian. Nada foi alterado."
+	fi
+	# O firmware acompanha: uma placa nova precisa dos dois.
+	# shellcheck disable=SC2046
+	apt-get install -y -t trixie-backports linux-image-amd64 \
+		$(instalados 'linux-headers-amd64' .) $(instalados 'firmware-*' .) ||
+		falha "o apt não conseguiu instalar o kernel. O atual continua em uso."
+	echo
+	echo "Pronto. Reinicie para usar o kernel novo."
+	echo "Se algo piorar, escolha o anterior em 'Opções avançadas' no menu do GRUB,"
+	echo "e depois desfaça a troca em Boas-vindas > Drivers."
+	;;
+remover)
+	[ -e "$FONTE" ] || falha "o kernel em uso já é o padrão."
+	rm -f "$FONTE"
+	echo "==> Voltando ao kernel do Debian estável"
+	apt-get update || falha "sem acesso ao repositório do Debian."
+	volta="linux-image-amd64/trixie"
+	for pacote in $(instalados 'linux-headers-amd64' '~bpo') $(instalados 'firmware-*' '~bpo'); do
+		volta="$volta $pacote/trixie"
+	done
+	# shellcheck disable=SC2086
+	apt-get install -y --allow-downgrades $volta || falha "o apt não conseguiu voltar o kernel."
+	novos="$(instalados 'linux-image-[0-9]*' '~bpo')"
+	if [ -n "$novos" ]; then
+		# shellcheck disable=SC2086
+		apt-get purge -y $novos || falha "o kernel novo não pôde ser removido."
+	fi
+	update-grub
+	echo
+	echo "Pronto. Reinicie para usar o kernel padrão."
+	;;
+*)
+	falha "uso: roseus-kernel-novo instalar | remover"
+	;;
+esac

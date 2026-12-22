@@ -73,7 +73,7 @@ pub const CRYPTTAB_HEADER: &str = "# /etc/crypttab — Roseus Linux";
 /// Consulta o UUID de um dispositivo com `blkid -s UUID -o value <source>`.
 ///
 /// Usa `crate::exec::run` sem shell. Retorna erro se a saída for vazia ou não
-/// contiver um UUID canônico (8-4-4-4-12, hexadecimal).
+/// contiver um UUID canônico nem o número de série de um volume FAT.
 pub fn device_uuid(source: &str) -> Result<String, String> {
     if source.is_empty()
         || !source.starts_with("/dev/")
@@ -106,17 +106,32 @@ pub(crate) fn parse_uuid_output(raw: &str) -> Result<String, String> {
     normalize_uuid(trimmed)
 }
 
-/// Valida e normaliza um UUID canônico (minúsculas).
+/// Valida e normaliza o identificador de um sistema de arquivos.
+///
+/// UUIDs canônicos saem em minúsculas. A partição EFI é FAT, que só tem um
+/// número de série (`2014-CED2`); ele fica em maiúsculas, como em
+/// `/dev/disk/by-uuid`, que diferencia as duas formas.
 pub(crate) fn normalize_uuid(value: &str) -> Result<String, String> {
     let trimmed = value.trim();
     if is_valid_uuid(trimmed) {
         Ok(trimmed.to_ascii_lowercase())
+    } else if is_fat_serial(trimmed) {
+        Ok(trimmed.to_ascii_uppercase())
     } else {
         Err(format!(
-            "UUID inválido '{}': esperado o formato 8-4-4-4-12 em hexadecimal.",
+            "UUID inválido '{}': esperado o formato 8-4-4-4-12 (ou XXXX-XXXX em FAT) em hexadecimal.",
             value
         ))
     }
+}
+
+/// Número de série de um volume FAT, como o `blkid` o mostra: `XXXX-XXXX`.
+fn is_fat_serial(value: &str) -> bool {
+    value.len() == 9
+        && value
+            .bytes()
+            .enumerate()
+            .all(|(index, byte)| if index == 4 { byte == b'-' } else { byte.is_ascii_hexdigit() })
 }
 
 /// Verifica se o texto é um UUID canônico 8-4-4-4-12 em hexadecimal.
@@ -279,6 +294,18 @@ pub fn render_crypttab(luks_source_uuid: &str) -> Result<String, String> {
     ))
 }
 
+/// Linha do `crypttab` para a swap cifrada com a chave derivada da raiz.
+///
+/// `initramfs` abre o volume cedo, antes de o kernel procurar a imagem de
+/// hibernação; `decrypt_derived` evita uma segunda senha.
+pub fn render_crypttab_swap(swap_luks_uuid: &str) -> Result<String, String> {
+    let uuid = normalize_uuid(swap_luks_uuid)?;
+    Ok(format!(
+        "{} UUID={uuid} {CRYPTTAB_NAME} luks,initramfs,keyscript=decrypt_derived\n",
+        crate::crypto::SWAP_MAPPER
+    ))
+}
+
 /// Gera e grava `/target/etc/fstab` e, se a criptografia estiver ativa,
 /// `/target/etc/crypttab`.
 ///
@@ -319,7 +346,13 @@ pub fn write_fstab_and_crypttab(
                 uuid
             }
         };
-        Some(render_crypttab(&raw_uuid)?)
+        let mut content = render_crypttab(&raw_uuid)?;
+        if let Some(source) = mounted.swap_luks_source.as_deref() {
+            let uuid = device_uuid(source)?;
+            log(format!("crypttab: swap {source} -> UUID={uuid}"));
+            content.push_str(&render_crypttab_swap(&uuid)?);
+        }
+        Some(content)
     } else {
         None
     };
@@ -456,6 +489,10 @@ mod tests {
     fn normaliza_uuid_em_maiusculas_e_rejeita_invalido() {
         let upper = "AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE";
         assert_eq!(normalize_uuid(upper).unwrap(), UUID_EFI);
+        // Partição EFI: toda instalação UEFI passa por aqui.
+        assert_eq!(normalize_uuid("2014-ced2\n").unwrap(), "2014-CED2");
+        assert!(normalize_uuid("2014CED2").is_err());
+        assert!(normalize_uuid("2014-CEG2").is_err());
         assert!(normalize_uuid("").is_err());
         assert!(normalize_uuid("nao-e-uuid").is_err());
         assert!(normalize_uuid("aaaaaaaabbbbccccddddeeeeeeeeeeee").is_err());

@@ -88,6 +88,7 @@ fn sample_plan(firmware: Firmware, disk_path: &str) -> InstallPlan {
             false,
             false,
             SwapKind::None,
+            8192,
         ),
         alongside_resize: None,
         locale: "pt_BR.UTF-8".to_string(),

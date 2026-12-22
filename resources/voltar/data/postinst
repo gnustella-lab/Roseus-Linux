@@ -1,0 +1,17 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = configure ]; then
+	if [ -d /run/systemd/system ]; then
+		systemctl daemon-reload || true
+	fi
+	if command -v deb-systemd-helper >/dev/null 2>&1; then
+		deb-systemd-helper enable roseus-voltar.service >/dev/null || true
+	fi
+	# O menu só passa a citar os pontos depois de um update-grub. Na criação da
+	# imagem não há grub.cfg; o instalador o gera.
+	if [ -z "$2" ] && [ -e /boot/grub/grub.cfg ] && command -v update-grub >/dev/null 2>&1; then
+		update-grub || true
+	fi
+fi
+exit 0

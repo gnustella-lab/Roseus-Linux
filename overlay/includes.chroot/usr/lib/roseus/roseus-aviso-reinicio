@@ -1,0 +1,12 @@
+#!/bin/sh
+# Avisa na ilha que uma atualização (em geral o kernel) espera um reinício.
+# Chamado por roseus-aviso-reinicio.path quando /run/reboot-required aparece.
+set -eu
+gdbus wait --session --timeout 120 org.freedesktop.Notifications
+escolha="$(notify-send --app-name="Atualizações" --icon=system-reboot \
+	--action=reiniciar="Reiniciar…" "Reinicie quando puder" \
+	"Uma atualização de segurança só vale depois de reiniciar.")"
+if [ "$escolha" = reiniciar ]; then
+	# Abre a confirmação do Cinnamon; não reinicia sem perguntar.
+	exec cinnamon-session-quit --reboot
+fi

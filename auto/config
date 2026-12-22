@@ -50,8 +50,44 @@ for d in includes.chroot includes.binary package-lists hooks archives packages.c
 	cp -a "overlay/$d/." "config/$d/"
 done
 
-# Última camada sobre Mint-Y e Fluent, só na cópia que vai para a imagem.
-python3 resources/icons/launchers.py config/includes.chroot/usr/share/icons/Roseus
+# Edição essencial: a mesma distro sem as ferramentas de desenvolvimento, que
+# voltam com `apt install roseus-dev`.
+case "${ROSEUS_EDICAO:-completa}" in
+	completa) ;;
+	essencial)
+		# O live-build instala todo .deb de packages.chroot, com ou sem lista.
+		rm -f config/package-lists/10-roseus-dev.list.chroot \
+			config/packages.chroot/roseus-dev_*.deb \
+			config/packages.chroot/roseus-ambiente_*.deb
+		;;
+	*) echo "erro: ROSEUS_EDICAO deve ser completa ou essencial" >&2; exit 1 ;;
+esac
+
+# O que um .deb da distro já traz sai de includes.chroot: a imagem recebe esses
+# arquivos pelo pacote, como uma máquina instalada. Sem isto a cópia solta
+# passaria por cima e esconderia um pacote incompleto.
+for deb in config/packages.chroot/roseus-archive-keyring_*.deb \
+	config/packages.chroot/roseus-theme_*.deb \
+	config/packages.chroot/roseus-island_*.deb \
+	config/packages.chroot/roseus-settings_*.deb; do
+	if [ ! -s "$deb" ]; then
+		echo "erro: $deb ausente; rode ./scripts/build-system-debs.sh" >&2
+		exit 1
+	fi
+done
+for deb in config/packages.chroot/roseus-*.deb; do
+	dpkg-deb --fsys-tarfile "$deb" | tar -t | grep -v '/$' | sed 's|^\./||' |
+		while IFS= read -r path; do
+			rm -f "config/includes.chroot/$path"
+		done
+done
+find config/includes.chroot -mindepth 1 -type d -empty -delete
+
+# O live-build instala os .deb de config/archives antes do primeiro apt update,
+# em todos os chroots que usa: as fontes já nascem com a chave definitiva.
+mkdir -p config/archives
+rm -f config/archives/*.key* config/archives/*.list.* config/archives/*.deb
+cp config/packages.chroot/roseus-archive-keyring_*.deb config/archives/
 
 find config -type f -name '*.in' | while IFS= read -r f; do
 	sed -e "s/@VERSION@/$VERSION/g" -e "s/@CODENAME@/$CODENAME/g" "$f" > "${f%.in}"

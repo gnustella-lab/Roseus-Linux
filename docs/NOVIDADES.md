@@ -3,6 +3,27 @@
 O que muda para quem usa a distro. Para o registro técnico completo, veja o
 [CHANGELOG](https://github.com/gnustella-lab/Roseus-Linux/blob/main/CHANGELOG.md).
 
+## 0.8.0 — 22 de dezembro de 2026
+
+**Em uma frase:** a Roseus ficou pronta para o uso diário: se uma atualização der errado, você volta ao sistema de antes.
+
+- **Roseus Voltar:** o sistema é guardado antes de cada atualização. Dá para voltar por um aplicativo ou pelo menu do GRUB, mesmo quando a área de trabalho não abre. Seus arquivos não mudam.
+- O instalador pode ficar **ao lado do Windows** ou de outro Linux, sem apagar nada.
+- Dá para **hibernar**. Com o disco cifrado, a memória gravada também fica cifrada. Não funciona com o Secure Boot ligado.
+- **Roseus Ambiente:** cada projeto de programação pode ter o próprio Node, Python, Rust ou Go, isolado das suas chaves e documentos.
+- O **driver da NVIDIA** é instalado com um botão em Boas-vindas > Drivers.
+- Computador muito novo, com Wi-Fi ou vídeo que não funcionam? No mesmo lugar há um botão que instala um **suporte mais recente a placas novas**, e outro para voltar atrás.
+- A ilha avisa quando falta reiniciar para uma atualização valer.
+- O instalador aceita o **Secure Boot** ligado: não precisa mais desativar.
+- Atualizações de segurança chegam sozinhas, o firewall vem ligado e o fone Bluetooth volta a ter som.
+- A ilha mostra a música que está tocando: clique do meio pausa, a roda troca de faixa.
+- A ilha também mostra quanto falta para uma **instalação pela loja** terminar.
+- Prefere **tela clara**? Escolha em Configurações > Temas. O painel e o menu continuam escuros.
+- Há uma **ISO essencial**, menor, para quem não programa.
+- Tema, ilha e ajustes agora são atualizados junto com o sistema.
+
+**Quem já usa a 0.7.1:** a atualização normal traz tudo isso, menos a troca do programa de som, que corrige o fone Bluetooth e é um passo a mais, explicado no README. O firewall não é ligado sozinho em quem já instalou, e voltar a um ponto anterior só funciona em instalações feitas com a opção btrfs.
+
 ## 0.7.1 — 16 de dezembro de 2026
 
 **Em uma frase:** o instalador agora prepara o disco com segurança mesmo quando alguma partição ainda está em uso.

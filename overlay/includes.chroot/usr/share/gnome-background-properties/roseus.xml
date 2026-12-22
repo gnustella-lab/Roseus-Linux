@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE wallpapers SYSTEM "gnome-wp-list.dtd">
+<wallpapers>
+  <wallpaper deleted="false">
+    <name>Roseus Seda</name>
+    <filename>/usr/share/backgrounds/roseus/roseus-seda.png</filename>
+    <options>zoom</options>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Roseus</name>
+    <filename>/usr/share/backgrounds/roseus/roseus-wallpaper.png</filename>
+    <options>zoom</options>
+  </wallpaper>
+</wallpapers>

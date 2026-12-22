@@ -100,15 +100,6 @@ fn build_success(
     medium.set_wrap(true);
     steps_box.append(&medium);
 
-    let secure_boot = gtk::Label::new(Some(pick(
-        pt,
-        "Se o Secure Boot estiver ativo, desative no firmware antes de iniciar o sistema instalado.",
-        "If Secure Boot is enabled, disable it in the firmware before booting the installed system.",
-    )));
-    secure_boot.set_xalign(0.0);
-    secure_boot.set_wrap(true);
-    steps_box.append(&secure_boot);
-
     let steps_card = titled_card(
         pick(pt, "Próximos passos", "Next steps"),
         None,

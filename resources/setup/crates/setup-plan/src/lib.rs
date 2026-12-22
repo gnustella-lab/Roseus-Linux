@@ -83,7 +83,7 @@ pub struct PartitionPlan {
     pub size_mib: Option<u64>,
     pub filesystem: Filesystem,
     pub mount_point: Option<String>,
-    /// Só root.
+    /// Raiz: LUKS com a senha da pessoa. Swap: LUKS com chave derivada da raiz.
     pub encrypted: bool,
     /// Só root; cria PV/VG/LV.
     pub lvm: bool,
@@ -127,6 +127,9 @@ pub struct ProbePartition {
     pub fstype: Option<String>,
     pub mountpoint: Option<String>,
     pub label: Option<String>,
+    /// Partição do sistema EFI, pelo tipo GPT (e não por ser só FAT).
+    #[serde(default)]
+    pub esp: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -139,6 +142,9 @@ pub struct ProbeDisk {
     pub transport: Option<String>,
     pub partitions: Vec<ProbePartition>,
     pub free_bytes: u64,
+    /// Tipo da tabela de partições ("gpt", "dos"), quando houver.
+    #[serde(default)]
+    pub table: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -182,8 +188,10 @@ impl InstallPlan {
 ///
 /// - BIOS: partição BiosGrub de 8 MiB.
 /// - UEFI: partição EFI de 512 MiB (vfat), montada em /boot/efi.
-/// - SwapKind::Small e SwapKind::Suspend: partição Swap de 2048 MiB.
-///   SwapKind::None e SwapKind::File não criam partição swap.
+/// - SwapKind::Small e SwapKind::Suspend: partição Swap com o tamanho de
+///   `swap_partition_mib`. SwapKind::None e SwapKind::File não criam partição.
+///   Com `encrypt`, a swap também é cifrada: sem isso, a memória (senhas e
+///   documentos abertos) iria em claro para o disco.
 /// - Root ocupa o restante (size_mib: None), herda o sistema de arquivos
 ///   informado, encrypt, lvm e recebe o subvolume @ quando btrfs.
 pub fn default_erase_partitions(
@@ -192,6 +200,7 @@ pub fn default_erase_partitions(
     encrypt: bool,
     lvm: bool,
     swap: SwapKind,
+    total_ram_mib: u64,
 ) -> Vec<PartitionPlan> {
     let mut partitions = Vec::with_capacity(4);
 
@@ -226,21 +235,43 @@ pub fn default_erase_partitions(
         }
     }
 
+    partitions.extend(swap_and_root(filesystem, encrypt, lvm, swap, total_ram_mib));
+    partitions
+}
+
+/// Tamanho da partição de swap: 2 GiB no modo pequeno; na hibernação, a RAM
+/// arredondada para cima em GiB mais 1 GiB de folga, para a imagem da memória
+/// caber mesmo com a swap já em uso.
+pub fn swap_partition_mib(swap: SwapKind, total_ram_mib: u64) -> Option<u64> {
     match swap {
-        SwapKind::Small | SwapKind::Suspend => {
-            partitions.push(PartitionPlan {
-                role: PartitionRole::Swap,
-                device: None,
-                size_mib: Some(2048),
-                filesystem: Filesystem::Swap,
-                mount_point: None,
-                encrypted: false,
-                lvm: false,
-                btrfs_subvolume: None,
-                format: true,
-            });
-        }
-        SwapKind::None | SwapKind::File => {}
+        SwapKind::Small => Some(2048),
+        SwapKind::Suspend => Some((total_ram_mib.div_ceil(1024) * 1024 + 1024).max(2048)),
+        SwapKind::None | SwapKind::File => None,
+    }
+}
+
+/// Partições novas de swap (quando houver) e raiz, nesta ordem: a raiz fica
+/// com o restante do espaço e precisa ser a última.
+pub fn swap_and_root(
+    filesystem: Filesystem,
+    encrypt: bool,
+    lvm: bool,
+    swap: SwapKind,
+    total_ram_mib: u64,
+) -> Vec<PartitionPlan> {
+    let mut partitions = Vec::with_capacity(2);
+    if let Some(size) = swap_partition_mib(swap, total_ram_mib) {
+        partitions.push(PartitionPlan {
+            role: PartitionRole::Swap,
+            device: None,
+            size_mib: Some(size),
+            filesystem: Filesystem::Swap,
+            mount_point: None,
+            encrypted: encrypt,
+            lvm: false,
+            btrfs_subvolume: None,
+            format: true,
+        });
     }
 
     partitions.push(PartitionPlan {
@@ -307,6 +338,7 @@ mod tests {
                 false,
                 false,
                 SwapKind::None,
+                8192,
             ),
             alongside_resize: None,
             locale: "pt_BR.UTF-8".to_string(),
@@ -391,6 +423,7 @@ mod tests {
             false,
             false,
             SwapKind::None,
+            8192,
         );
         assert_eq!(parts.len(), 2);
 
@@ -418,6 +451,16 @@ mod tests {
     }
 
     #[test]
+    fn tamanho_da_swap_acompanha_a_ram_so_na_hibernacao() {
+        assert_eq!(swap_partition_mib(SwapKind::Small, 65536), Some(2048));
+        // MemTotal vem sempre um pouco abaixo do módulo instalado.
+        assert_eq!(swap_partition_mib(SwapKind::Suspend, 15_800), Some(17_408));
+        assert_eq!(swap_partition_mib(SwapKind::Suspend, 0), Some(2048));
+        assert_eq!(swap_partition_mib(SwapKind::None, 8192), None);
+        assert_eq!(swap_partition_mib(SwapKind::File, 8192), None);
+    }
+
+    #[test]
     fn particoes_padrao_bios_btrfs_luks_com_swap() {
         let parts = default_erase_partitions(
             Firmware::Bios,
@@ -425,6 +468,7 @@ mod tests {
             true,
             true,
             SwapKind::Suspend,
+            8192,
         );
         assert_eq!(parts.len(), 3);
 
@@ -436,10 +480,11 @@ mod tests {
 
         let swap = &parts[1];
         assert_eq!(swap.role, PartitionRole::Swap);
-        assert_eq!(swap.size_mib, Some(2048));
+        // Hibernar grava a RAM inteira: 8 GiB de memória + 1 GiB de folga.
+        assert_eq!(swap.size_mib, Some(9216));
         assert_eq!(swap.filesystem, Filesystem::Swap);
         assert_eq!(swap.mount_point, None);
-        assert!(!swap.encrypted);
+        assert!(swap.encrypted, "swap em claro ao lado de uma raiz cifrada");
 
         let root = &parts[2];
         assert_eq!(root.role, PartitionRole::Root);
@@ -459,6 +504,7 @@ mod tests {
             false,
             false,
             SwapKind::Small,
+            8192,
         );
         assert_eq!(
             small
@@ -477,6 +523,7 @@ mod tests {
             false,
             false,
             SwapKind::File,
+            8192,
         );
         assert!(!file.iter().any(|p| p.role == PartitionRole::Swap));
         assert_eq!(file.len(), 2);
@@ -497,6 +544,7 @@ mod tests {
             false,
             false,
             SwapKind::Small,
+            8192,
         );
         assert_eq!(plan.validate(), Ok(()));
     }
@@ -516,6 +564,7 @@ mod tests {
             false,
             false,
             SwapKind::File,
+            8192,
         );
         assert!(!plan
             .partitions
@@ -623,11 +672,19 @@ mod tests {
     }
 
     #[test]
-    fn manual_e_alongside_exigem_dispositivo_existente() {
+    fn manual_exige_dispositivo_existente_e_alongside_so_cria() {
         let mut plan = sample_manual_plan();
-        plan.mode = InstallMode::Alongside;
         plan.partitions[1].device = None;
         assert!(plan.validate().is_err());
+
+        // Ao lado, a raiz é sempre nova; reaproveitar uma existente a apagaria.
+        plan.mode = InstallMode::Alongside;
+        plan.partitions[0].format = false;
+        plan.partitions[1].size_mib = None;
+        assert_eq!(plan.validate(), Ok(()));
+        plan.partitions[0].format = true;
+        assert!(plan.validate().is_err());
+        assert!(sample_alongside_with_existing_root().validate().is_err());
 
         let mut plan = sample_manual_plan();
         plan.partitions[0].device = Some("nvme0n1p1".to_string());
@@ -644,6 +701,7 @@ mod tests {
             false,
             false,
             SwapKind::None,
+            8192,
         );
         let err = plan.validate().unwrap_err();
         assert!(err.contains("EFI") || err.contains("UEFI"), "{err}");
@@ -697,6 +755,7 @@ mod tests {
             false,
             false,
             SwapKind::Small,
+            8192,
         );
         for part in &mut plan.partitions {
             if part.role == PartitionRole::Swap {
@@ -716,10 +775,18 @@ mod tests {
         assert!(plan.validate().is_err());
     }
 
-    #[test]
-    fn alongside_valida_redimensionamento() {
+    fn sample_alongside_with_existing_root() -> InstallPlan {
         let mut plan = sample_manual_plan();
         plan.mode = InstallMode::Alongside;
+        plan.partitions[0].format = false;
+        plan
+    }
+
+    #[test]
+    fn alongside_valida_redimensionamento() {
+        let mut plan = sample_alongside_with_existing_root();
+        plan.partitions[1].device = None;
+        plan.partitions[1].size_mib = None;
         plan.alongside_resize = Some(ResizePlan {
             partition: "/dev/nvme0n1p2".to_string(),
             new_size_bytes: 50 * 1024 * 1024 * 1024,

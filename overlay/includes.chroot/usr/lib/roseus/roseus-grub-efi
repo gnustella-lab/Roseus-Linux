@@ -1,0 +1,28 @@
+#!/bin/sh
+# Regrava o shim e o GRUB na partição EFI depois que uma atualização os troca.
+#
+# O pacote shim-signed só faz isso quando a pasta em EFI/ tem o nome em
+# GRUB_DISTRIBUTOR. Aqui ela é sempre "debian", porque o GRUB assinado procura a
+# configuração lá; sem este passo, uma correção de segurança do carregador
+# ficaria em /usr e nunca chegaria ao boot. Chamado pelo gatilho do pacote
+# roseus-settings; não faz nada em BIOS, na sessão ao vivo ou se já está em dia.
+set -e
+
+ESP=/boot/efi
+SHIM=/usr/lib/shim/shimx64.efi.signed
+GRUB=/usr/lib/grub/x86_64-efi-signed/grubx64.efi.signed
+
+[ -d /sys/firmware/efi ] || exit 0
+mountpoint -q "$ESP" || exit 0
+[ -f "$ESP/EFI/debian/shimx64.efi" ] && [ -f "$SHIM" ] && [ -f "$GRUB" ] || exit 0
+if cmp -s "$SHIM" "$ESP/EFI/debian/shimx64.efi" && cmp -s "$GRUB" "$ESP/EFI/debian/grubx64.efi"; then
+	exit 0
+fi
+
+set -- --target=x86_64-efi --efi-directory="$ESP" --bootloader-id=debian --no-nvram
+# EFI/BOOT só é nosso se for a cópia do shim que está em uso; ao lado de outro
+# sistema ele pode ser do outro.
+if cmp -s "$ESP/EFI/BOOT/BOOTX64.EFI" "$ESP/EFI/debian/shimx64.efi"; then
+	set -- "$@" --force-extra-removable
+fi
+exec grub-install "$@"

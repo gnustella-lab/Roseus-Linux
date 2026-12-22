@@ -1,0 +1,6 @@
+Section: misc
+Multi-Arch: foreign
+Description: Chaves dos repositorios da Roseus Linux
+ Chaves OpenPGP do repositorio da distro e do navegador padrao, em
+ /usr/share/keyrings. Cada fonte aponta para a sua com Signed-By, entao uma
+ chave nao vale para outro repositorio.

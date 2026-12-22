@@ -5,7 +5,7 @@ blue arrow_clockwise mintupdate mintupdate-release-upgrade system-software-updat
 blue arrow_clockwise update-notifier
 blue bluetooth preferences-system-bluetooth-inactive cs-bluetooth
 blue book accessories-dictionary accessories-thesaurus gnome-books org.gnome.Books org.gnome.Dictionary
-blue camera accessories-camera gnome-screenshot org.gnome.Screenshot
+blue camera accessories-camera
 blue code preferences-web-browser-stylesheets
 blue desktop cinnamon-preferences-desktop-display gnome-display-properties gnome-monitor
 blue desktop preferences-desktop-display

@@ -1,0 +1,20 @@
+#!/bin/sh
+# Liga o firewall da imagem: recusa conexões que chegam de fora e deixa sair
+# tudo. O ufw vinha instalado e desligado.
+#
+# Fica no hook, e não no pacote roseus-settings, de propósito: ligar um
+# firewall numa máquina já em uso derrubaria um SSH que a pessoa abriu.
+# mDNS (impressoras, .local) já é liberado pelo before.rules do próprio ufw.
+set -eu
+
+# Máquinas virtuais do libvirt pedem endereço e nomes ao host pela virbr0 e
+# saem para a internet por ela; sem isto toda VM fica sem rede.
+ufw allow in on virbr0 to any port 53 comment 'VMs: DNS'
+ufw allow in on virbr0 to any port 67 proto udp comment 'VMs: DHCP'
+ufw route allow in on virbr0 comment 'VMs: saida'
+
+sed -i 's/^ENABLED=.*/ENABLED=yes/' /etc/ufw/ufw.conf
+grep -qx 'ENABLED=yes' /etc/ufw/ufw.conf
+grep -q 'virbr0' /etc/ufw/user.rules
+systemctl enable ufw.service
+echo "firewall: ufw ligado na imagem"

@@ -1,0 +1,5 @@
+Section: x11
+Depends: cinnamon (>= 6.4)
+Description: Ilha de notificacoes da Roseus Linux
+ Applet do Cinnamon que mostra as notificacoes numa ilha no topo da tela, com
+ historico, contagem e atalhos de teclado.

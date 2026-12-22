@@ -5,7 +5,14 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 VERSION="$(cat VERSION)"
+# ROSEUS_EDICAO=essencial deixa de fora o roseus-dev (ver auto/config).
+export ROSEUS_EDICAO="${ROSEUS_EDICAO:-completa}"
 OUT="$ROOT/dist/roseus-${VERSION}-amd64.iso"
+if [ "$ROSEUS_EDICAO" = essencial ]; then
+	OUT="$ROOT/dist/roseus-${VERSION}-essencial-amd64.iso"
+	# Blocos maiores e filtro x86: a meta é um arquivo só na release (2 GiB).
+	export MKSQUASHFS_OPTIONS="-b 1M -Xbcj x86"
+fi
 
 if ! command -v lb >/dev/null 2>&1; then
 	echo "erro: live-build (lb) nao encontrado." >&2
@@ -29,9 +36,12 @@ python3 scripts/gen-assets.py
 # sempre custa milissegundos e evita um build com metapacote velho.
 ./scripts/build-metapackages.sh
 
-# Preparar os cinco pacotes antes de copiar o overlay. Reusar os produzidos
+# Tema, ilha e configuracoes: empacotados do overlay, sem compilar nada.
+./scripts/build-system-debs.sh
+
+# Preparar os sete pacotes antes de copiar o overlay. Reusar os produzidos
 # pelo CI somente se forem desta versão e mais novos que seus fontes.
-for app in welcome calculator monitor disk setup; do
+for app in welcome calculator monitor disk voltar ambiente setup; do
     release=$VERSION
     if [ "$app" = calculator ]; then release="1:$VERSION"; fi
     deb="overlay/packages.chroot/roseus-${app}_${release}_amd64.deb"

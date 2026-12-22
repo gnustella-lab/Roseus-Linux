@@ -18,6 +18,7 @@ const Main = imports.ui.main;
 const St = imports.gi.St;
 const Clutter = imports.gi.Clutter;
 const Gio = imports.gi.Gio;
+const GLib = imports.gi.GLib;
 const Pango = imports.gi.Pango;
 const Atk = imports.gi.Atk;
 const Mainloop = imports.mainloop;
@@ -28,6 +29,7 @@ const MessageTray = imports.ui.messageTray;
 const Urgency = MessageTray.Urgency;
 const NotificationDestroyedReason = MessageTray.NotificationDestroyedReason;
 const Util = imports.misc.util;
+const CinnamonDesktop = imports.gi.CinnamonDesktop;
 const Gettext = imports.gettext.domain("cinnamon-applets");
 
 const _ = (s) => Gettext.gettext(s);
@@ -38,6 +40,19 @@ const SCREEN_MARGIN = 32;       // folga em relação às bordas do monitor
 const SIDE_PADDING = 14;        // recuo lateral do ator da notificação
 const RADIUS_COLLAPSED = 10;    // raio inferior da pill
 const RADIUS_EXPANDED = 22;     // raio inferior da ilha aberta
+const MEDIA_CHARS = 28;         // título da mídia na pill, em caracteres
+const MPRIS_PREFIX = 'org.mpris.MediaPlayer2.';
+const MPRIS_PATH = '/org/mpris/MediaPlayer2';
+const MPRIS_PLAYER = 'org.mpris.MediaPlayer2.Player';
+const PK_NAME = 'org.freedesktop.PackageKit';
+const PK_TRANSACTION = 'org.freedesktop.PackageKit.Transaction';
+const PK_REMOVE = 14;
+// PkRoleEnum: instalar arquivo, instalar, remover e atualizar pacotes.
+const PK_ROLES = [10, 11, PK_REMOVE, 22];
+const PK_FLAG_SIMULATE = 1 << 2;
+// Escrito pelo unattended-upgrades a cada pacote; ele não apaga no fim.
+const AUTO_UPDATE_FILE = '/run/unattended-upgrades.progress';
+const AUTO_UPDATE_QUIET = 120;  // segundos sem escrita = terminou
 const EXPAND_TIME = 0.30;
 const COLLAPSE_TIME = 0.22;
 
@@ -77,6 +92,26 @@ class RoseusIslandApplet extends Applet.TextIconApplet {
         this._traySignalId = 0;
         this._trayRedirect = null;
 
+        // Mídia em reprodução (MPRIS): { bus, title, artist } ou null.
+        this._media = null;
+        this._mediaSignals = [];
+        this._mediaRefreshId = 0;
+        this._mediaToken = 0;
+
+        // Instalação em andamento: { percent (ou null), removing } ou null.
+        this._progress = null;
+        this._progressSignals = [];
+        this._progressPaths = [];
+        this._progressRefreshId = 0;
+        this._progressToken = 0;
+        this._autoUpdate = false;
+        this._autoMonitor = null;
+        this._autoQuietId = 0;
+
+        // Relógio opcional.
+        this._clock = null;
+        this._clockSignalId = 0;
+
         this._focusManager = null;
         this._modalPushed = false;
         this._stageCaptureId = 0;
@@ -89,6 +124,10 @@ class RoseusIslandApplet extends Applet.TextIconApplet {
         this.settings.bind("ignoreTransientNotifications", "ignoreTransientNotifications");
         this.settings.bind("expandSeconds", "expandSeconds");
         this.settings.bind("showNotificationCount", "showNotificationCount", () => this._updateList());
+        this.settings.bind("showMedia", "showMedia", () => this._applyMedia());
+        this.settings.bind("showProgress", "showProgress", () => this._applyProgress());
+        this.settings.bind("showClock", "showClock", () => this._applyClock());
+        this._clockFormatId = this._interfaceSettings.connect('changed::clock-use-24h', () => this._applyClock());
         this.settings.bind("keyOpen", "keyOpen", () => this._setKeybindings());
         this.settings.bind("keyFocus", "keyFocus", () => this._setKeybindings());
         this.settings.bind("keyClear", "keyClear", () => this._setKeybindings());
@@ -114,10 +153,14 @@ class RoseusIslandApplet extends Applet.TextIconApplet {
 
         this._applySuppression();
         this._setKeybindings();
+        this._applyMedia();
+        this._applyProgress();
+        this._applyClock();
 
         this.actor.add_style_class_name('roseus-island-pill');
+        this.actor.connect('scroll-event', (actor, event) => this._onPillScroll(event));
         this.set_applet_icon_symbolic_name('empty-notif');
-        this.set_applet_label('');
+        this._setPillLabel('');
         this.set_applet_tooltip(_("Notificações"));
     }
 
@@ -326,7 +369,9 @@ class RoseusIslandApplet extends Applet.TextIconApplet {
 
     _computeWidth() {
         let monitor = this._monitor();
-        return Math.max(220, Math.min(MAX_WIDTH, monitor.width - SCREEN_MARGIN));
+        // Em telas pequenas a largura cheia cobriria as abas do navegador.
+        let limit = Math.max(320, Math.round(monitor.width * 0.34));
+        return Math.max(220, Math.min(MAX_WIDTH, limit, monitor.width - SCREEN_MARGIN));
     }
 
     _targetGeometry(width) {
@@ -1336,6 +1381,15 @@ class RoseusIslandApplet extends Applet.TextIconApplet {
         return ngettext("%d notificação", "%d notificações", count).format(count);
     }
 
+    // A pill tem largura mínima, e o ator encosta os filhos à esquerda. Sem
+    // texto, o ícone ocupa a folga toda e fica no centro.
+    _setPillLabel(text) {
+        this.set_applet_label(text);
+        this.actor.child_set(this._applet_icon_box, {
+            expand: text === '', x_fill: false, x_align: St.Align.MIDDLE
+        });
+    }
+
     _updateList() {
         if (this._destroyed) return;
 
@@ -1344,17 +1398,295 @@ class RoseusIslandApplet extends Applet.TextIconApplet {
         this.actor.show();
         this._updateIcon();
 
-        if (this.showNotificationCount && count > 0)
-            this.set_applet_label(String(count));
-        else
-            this.set_applet_label('');
-        this.set_applet_tooltip(_("Notificações"));
+        let parts = [];
+        if (this._clock) parts.push(this._clock.get_clock().trim());
+        if (this.showNotificationCount && count > 0) parts.push(String(count));
+        if (this._progress || this._autoUpdate) parts.push(this._progressText());
+        if (this._media) parts.push((this._media.playing ? '♪ ' : '⏸ ') + this._ellipsize(this._media.title, MEDIA_CHARS));
+        this._setPillLabel(parts.join('   '));
+        let tips = [];
+        if (this._progress || this._autoUpdate) tips.push(this._progressTooltip());
+        if (this._media) tips.push(this._mediaTooltip());
+        this.set_applet_tooltip(tips.join('\n') || _("Notificações"));
 
         if (this.menu_label) this.menu_label.label.set_text(this._countText(count));
         if (this.clear_action) this.clear_action.actor.visible = count > 0;
         if (this._notificationbin) this._notificationbin.queue_relayout();
 
         this._updateNav();
+    }
+
+    // -------------------------------------------------------------- mídia
+    //
+    // A pill mostra o que está tocando. Clique do meio pausa; a roda do mouse
+    // troca de faixa. Tudo assíncrono: um player travado não trava o painel.
+
+    _applyMedia() {
+        this._stopMedia();
+        if (this.showMedia) {
+            let bus = Gio.DBus.session;
+            let changed = () => this._queueMediaRefresh();
+            this._mediaSignals = [
+                bus.signal_subscribe(null, 'org.freedesktop.DBus.Properties', 'PropertiesChanged',
+                    MPRIS_PATH, MPRIS_PLAYER, Gio.DBusSignalFlags.NONE, changed),
+                bus.signal_subscribe('org.freedesktop.DBus', 'org.freedesktop.DBus',
+                    'NameOwnerChanged', '/org/freedesktop/DBus', 'org.mpris.MediaPlayer2',
+                    Gio.DBusSignalFlags.MATCH_ARG0_NAMESPACE, changed)
+            ];
+            this._queueMediaRefresh();
+        }
+        this._updateList();
+    }
+
+    _stopMedia() {
+        for (let id of this._mediaSignals) Gio.DBus.session.signal_unsubscribe(id);
+        this._mediaSignals = [];
+        if (this._mediaRefreshId) Mainloop.source_remove(this._mediaRefreshId);
+        this._mediaRefreshId = 0;
+        this._mediaToken++;
+        this._media = null;
+    }
+
+    _queueMediaRefresh() {
+        if (this._mediaRefreshId || this._destroyed) return;
+        this._mediaRefreshId = Mainloop.timeout_add(250, () => {
+            this._mediaRefreshId = 0;
+            this._refreshMedia();
+            return false;
+        });
+    }
+
+    _busCall(name, path, iface, method, args, onReply) {
+        Gio.DBus.session.call(name, path, iface, method, args, null,
+            Gio.DBusCallFlags.NO_AUTO_START, 2000, null, (bus, result) => {
+                let reply = null;
+                try {
+                    reply = bus.call_finish(result);
+                } catch (e) {
+                    // Player fechado no meio da consulta: vale como "nada".
+                }
+                if (onReply) onReply(reply);
+            });
+    }
+
+    _refreshMedia() {
+        let token = ++this._mediaToken;
+        this._busCall('org.freedesktop.DBus', '/org/freedesktop/DBus', 'org.freedesktop.DBus',
+            'ListNames', null, (reply) => {
+                if (this._destroyed || token !== this._mediaToken) return;
+                let names = reply ? reply.deep_unpack()[0] : [];
+                let players = names.filter((name) => name.startsWith(MPRIS_PREFIX)).sort();
+                let left = players.length;
+                let found = [];
+                if (left === 0) this._setMedia(null);
+                players.forEach((bus) => {
+                    this._busCall(bus, MPRIS_PATH, 'org.freedesktop.DBus.Properties', 'GetAll',
+                        new GLib.Variant('(s)', [MPRIS_PLAYER]), (props) => {
+                            if (this._destroyed || token !== this._mediaToken) return;
+                            let media = props ? this._parseMedia(bus, props) : null;
+                            if (media) found.push(media);
+                            if (--left === 0) this._setMedia(this._chooseMedia(found));
+                        });
+                });
+            });
+    }
+
+    _parseMedia(bus, reply) {
+        let props = reply.deep_unpack()[0];
+        let read = (value) => (value && value.deep_unpack) ? value.deep_unpack() : value;
+        let status = read(props['PlaybackStatus']);
+        if (status !== 'Playing' && status !== 'Paused') return null;
+        let metadata = read(props['Metadata']) || {};
+        let title = read(metadata['xesam:title']);
+        if (typeof title !== 'string' || !title.trim()) return null;
+        let artist = read(metadata['xesam:artist']);
+        return {
+            bus: bus,
+            playing: status === 'Playing',
+            title: title.trim(),
+            artist: Array.isArray(artist) ? artist.join(', ') : ''
+        };
+    }
+
+    // Quem está tocando; senão, o que tocava e foi pausado, para que o mesmo
+    // clique retome. Um player que já abriu pausado não aparece.
+    _chooseMedia(found) {
+        let playing = found.find((media) => media.playing);
+        if (playing) return playing;
+        return found.find((media) => this._media && media.bus === this._media.bus) || null;
+    }
+
+    _setMedia(media) {
+        this._media = media;
+        this._updateList();
+    }
+
+    _mediaTooltip() {
+        let text = this._media.title;
+        if (this._media.artist) text += ' — ' + this._media.artist;
+        return text + '\n' + _("Clique do meio pausa; a roda do mouse troca de faixa");
+    }
+
+    _mediaCommand(method) {
+        if (!this._media) return;
+        this._busCall(this._media.bus, MPRIS_PATH, MPRIS_PLAYER, method, null, null);
+    }
+
+    on_applet_middle_clicked(event) {
+        this._mediaCommand('PlayPause');
+    }
+
+    _onPillScroll(event) {
+        if (!this._media) return Clutter.EVENT_PROPAGATE;
+        let direction = event.get_scroll_direction();
+        if (direction === Clutter.ScrollDirection.UP) this._mediaCommand('Previous');
+        else if (direction === Clutter.ScrollDirection.DOWN) this._mediaCommand('Next');
+        return Clutter.EVENT_STOP;
+    }
+
+    // ----------------------------------------------------------- andamento
+    //
+    // Loja de aplicativos: transações do PackageKit, com porcentagem.
+    // Atualizações automáticas: o arquivo do unattended-upgrades. Ele instala
+    // em lotes e a porcentagem recomeça em cada um, então ela não é mostrada.
+
+    _applyProgress() {
+        this._stopProgress();
+        if (this.showProgress) {
+            let bus = Gio.DBus.system;
+            this._progressSignals = [
+                bus.signal_subscribe(PK_NAME, PK_NAME, 'TransactionListChanged', null, null,
+                    Gio.DBusSignalFlags.NONE, (conn, sender, path, iface, signal, args) => {
+                        this._progressPaths = args.deep_unpack()[0];
+                        this._queueProgressRefresh();
+                    }),
+                bus.signal_subscribe(PK_NAME, 'org.freedesktop.DBus.Properties', 'PropertiesChanged',
+                    null, PK_TRANSACTION, Gio.DBusSignalFlags.NONE, () => this._queueProgressRefresh())
+            ];
+            try {
+                this._autoMonitor = Gio.File.new_for_path(AUTO_UPDATE_FILE)
+                    .monitor_file(Gio.FileMonitorFlags.NONE, null);
+                this._autoMonitor.connect('changed', (monitor, file, other, event) => {
+                    if (event !== Gio.FileMonitorEvent.DELETED) this._onAutoUpdate();
+                });
+            } catch (e) {
+                global.logWarning('roseus-island: sem aviso das atualizações automáticas: ' + e);
+            }
+        }
+        this._updateList();
+    }
+
+    _stopProgress() {
+        for (let id of this._progressSignals) Gio.DBus.system.signal_unsubscribe(id);
+        this._progressSignals = [];
+        this._progressPaths = [];
+        if (this._progressRefreshId) Mainloop.source_remove(this._progressRefreshId);
+        this._progressRefreshId = 0;
+        this._progressToken++;
+        this._progress = null;
+        if (this._autoMonitor) this._autoMonitor.cancel();
+        this._autoMonitor = null;
+        if (this._autoQuietId) Mainloop.source_remove(this._autoQuietId);
+        this._autoQuietId = 0;
+        this._autoUpdate = false;
+    }
+
+    _onAutoUpdate() {
+        if (this._destroyed) return;
+        if (this._autoQuietId) Mainloop.source_remove(this._autoQuietId);
+        this._autoQuietId = Mainloop.timeout_add_seconds(AUTO_UPDATE_QUIET, () => {
+            this._autoQuietId = 0;
+            this._autoUpdate = false;
+            this._updateList();
+            return false;
+        });
+        if (this._autoUpdate) return;
+        this._autoUpdate = true;
+        this._updateList();
+    }
+
+    _queueProgressRefresh() {
+        if (this._progressRefreshId || this._destroyed) return;
+        this._progressRefreshId = Mainloop.timeout_add(500, () => {
+            this._progressRefreshId = 0;
+            this._refreshProgress();
+            return false;
+        });
+    }
+
+    _refreshProgress() {
+        let token = ++this._progressToken;
+        let left = this._progressPaths.length;
+        let found = null;
+        if (left === 0) this._setProgress(null);
+        for (let path of this._progressPaths) {
+            Gio.DBus.system.call(PK_NAME, path, 'org.freedesktop.DBus.Properties', 'GetAll',
+                new GLib.Variant('(s)', [PK_TRANSACTION]), null,
+                Gio.DBusCallFlags.NO_AUTO_START, 2000, null, (bus, result) => {
+                    let reply = null;
+                    try {
+                        reply = bus.call_finish(result);
+                    } catch (e) {
+                        // Transação encerrada no meio da consulta.
+                    }
+                    if (this._destroyed || token !== this._progressToken) return;
+                    if (reply) found = this._parseProgress(reply) || found;
+                    if (--left === 0) this._setProgress(found);
+                });
+        }
+    }
+
+    _parseProgress(reply) {
+        let props = reply.deep_unpack()[0];
+        let read = (name) => props[name] ? Number(props[name].deep_unpack()) : 0;
+        let role = read('Role');
+        if (!PK_ROLES.includes(role) || (read('TransactionFlags') & PK_FLAG_SIMULATE)) return null;
+        let percent = read('Percentage');
+        // O PackageKit usa 101 para "não sei".
+        return { percent: percent <= 100 ? percent : null, removing: role === PK_REMOVE };
+    }
+
+    _setProgress(progress) {
+        let old = this._progress;
+        if (old === progress || (old && progress && old.percent === progress.percent &&
+            old.removing === progress.removing)) return;
+        this._progress = progress;
+        this._updateList();
+    }
+
+    _progressText() {
+        let percent = this._progress ? this._progress.percent : null;
+        if (percent !== null) return '⟳ ' + percent + '%';
+        return '⟳ ' + (this._progress ? _("Instalando") : _("Atualizando"));
+    }
+
+    _progressTooltip() {
+        if (!this._progress) return _("Atualizações automáticas em andamento");
+        return this._progress.removing ? _("Removendo aplicativos") : _("Instalando aplicativos ou atualizações");
+    }
+
+    // ------------------------------------------------------------- relógio
+
+    _applyClock() {
+        this._stopClock();
+        if (this.showClock) {
+            this._clock = new CinnamonDesktop.WallClock();
+            this._clock.set_format_string(
+                this._interfaceSettings.get_boolean('clock-use-24h') ? '%H:%M' : '%l:%M %p');
+            this._clockSignalId = this._clock.connect('notify::clock', () => this._updateList());
+        }
+        this._updateList();
+    }
+
+    _stopClock() {
+        if (this._clockSignalId) this._clock.disconnect(this._clockSignalId);
+        this._clockSignalId = 0;
+        this._clock = null;
+    }
+
+    _ellipsize(text, limit) {
+        let chars = Array.from(text);
+        return chars.length > limit ? chars.slice(0, limit - 1).join('') + '…' : text;
     }
 
     _updateIcon() {
@@ -1464,6 +1796,10 @@ class RoseusIslandApplet extends Applet.TextIconApplet {
 
         this._releaseIslandModal();
         this._stopTimer();
+        this._stopMedia();
+        this._stopProgress();
+        this._stopClock();
+        this._interfaceSettings.disconnect(this._clockFormatId);
         this._stopGeometryTween();
         this._restoreTrayRedirect();
 

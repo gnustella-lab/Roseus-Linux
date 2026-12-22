@@ -1515,10 +1515,8 @@ StScrollBar StButton#hhandle {
    a pill ocupa os 27 sem margem vertical. A largura minima de 64px e a mesma
    do fallback _pillRect do applet: o sino vazio (47) e os contadores de 1 a 3
    digitos (61/63/64) passam a medir 64, entao a pill e a ilha nao pulam mais.
-   O sino do painel tem 27px (icone do applet); com 17px a esquerda e 4px a
-   direita sobra 1px de borda de cada lado e o sino fica no centro (o ator nao
-   distribui folga no eixo horizontal). O contador ocupa a margem da direita,
-   com gap de 5px. Borda, raio e sombra sao os mesmos da ilha expandida. */
+   Sem texto, o applet centraliza o sino (_setPillLabel); com texto, ele fica a
+   5px do sino. Borda, raio e sombra sao os mesmos da ilha expandida. */
 /* No St, height/min-height sao a caixa de conteudo: com a borda inferior de
    1px, 26px de conteudo dao os 27px do painel. */
 .panel-top .panelCenter .roseus-island-pill {

@@ -364,6 +364,10 @@ fn run_after_mount(
         ));
     }
 
+    emitter
+        .with_log(|log| initramfs::apply_resume(target, plan, mounted, log))
+        .map_err(|err| step_error("configure", "Falha ao configurar a hibernação.", err))?;
+
     emitter.step(
         "configure",
         80,

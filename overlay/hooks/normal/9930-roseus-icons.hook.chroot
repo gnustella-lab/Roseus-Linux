@@ -16,21 +16,6 @@ new = old.replace('Icon=@app_id@', 'Icon=org.roseus.Calculator')
 if new != old:
     calculator.write_text(new)
 
-# Em X-Cinnamon só kdesystemsettings aparece; systemsettings é exclusivo
-# do KDE. Preservar OnlyShowIn/NotShowIn e as ações secundárias do KDE.
-overrides = {
-    'kdesystemsettings.desktop': 'kdesystemsettings',
-    'qt6ct.desktop': 'qt6ct',
-    'cinnamon-menu-applications.directory': 'roseus-menu-applications',
-    'cinnamon-look-and-feel.directory': 'roseus-look-and-feel',
-    'cinnamon-settings.directory': 'roseus-preferences',
-    'cinnamon-settings-system.directory': 'roseus-administration',
-    'cinnamon-system.directory': 'roseus-system',
-    'cinnamon-internet-and-network.directory': 'roseus-connections',
-    'cinnamon-personal.directory': 'roseus-personal',
-    'cinnamon-utility-accessibility.directory': 'roseus-accessibility',
-    'cinnamon-c.directory': 'roseus-control-center',
-}
 missing = []
 seen = {}
 count = 0
@@ -40,10 +25,6 @@ for folder, pattern in [('applications', '*.desktop'), ('desktop-directories', '
         desktop.optionxform = str
         desktop.read_string(file.read_text())
         entry = desktop['Desktop Entry']
-        if file.name in overrides:
-            entry['Icon'] = overrides[file.name]
-            with file.open('w') as stream:
-                desktop.write(stream, space_around_delimiters=False)
         if any(entry.getboolean(flag, fallback=False) for flag in ('NoDisplay', 'Hidden')):
             continue
         name = entry.get('Icon', '')

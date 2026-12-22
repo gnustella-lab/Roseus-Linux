@@ -1,6 +1,6 @@
 # roseus-welcome
 
-Aplicativo de boas-vindas da **Roseus Linux 0.7.1** (edição Centifolia).
+Aplicativo de boas-vindas da **Roseus Linux 0.8.0** (edição Centifolia).
 GTK4 + libadwaita, escrito em Rust, com navegação responsiva e dados reais do
 sistema. Nenhuma tela é mockup.
 

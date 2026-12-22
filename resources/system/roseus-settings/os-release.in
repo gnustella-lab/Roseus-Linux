@@ -1,0 +1,11 @@
+PRETTY_NAME="Roseus Linux @VERSION@ (@CODENAME@)"
+NAME="Roseus Linux"
+VERSION_ID="@VERSION@"
+VERSION="@VERSION@ (@CODENAME@)"
+VERSION_CODENAME="@CODENAME@"
+ID=roseus
+ID_LIKE=debian
+LOGO=roseus-logo
+HOME_URL="https://roseus.stella404.tech/"
+SUPPORT_URL="https://github.com/gnustella-lab/Roseus-Linux/issues"
+BUG_REPORT_URL="https://github.com/gnustella-lab/Roseus-Linux/issues"

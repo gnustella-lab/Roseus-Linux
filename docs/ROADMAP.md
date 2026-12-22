@@ -1,5 +1,26 @@
 # Roadmap
 
+## 0.8.0 — Centifolia (uso diário)
+
+- [x] Pontos de volta em btrfs, com janela, terminal e menu do GRUB (`roseus-voltar`)
+- [x] btrfs como padrão; Docker e máquinas virtuais em subvolumes próprios
+- [x] Instalar ao lado de Windows ou outro Linux (UEFI/GPT)
+- [x] Hibernação e swap cifrada
+- [x] Tema, ilha e ajustes em pacotes atualizáveis
+- [x] Atualizações automáticas de segurança, firewall ligado, chaves restritas
+- [x] Assistente do driver NVIDIA, com registro da chave no Secure Boot
+- [x] Kernel do backports como opção, com volta ao padrão
+- [x] Aviso na ilha de reinício pendente
+- [x] Contêiner isolado por projeto (`roseus-ambiente`)
+- [x] ISO instalada em VM a cada build no CI: BIOS, UEFI, disco cifrado, Secure Boot e Windows ao lado
+- [x] Sistema instalado inicia com Secure Boot ligado (medido em VM)
+- [ ] Validar em hardware real: Secure Boot, suspensão, hibernação, NVIDIA, Bluetooth, digital
+- [ ] Gestos do touchpad: o Cinnamon depende do `touchegg`, ausente do trixie
+- [x] Edição essencial da ISO num arquivo só (2,05 GB; a completa segue em partes)
+- [x] Carregador na partição EFI acompanha as atualizações do shim e do GRUB
+- [ ] Certificado digital A3: falta um token para testar
+- [x] Tema claro (aplicativos; painel, ilha e apps Qt seguem escuros)
+
 ## 0.7.1 — Centifolia (correção do instalador)
 
 Correção de armazenamento sobre a 0.7.0, com a versão alinhada em todo o
@@ -278,5 +299,5 @@ A afirmação de que "o ISO nunca foi bootado" valia até a 0.3.0 e caiu:
 
 O que segue aberto é o que uma VM não prova: instalação e primeiro boot em
 hardware real (Intel, AMD, NVIDIA, Wi-Fi, suspensão, Secure Boot) e a matriz
-de QA completa do instalador (`docs/setup/QA.md`). O boot-test ainda não roda
-no CI.
+de QA completa do instalador (`docs/setup/QA.md`). Desde a 0.8.0, o workflow
+`instalacao` instala e inicia cada ISO em cinco VMs no CI.

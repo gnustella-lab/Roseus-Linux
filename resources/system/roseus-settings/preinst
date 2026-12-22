@@ -1,0 +1,23 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = install ] || [ "$1" = upgrade ]; then
+	# O base-files regrava /usr/lib/os-release a cada versão pontual do Debian.
+	# Com o desvio, a cópia dele vai para .debian e a da Roseus fica.
+	dpkg-divert --package roseus-settings --add --rename \
+		--divert /usr/lib/os-release.debian /usr/lib/os-release
+fi
+
+if [ "$1" = install ]; then
+	# Imagens antigas copiavam estes arquivos sem pacote dono. Se o conteúdo é
+	# um que a distro já publicou, a pessoa não editou: sai sem perguntar.
+	while read -r soma arquivo; do
+		[ -n "$arquivo" ] && [ -f "/$arquivo" ] || continue
+		if [ "$(md5sum <"/$arquivo" | cut -d' ' -f1)" = "$soma" ]; then
+			rm -f "/$arquivo"
+		fi
+	done <<'EOF'
+@LEGACY@
+EOF
+fi
+exit 0

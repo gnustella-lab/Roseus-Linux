@@ -18,12 +18,13 @@
 //!
 //! Redimensionamento (modo Alongside):
 //! - Sem alongside_resize, resize_existing_partition apenas retorna Ok(()).
-//! - Com alongside_resize, apenas partições ext4 desmontadas são suportadas.
+//! - Com alongside_resize, apenas partições ext4 e NTFS desmontadas são
+//!   suportadas.
 //!   A geometria é lida com "sfdisk -J" (sem alterar nada), o tipo com
 //!   "blkid" e a partição montada é recusada lendo /proc/mounts. Só depois
 //!   disso o sistema de arquivos é reduzido (e2fsck -f -y e
-//!   resize2fs <part> <alvo>K) e a tabela é encolhida com
-//!   "parted -s <disco> unit s resizepart <N> <fim>s".
+//!   resize2fs <part> <alvo>K, ou ntfsresize) e a tabela é encolhida com
+//!   "sfdisk -N <N>".
 //! - Qualquer outro sistema de arquivos (btrfs, xfs, f2fs, vfat, swap, LUKS),
 //!   partição montada, geometria inválida ou tamanho que não seja menor que o
 //!   atual retorna erro claro antes de tocar no disco. Se o e2fsck falhar,
@@ -244,14 +245,14 @@ pub fn resize_existing_partition(plan: &InstallPlan) -> Result<(), String> {
             )
         })?;
     let fstype = fstype.trim();
-    if fstype != "ext4" {
+    if !matches!(fstype, "ext4" | "ntfs") {
         let found = if fstype.is_empty() {
             "desconhecido"
         } else {
             fstype
         };
         return Err(format!(
-            "redimensionamento automático suportado apenas para ext4 (partição {partition} contém '{found}')"
+            "redimensionamento automático suportado apenas para ext4 e NTFS (partição {partition} contém '{found}')"
         ));
     }
 
@@ -282,14 +283,14 @@ pub fn resize_existing_partition(plan: &InstallPlan) -> Result<(), String> {
     if fs_kib == 0 {
         return Err("novo tamanho do sistema de arquivos é 0 KiB".to_string());
     }
-    let end_sector = part
-        .start_sector
-        .checked_add(target_sectors - 1)
-        .ok_or_else(|| "fim da partição excedeu o limite numérico".to_string())?;
-
     // Garante que todas as ferramentas necessárias existem antes de alterar
     // qualquer coisa no disco.
-    for tool in ["e2fsck", "resize2fs", "parted", "partprobe", "udevadm"] {
+    let fs_tools: &[&str] = if fstype == "ntfs" {
+        &["ntfsresize"]
+    } else {
+        &["e2fsck", "resize2fs"]
+    };
+    for tool in fs_tools.iter().chain(&["sfdisk", "partprobe", "udevadm"]) {
         if !exec::which(tool) {
             return Err(format!(
                 "ferramenta necessária ausente para redimensionar {partition}: {tool}"
@@ -298,44 +299,32 @@ pub fn resize_existing_partition(plan: &InstallPlan) -> Result<(), String> {
     }
 
     // A partir daqui há alterações. Ordem segura: primeiro o sistema de
-    // arquivos, depois a tabela de partições. Se o e2fsck falhar, nada muda;
-    // se o resize2fs falhar, nada muda; se o parted falhar, o sistema de
-    // arquivos reduzido continua íntegro dentro de uma partição maior.
-    // O alvo do resize2fs é arredondado para baixo ao limite de setor e
-    // convertido para KiB ("<n>K"), garantindo que o FS caiba na partição.
-    exec::run_accepting_codes("e2fsck", &["-f", "-y", partition.as_str()], &[1]).map_err(|e| {
-        format!(
-            "e2fsck falhou em {partition}; nenhuma alteração de tamanho foi feita: {e}"
-        )
-    })?;
+    // arquivos, depois a tabela de partições. Se a verificação falhar, nada
+    // muda; se o sfdisk falhar, o sistema de arquivos reduzido continua íntegro
+    // dentro de uma partição maior.
+    if fstype == "ntfs" {
+        shrink_ntfs(&partition, target_bytes)?;
+    } else {
+        // O alvo do resize2fs é arredondado para baixo em KiB ("<n>K"),
+        // garantindo que o sistema de arquivos caiba na partição.
+        exec::run_accepting_codes("e2fsck", &["-f", "-y", partition.as_str()], &[1]).map_err(
+            |e| format!("e2fsck falhou em {partition}; nenhuma alteração de tamanho foi feita: {e}"),
+        )?;
+        let target_arg = format!("{fs_kib}K");
+        exec::run("resize2fs", &[partition.as_str(), target_arg.as_str()], None)
+            .map_err(|e| format!("resize2fs falhou em {partition}: {e}"))?;
+    }
 
-    let target_arg = format!("{fs_kib}K");
-    exec::run(
-        "resize2fs",
-        &[partition.as_str(), target_arg.as_str()],
-        None,
-    )
-        .map_err(|e| format!("resize2fs falhou em {partition}: {e}"))?;
-
+    // sfdisk e não parted: em modo script o parted recusa encolher partição.
+    // Com -N e o início omitido, só o tamanho muda; tipo, nome e UUID ficam.
     let number_arg = part.number.to_string();
-    let end_arg = format!("{end_sector}s");
     exec::run(
-        "parted",
-        &[
-            "-s",
-            disk.as_str(),
-            "unit",
-            "s",
-            "resizepart",
-            number_arg.as_str(),
-            end_arg.as_str(),
-        ],
-        None,
+        "sfdisk",
+        &["--no-reread", "--no-tell-kernel", "-N", number_arg.as_str(), disk.as_str()],
+        Some(&format!(",{target_sectors}\n")),
     )
     .map_err(|e| {
-        format!(
-            "parted falhou ao reduzir a partição {number_arg} de {disk} após resize2fs: {e}"
-        )
+        format!("sfdisk falhou ao reduzir a partição {number_arg} de {disk}: {e}")
     })?;
 
     let table = read_disk_table(disk.as_str())?;
@@ -345,6 +334,51 @@ pub fn resize_existing_partition(plan: &InstallPlan) -> Result<(), String> {
         &expected,
         &format!("a partição {number_arg} de {disk} foi reduzida na tabela em disco"),
     )
+}
+
+/// Reduz um NTFS. O `ntfsresize` recusa sozinho um volume sujo ou com o
+/// Windows hibernado (Inicialização Rápida); o ensaio com `--no-action` faz a
+/// recusa acontecer antes de qualquer escrita.
+fn shrink_ntfs(partition: &str, target_bytes: u64) -> Result<(), String> {
+    let size = target_bytes.to_string();
+    exec::run(
+        "ntfsresize",
+        &["--no-action", "--no-progress-bar", "--size", &size, partition],
+        Some("y\n"),
+    )
+    .map_err(|e| {
+        format!(
+            "o Windows em {partition} não pode ser reduzido agora e nada foi alterado. \
+             No Windows, desative a Inicialização Rápida, rode o chkdsk e desligue por \
+             completo antes de tentar de novo: {e}"
+        )
+    })?;
+    exec::run(
+        "ntfsresize",
+        &["--no-progress-bar", "--size", &size, partition],
+        Some("y\n"),
+    )
+    .map(|_| ())
+    .map_err(|e| format!("ntfsresize falhou em {partition}: {e}"))
+}
+
+/// Menor raiz aceita ao lado de outro sistema.
+const MIN_ALONGSIDE_ROOT_MIB: u64 = 20 * 1024;
+
+/// Confere se existe um único trecho livre que comporte as partições novas.
+///
+/// O total livre não basta: espalhado em pedaços, a raiz cairia num resto de
+/// poucos MiB e a cópia do sistema falharia no meio.
+pub fn ensure_contiguous_space(disk: &str, parts: &[PartitionPlan]) -> Result<(), String> {
+    let gap_mib = read_disk_table(disk)?.largest_gap_bytes() / MIB;
+    let needed: u64 =
+        parts.iter().filter_map(|part| part.size_mib).sum::<u64>() + MIN_ALONGSIDE_ROOT_MIB;
+    if gap_mib < needed {
+        return Err(format!(
+            "o maior espaço livre contínuo de {disk} tem {gap_mib} MiB; são necessários {needed} MiB"
+        ));
+    }
+    Ok(())
 }
 
 fn validate_device_path(path: &str) -> Result<(), String> {
@@ -1415,6 +1449,27 @@ struct DiskTable {
 }
 
 impl DiskTable {
+    /// Maior trecho contínuo sem partição, em bytes.
+    fn largest_gap_bytes(&self) -> u64 {
+        let (Some(first), Some(last)) = (self.first_lba, self.last_lba) else {
+            return 0;
+        };
+        let mut used: Vec<(u64, u64)> = self
+            .partitions
+            .iter()
+            .map(|part| (part.start_sector, part.start_sector + part.size_sectors))
+            .collect();
+        used.sort_unstable();
+        let mut cursor = first;
+        let mut largest = 0;
+        for (start, end) in used {
+            largest = largest.max(start.saturating_sub(cursor));
+            cursor = cursor.max(end);
+        }
+        largest = largest.max((last + 1).saturating_sub(cursor));
+        largest.saturating_mul(self.sector_size)
+    }
+
     fn max_partition_number(&self) -> u32 {
         self.partitions.iter().map(|p| p.number).max().unwrap_or(0)
     }
@@ -2214,6 +2269,14 @@ mod tests {
         assert_eq!(extents[0].size_bytes, 204_800 * 512);
         assert_eq!(extents[1].number, 2);
         assert_eq!(extents[1].start_bytes, 206_848 * 512);
+        // Um buraco no meio e outro no fim: vale o maior trecho, não a soma.
+        let gaps = parse_sfdisk_table(
+            r#"{"partitiontable":{"sectorsize":512,"firstlba":100,"lastlba":999,"partitions":[
+            {"node":"/dev/sda1","start":100,"size":100},{"node":"/dev/sda2","start":500,"size":300}]}}"#,
+        )
+        .unwrap();
+        assert_eq!(gaps.largest_gap_bytes(), 300 * 512);
+
         assert!(validate_created_indices(&table, 1, 2, true).is_ok());
         assert!(validate_created_indices(&table, 1, 2, false).is_ok());
         assert!(validate_created_indices(&table, 1, 3, true).is_err());

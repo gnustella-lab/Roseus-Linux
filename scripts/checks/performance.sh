@@ -88,7 +88,7 @@ else
 fi
 if sh -n auto/config 2>/dev/null; then ok "auto/config (sintaxe sh)"; else erro "auto/config (sintaxe sh invalida)"; fi
 
-for cargo in resources/welcome/Cargo.toml resources/calculator/Cargo.toml resources/monitor/Cargo.toml resources/disk/Cargo.toml resources/setup/Cargo.toml; do
+for cargo in resources/welcome/Cargo.toml resources/calculator/Cargo.toml resources/monitor/Cargo.toml resources/disk/Cargo.toml resources/voltar/Cargo.toml resources/ambiente/Cargo.toml resources/setup/Cargo.toml; do
 	if grep -q '^\[profile.release\]' "$cargo"; then
 		ok "$cargo: [profile.release]"
 	else

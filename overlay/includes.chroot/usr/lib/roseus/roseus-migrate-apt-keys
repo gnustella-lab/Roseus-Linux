@@ -1,0 +1,27 @@
+#!/bin/sh
+# Restringe cada chave de repositório de terceiros ao próprio repositório.
+#
+# O live-build instala as chaves em /etc/apt/trusted.gpg.d, onde o APT as aceita
+# para QUALQUER fonte: quem controlasse o repositório do navegador poderia
+# assinar um pacote do Debian. O roseus-settings traz as mesmas chaves em
+# /usr/share/keyrings; aqui as fontes passam a apontar para lá e a cópia global
+# sai. Só toca nas linhas que ainda usam o caminho antigo. Idempotente.
+set -eu
+
+for nome in roseus helium; do
+	antiga="/etc/apt/trusted.gpg.d/$nome.key.asc"
+	nova="/usr/share/keyrings/$nome-archive-keyring.asc"
+	[ -s "$nova" ] || continue
+	for fonte in /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
+		[ -f "$fonte" ] || continue
+		if grep -qF "$antiga" "$fonte"; then
+			sed -i "s|$antiga|$nova|g" "$fonte"
+			echo "roseus: $fonte agora usa $nova"
+		fi
+	done
+	# Só remove a chave global quando nenhuma fonte depende dela.
+	if [ -f "$antiga" ] && grep -rqsF "$nova" /etc/apt/sources.list.d &&
+		! grep -rqsF "$antiga" /etc/apt/sources.list /etc/apt/sources.list.d; then
+		rm -f "$antiga"
+	fi
+done

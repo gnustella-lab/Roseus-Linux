@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Roseus Voltar
+GenericName=Restore Points
+GenericName[pt_BR]=Pontos de volta
+Comment=Undo a system update
+Comment[pt_BR]=Desfaça uma atualização do sistema
+Exec=roseus-voltar-gui
+Icon=org.roseus.Voltar
+Terminal=false
+Categories=System;Settings;
+Keywords=roseus;restore;snapshot;rollback;undo;
+Keywords[pt_BR]=roseus;voltar;restaurar;desfazer;ponto;snapshot;atualização;
+StartupNotify=true

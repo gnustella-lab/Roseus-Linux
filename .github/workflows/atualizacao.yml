@@ -1,0 +1,158 @@
+name: atualizacao
+
+# Prova, antes da tag, o que a tag faz com quem ja usa a distro: atualiza a
+# ultima ISO publicada com os .deb deste commit e ensaia a publicacao do
+# repositorio APT com uma chave descartavel. Nao publica nada.
+
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - VERSION
+      - resources/system/**
+      - resources/metapackages/**
+      - scripts/qa-atualizacao.sh
+      - scripts/repo-publish.sh
+      - apt/**
+      - .github/workflows/atualizacao.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atualizacao-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  REPO: ${{ github.repository }}
+  REF: ${{ github.sha }}
+
+jobs:
+  pacotes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    container:
+      image: debian:trixie-slim
+    steps:
+      - name: Dependencias e checkout
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates cargo rustc \
+            build-essential pkg-config libgtk-4-dev libadwaita-1-dev libgtksourceview-5-dev \
+            librsvg2-bin python3 python3-pil python3-yaml rsync file
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git init -q --object-format=sha256 "$GITHUB_WORKSPACE"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          git fetch -q --no-tags --depth=1 origin "+${REF}:refs/heads/build"
+          git checkout -q build
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            resources/welcome/target
+            resources/monitor/target
+            resources/disk/target
+            resources/voltar/target
+            resources/ambiente/target
+            resources/calculator/target
+            resources/setup/target
+          key: cargo-apps-${{ runner.os }}-${{ hashFiles('resources/welcome/Cargo.lock', 'resources/monitor/Cargo.lock', 'resources/disk/Cargo.lock', 'resources/voltar/Cargo.lock') }}
+          restore-keys: |
+            cargo-apps-${{ runner.os }}-
+      - name: Gerar os .deb
+        run: |
+          set -eu
+          for app in welcome monitor voltar ambiente disk; do "./scripts/build-${app}-deb.sh"; done
+          ./scripts/build-system-debs.sh
+          ./scripts/build-metapackages.sh
+          cd overlay/packages.chroot
+          tar -cvf /tmp/roseus-debs.tar -- *.deb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: debs
+          path: /tmp/roseus-debs.tar
+          if-no-files-found: error
+          retention-days: 3
+
+  atualizar:
+    needs: pacotes
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Preparar o runner
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends squashfs-tools xorriso apt-utils
+          git init -q --object-format=sha256 fonte
+          cd fonte
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          git fetch -q --no-tags --depth=1 origin "+${REF}:refs/heads/build"
+          git checkout -q build
+      - uses: actions/download-artifact@v4
+        with:
+          name: debs
+          path: baixado
+      - run: mkdir debs && tar -xf baixado/roseus-debs.tar -C debs
+      - name: Extrair a ultima ISO publicada
+        run: |
+          set -eu
+          tag="$(gh release view --repo "$REPO" --json tagName -q .tagName)"
+          echo "atualizando a partir de $tag"
+          gh release download "$tag" --repo "$REPO" -D iso -p "roseus-${tag#v}-amd64.iso*"
+          cd iso
+          [ -f "roseus-${tag#v}-amd64.iso" ] || cat "roseus-${tag#v}-amd64.iso".part* >"roseus-${tag#v}-amd64.iso"
+          rm -f ./*.part*
+          sha256sum -c ./*.sha256
+          xorriso -osirrox on -indev ./*.iso -extract /live/filesystem.squashfs ../fs.squashfs
+          cd ..
+          rm -rf iso
+          sudo unsquashfs -q -n -d raiz fs.squashfs
+          rm -f fs.squashfs
+      - name: Atualizar
+        run: sudo ./fonte/scripts/qa-atualizacao.sh raiz debs
+
+  repositorio:
+    needs: pacotes
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: debian:trixie-slim
+    steps:
+      - name: Dependencias e checkout
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates gnupg reprepro python3 apt
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git init -q --object-format=sha256 "$GITHUB_WORKSPACE"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          git fetch -q --no-tags --depth=1 origin "+${REF}:refs/heads/build"
+          git checkout -q build
+          rm -f overlay/packages.chroot/*.deb
+      - uses: actions/download-artifact@v4
+        with:
+          name: debs
+          path: debs
+      - run: tar -xvf debs/roseus-debs.tar -C overlay/packages.chroot
+      - name: Publicar com chave descartavel e reassinar
+        run: |
+          set -eu
+          export GNUPGHOME="$(mktemp -d)"
+          gpg --batch --quiet --passphrase '' --quick-gen-key ensaio ed25519 sign 1d
+          export ROSEUS_SIGN_KEY="$(gpg --batch --with-colons --list-secret-keys | awk -F: '/^fpr:/{print $10; exit}')"
+          indice=docs/apt/dists/roseus/main/binary-amd64/Packages
+          ./scripts/repo-publish.sh
+          cp "$indice" /tmp/publicado
+          for deb in overlay/packages.chroot/*.deb; do
+            nome="$(dpkg-deb -f "$deb" Package)"
+            versao="$(dpkg-deb -f "$deb" Version)"
+            awk -v p="$nome" -v v="$versao" '/^Package: /{a=$2} /^Version: /&&a==p&&$2==v{f=1} END{exit !f}' "$indice" ||
+              { echo "FALHA: $nome $versao fora do indice"; exit 1; }
+          done
+          ./scripts/repo-publish.sh --resign
+          cmp /tmp/publicado "$indice"
+          git add -A docs/apt
+          git diff --cached --stat

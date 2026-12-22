@@ -1,0 +1,15 @@
+[package]
+name = "roseus-ambiente"
+version = "0.8.0"
+edition = "2021"
+rust-version = "1.85"
+description = "Ambientes de desenvolvimento isolados por projeto na Roseus Linux"
+license = "MIT"
+publish = false
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

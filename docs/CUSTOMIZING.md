@@ -52,17 +52,19 @@ Regras:
 
 Para pacotes fora do Debian, use `overlay/archives/`:
 
-- `nome.list` — linha `deb` do repositório; fica no sistema instalado;
-- `nome.list.chroot` — apenas durante o build/live;
-- `nome.key` — chave pública; fica no sistema instalado;
-- `nome.key.chroot` — apenas durante o build.
+- `nome.list` — linha `deb`, usada no build e no sistema final;
+- a chave pública vai em `resources/system/roseus-archive-keyring/nome.asc` e no
+  laço de `scripts/build-system-debs.sh`.
 
-O live-build copia chaves ASCII para `/etc/apt/trusted.gpg.d/nome.key.asc`
-antes do `apt update`. Exemplo atual, o Helium:
+O pacote `roseus-archive-keyring` põe a chave em
+`/usr/share/keyrings/nome-archive-keyring.asc`, e o `signed-by` da linha aponta
+para lá. Não use `overlay/archives/nome.key`: o live-build a copiaria para
+`/etc/apt/trusted.gpg.d/`, onde ela assinaria qualquer repositório. Exemplo
+atual, o Helium:
 
 ```
 # overlay/archives/helium.list
-deb [arch=amd64 signed-by=/etc/apt/trusted.gpg.d/helium.key.asc] https://pkg.helium.computer/deb stable main
+deb [arch=amd64 signed-by=/usr/share/keyrings/helium-archive-keyring.asc] https://pkg.helium.computer/deb stable main
 ```
 
 ```sh
@@ -75,10 +77,10 @@ O repositório da própria distro usa o mesmo mecanismo, com a diferença de que
 
 ```
 # overlay/archives/roseus.list
-deb [arch=amd64 signed-by=/etc/apt/trusted.gpg.d/roseus.key.asc] https://roseus.stella404.tech/apt roseus main
+deb [arch=amd64 signed-by=/usr/share/keyrings/roseus-archive-keyring.asc] https://roseus.stella404.tech/apt roseus main
 ```
 
-`overlay/archives/roseus.key` é `gpg --armor --export <fingerprint>`. Para
+`resources/system/roseus-archive-keyring/roseus.asc` é `gpg --armor --export <fingerprint>`. Para
 publicar ou atualizar a árvore, veja `scripts/repo-publish.sh` e a seção
 "Repositório APT" em [ARCHITECTURE.md](ARCHITECTURE.md).
 

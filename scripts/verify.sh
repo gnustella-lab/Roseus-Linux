@@ -100,6 +100,37 @@ else
 	fail=1
 fi
 
+voltar_deb="overlay/packages.chroot/roseus-voltar_$(cat VERSION)_amd64.deb"
+if [ -s "$voltar_deb" ]; then
+	voltar_lista="$(dpkg-deb -c "$voltar_deb")"
+	for path in usr/bin/roseus-voltar usr/bin/roseus-voltar-gui \
+		etc/apt/apt.conf.d/05roseus-voltar etc/grub.d/41_roseus_voltar \
+		usr/share/polkit-1/actions/org.roseus.voltar.policy; do
+		if grep -q " \./$path\$" <<<"$voltar_lista"; then
+			printf 'ok    roseus-voltar contem /%s\n' "$path"
+		else
+			printf 'FALHA %s sem /%s\n' "$voltar_deb" "$path"
+			fail=1
+		fi
+	done
+else
+	printf 'FALHA %s (ausente; make voltar)\n' "$voltar_deb"
+	fail=1
+fi
+
+# Tema, ilha e configuracoes chegam a imagem por pacote; auto/config para se
+# eles faltarem. Sem rsvg-convert (host sem librsvg2-bin) so avisa: o CI tem.
+if command -v rsvg-convert >/dev/null 2>&1; then
+	if ./scripts/build-system-debs.sh >/dev/null 2>&1; then
+		printf 'ok    pacotes roseus-theme, roseus-island e roseus-settings gerados\n'
+	else
+		printf 'FALHA scripts/build-system-debs.sh (nao gerou os .deb)\n'
+		fail=1
+	fi
+else
+	printf 'aviso: rsvg-convert ausente; pacotes do sistema nao gerados\n'
+fi
+
 # Os metapacotes sao gerados por scripts/build-metapackages.sh e ignorados pelo
 # git, entao precisam existir em disco antes do lb build. Gerar aqui (e barato e
 # deterministico) em vez de exigir que o chamador rode na ordem certa: o
@@ -180,20 +211,20 @@ else
 	printf 'ok    nenhum hook redundante de update-desktop-database\n'
 fi
 
-# O repositorio APT entra na imagem por overlay/archives e permanece no
-# sistema instalado. O keyring tem de ser armored para o live-build copiar
-# como .asc, e o signed-by tem de casar com esse nome.
-if grep -q 'BEGIN PGP PUBLIC KEY BLOCK' overlay/archives/roseus.key 2>/dev/null; then
-	printf 'ok    overlay/archives/roseus.key (chave pgp)\n'
-else
-	printf 'FALHA overlay/archives/roseus.key (chave pgp ausente)\n'
-	fail=1
-fi
-if grep -q 'signed-by=/etc/apt/trusted.gpg.d/roseus.key.asc' \
-	overlay/archives/roseus.list 2>/dev/null; then
-	printf 'ok    overlay/archives/roseus.list (signed-by casa com a chave)\n'
-else
-	printf 'FALHA overlay/archives/roseus.list nao aponta para roseus.key.asc\n'
+# Os repositorios entram na imagem por overlay/archives e as chaves pelo pacote
+# roseus-archive-keyring. Uma chave em overlay/archives iria para trusted.gpg.d
+# e assinaria QUALQUER repositorio.
+for repo in roseus helium; do
+	if grep -q 'BEGIN PGP PUBLIC KEY BLOCK' "resources/system/roseus-archive-keyring/$repo.asc" 2>/dev/null &&
+		grep -q "signed-by=/usr/share/keyrings/$repo-archive-keyring.asc" "overlay/archives/$repo.list" 2>/dev/null; then
+		printf 'ok    repositorio %s: chave propria\n' "$repo"
+	else
+		printf 'FALHA repositorio %s: chave ausente ou signed-by errado\n' "$repo"
+		fail=1
+	fi
+done
+if compgen -G 'overlay/archives/*.key*' >/dev/null; then
+	printf 'FALHA overlay/archives tem chave, que valeria para todos os repositorios\n'
 	fail=1
 fi
 
@@ -253,8 +284,7 @@ for f in \
 	overlay/includes.chroot/boot/grub/roseus-wallpaper.png \
 	overlay/includes.chroot/etc/default/grub.d/10-roseus.cfg \
 	overlay/includes.chroot/etc/xdg/mimeapps.list \
-	overlay/archives/helium.list \
-	overlay/archives/helium.key; do
+	overlay/archives/helium.list; do
 	check_file "$f"
 done
 
@@ -268,12 +298,6 @@ else
 	fail=1
 fi
 
-if grep -q 'BEGIN PGP PUBLIC KEY BLOCK' overlay/archives/helium.key; then
-	printf 'ok    overlay/archives/helium.key (chave pgp)\n'
-else
-	printf 'FALHA overlay/archives/helium.key (chave pgp ausente)\n'
-	fail=1
-fi
 
 if grep -q '^helium-bin$' overlay/package-lists/40-roseus-apps.list.chroot; then
 	printf 'ok    helium-bin na lista de apps\n'

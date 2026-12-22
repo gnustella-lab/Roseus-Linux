@@ -42,13 +42,13 @@ fn fs_description(pt: bool, filesystem: Filesystem) -> &'static str {
     match filesystem {
         Filesystem::Ext4 => pick(
             pt,
-            "Estável e compatível. Recomendado para uso geral.",
-            "Stable and compatible. Recommended for general use.",
+            "Estável e compatível. Sem o Roseus Voltar, que desfaz atualizações.",
+            "Stable and compatible. Without Roseus Voltar, which undoes updates.",
         ),
         Filesystem::Btrfs => pick(
             pt,
-            "Subvolumes e snapshots. Bom para recuperação e compressão.",
-            "Subvolumes and snapshots. Good for recovery and compression.",
+            "Recomendado. Guarda um ponto de volta antes de cada atualização e comprime os arquivos.",
+            "Recommended. Keeps a restore point before each update and compresses files.",
         ),
         Filesystem::Xfs => pick(
             pt,
@@ -100,8 +100,8 @@ fn swap_description(pt: bool, swap: SwapKind) -> &'static str {
         ),
         SwapKind::Suspend => pick(
             pt,
-            "Área maior para suspender o sistema. Requer swap maior ou igual à memória RAM.",
-            "Larger area to hibernate and suspend the system. Requires swap greater than or equal to RAM.",
+            "Permite hibernar: o tamanho acompanha a memória RAM. A hibernação não funciona com o Secure Boot ativo.",
+            "Enables hibernation: the size follows the RAM. Hibernation does not work while Secure Boot is enabled.",
         ),
         SwapKind::File => pick(
             pt,
@@ -165,8 +165,8 @@ pub fn build(ctx: &AppContext) -> gtk::Widget {
         pick(pt, "Subvolumes Btrfs", "Btrfs subvolumes"),
         pick(
             pt,
-            "Subvolumes Btrfs padrão: @, @home, @cache e @log.",
-            "Default Btrfs subvolumes: @, @home, @cache and @log.",
+            "Subvolumes Btrfs padrão: @, @home, @cache, @log, @docker e @libvirt. Os quatro últimos e a pasta pessoal ficam fora dos pontos de volta.",
+            "Default Btrfs subvolumes: @, @home, @cache, @log, @docker and @libvirt. The last four and the home folder are left out of restore points.",
         ),
     );
     btrfs_callout.set_visible(state.filesystem == Filesystem::Btrfs);

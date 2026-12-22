@@ -202,10 +202,11 @@ pub fn cleanup_storage(mounted: &MountedTarget, log: &mut dyn FnMut(String))
    `/sys/class/block` contra o `sfdisk -J` antes de continuar; `partprobe` é
    apenas o gatilho de releitura, e a falha dele não é ignorada se o kernel
    ainda mostrar a tabela antiga. `disk::wipe_disk` não é chamado duas vezes.
-   **Alongside/Manual**: usa os dispositivos existentes resolvidos e, se
-   `plan.alongside_resize` for `Some`, chama
-   `disk::resize_existing_partition(plan)` (erro claro aborta antes de
-   formatar) + `settle_udev()`.
+   **Manual**: usa os dispositivos existentes resolvidos.
+   **Alongside**: se `plan.alongside_resize` for `Some`, chama
+   `disk::resize_existing_partition(plan)` (`ntfsresize` ou `resize2fs`; erro
+   aborta antes de formatar); depois cria swap e raiz no maior espaço contíguo e
+   confere se os dispositivos criados são os planejados.
 5. Formata as partições não-raiz que têm `format == true` ou são novas
    (`is_new`), ignorando `BiosGrub`. A partição `Efi` é sempre formatada como
    `vfat` (`Filesystem::Vfat`) quando formatada; `Swap` usa `mkswap` via
@@ -226,7 +227,7 @@ pub fn cleanup_storage(mounted: &MountedTarget, log: &mut dyn FnMut(String))
 7. Monta a raiz em `/target`:
    - btrfs: monta o top-level em `/target`, chama
      `btrfs::create_subvolumes("/target")` (cria `@`, `@home`, `@cache`,
-     `@log`), desmonta e monta o subvolume raiz (`plan.btrfs_subvolume`,
+     `@log`, `@docker`, `@libvirt`), desmonta e monta o subvolume raiz (`plan.btrfs_subvolume`,
      padrão `@`) com as opções de `btrfs::mount_options_for`
      (`subvol=...,compress=zstd:1,noatime`). Em seguida monta `@home` em
      `/home`, `@cache` em `/var/cache` e `@log` em `/var/log` (a partir de
@@ -239,7 +240,8 @@ pub fn cleanup_storage(mounted: &MountedTarget, log: &mut dyn FnMut(String))
    (ex.: `/boot`, `/home`), ordenadas por profundidade do caminho para que
    `/boot` seja montado antes de `/boot/efi`. Cada diretório é criado sob
    `/target` com verificação de symlink por componente.
-9. Se houver partição `Swap`, ativa com `swapon <dev>` (o `mkswap` já foi
+9. Se houver partição `Swap`, abre-a cifrada em `/dev/mapper/roseus-swap` quando
+   a raiz é cifrada (chave derivada dela, sem segunda senha) e ativa com `swapon <dev>` (o `mkswap` já foi
    feito na formatação) e registra a entrada de swap.
 
 Em qualquer falha depois de efeitos parciais, `prepare_storage` chama

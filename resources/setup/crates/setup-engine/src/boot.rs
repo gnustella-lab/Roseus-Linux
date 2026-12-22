@@ -15,9 +15,9 @@ use std::path::{Component, Path, PathBuf};
 #[cfg(target_os = "linux")]
 use std::os::unix::fs::OpenOptionsExt;
 
-use setup_plan::{Firmware, InstallPlan};
+use setup_plan::{Firmware, InstallMode, InstallPlan};
 
-use crate::configure::run_in_chroot;
+use crate::configure::{run_in_chroot, run_in_chroot_env};
 use crate::storage::{MountedTarget, TARGET};
 
 #[cfg(target_os = "linux")]
@@ -279,14 +279,20 @@ fn validate_disk_path(path: &str) -> Result<(), String> {
 /// nunca interpretado por shell.
 pub fn grub_install_args(plan: &InstallPlan) -> Result<Vec<String>, String> {
     match plan.firmware {
-        Firmware::Uefi => Ok(vec![
-            "--target=x86_64-efi".to_string(),
-            "--efi-directory=/boot/efi".to_string(),
-            "--bootloader-id=debian".to_string(),
-            // Grava também EFI/BOOT/BOOTX64.EFI com o shim (Secure Boot).
-            "--force-extra-removable".to_string(),
-            "--recheck".to_string(),
-        ]),
+        Firmware::Uefi => {
+            let mut args = vec![
+                "--target=x86_64-efi".to_string(),
+                "--efi-directory=/boot/efi".to_string(),
+                "--bootloader-id=debian".to_string(),
+            ];
+            // Grava também EFI/BOOT/BOOTX64.EFI com o shim (Secure Boot). Ao
+            // lado de outro sistema esse arquivo pode ser dele: não substituir.
+            if plan.mode != InstallMode::Alongside {
+                args.push("--force-extra-removable".to_string());
+            }
+            args.push("--recheck".to_string());
+            Ok(args)
+        }
         Firmware::Bios => {
             validate_disk_path(&plan.disk.path)?;
             Ok(vec![
@@ -296,6 +302,16 @@ pub fn grub_install_args(plan: &InstallPlan) -> Result<Vec<String>, String> {
             ])
         }
     }
+}
+
+/// Com outro sistema no disco, o menu do GRUB precisa listá-lo e dar tempo de
+/// escolher; o padrão da imagem esconde os dois (1 s e sem os-prober).
+pub fn dual_boot_config(plan: &InstallPlan) -> Option<&'static str> {
+    (plan.mode != InstallMode::EraseDisk).then_some(
+        "# Roseus Linux — há outro sistema neste disco: mostrá-lo no menu.\n\
+         GRUB_DISABLE_OS_PROBER=false\n\
+         GRUB_TIMEOUT=5\n",
+    )
 }
 
 /// Copia o wallpaper do tema para `/boot/grub/roseus-wallpaper.png` quando
@@ -375,8 +391,9 @@ fn enable_cryptodisk(target: &Path, log: &mut dyn FnMut(String)) -> Result<(), S
     Ok(())
 }
 
-/// Gera `/boot/grub/grub.cfg` no sistema alvo com `grub-mkconfig`.
-pub fn update_grub(target: &Path, log: &mut dyn FnMut(String)) -> Result<(), String> {
+/// Gera `/boot/grub/grub.cfg` no sistema alvo com `grub-mkconfig`. O menu sai
+/// no idioma do ambiente, então o `LC_ALL=C` padrão do chroot dá lugar a `locale`.
+pub fn update_grub(target: &Path, locale: &str, log: &mut dyn FnMut(String)) -> Result<(), String> {
     validate_target(target)?;
     let refs = ["boot", "grub"];
     crate::mounts::ensure_dir_under(target, &refs)?;
@@ -385,7 +402,8 @@ pub fn update_grub(target: &Path, log: &mut dyn FnMut(String)) -> Result<(), Str
     log(format!(
         "Atualizando a configuração do GRUB em {label} (grub-mkconfig -o {GRUB_CFG})."
     ));
-    let output = run_in_chroot(target, GRUB_MKCONFIG, &["-o", GRUB_CFG], None)
+    let envs = [("LC_ALL", ""), ("LANG", locale)];
+    let output = run_in_chroot_env(target, GRUB_MKCONFIG, &["-o", GRUB_CFG], None, &envs)
         .map_err(|err| format!("Falha ao executar grub-mkconfig em {label}: {err}"))?;
     log_output(&output, log);
     log(format!(
@@ -407,6 +425,16 @@ pub fn install_bootloader(
 
     if plan.encrypt || mounted.encrypted {
         enable_cryptodisk(target, log)?;
+    }
+
+    if let Some(config) = dual_boot_config(plan) {
+        write_target_file(
+            target,
+            "etc/default/grub.d/30-roseus-dualboot.cfg",
+            config.as_bytes(),
+            Some(0o644),
+        )?;
+        log("GRUB: menu com os outros sistemas do disco".to_string());
     }
 
     let args = grub_install_args(plan)?;
@@ -451,7 +479,7 @@ pub fn install_bootloader(
         }
     }
 
-    update_grub(target, log)
+    update_grub(target, &plan.locale, log)
 }
 
 #[cfg(test)]
@@ -516,6 +544,7 @@ mod tests {
                 false,
                 false,
                 SwapKind::None,
+                8192,
             ),
             alongside_resize: None,
             locale: "pt_BR.UTF-8".to_string(),

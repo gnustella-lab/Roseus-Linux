@@ -257,10 +257,10 @@ Quatro detalhes obrigatórios:
   informações fracas de segurança".
 - **`apt/db/` fora do git** — é reconstruível a partir do `pool/`.
 
-O repositório entra na imagem por `overlay/archives/roseus.list` + `roseus.key`
+O repositório entra na imagem por `overlay/archives/roseus.list` + `roseus-archive-keyring`
 (sufixo `.list`, não `.list.chroot`: só o `.list` permanece no sistema
 instalado). O `verify.sh` exige a chave PGP, o `signed-by` casando com
-`roseus.key.asc`, a versão dos metapacotes igual ao `VERSION` e a presença do
+a chave do pacote, a versão dos metapacotes igual ao `VERSION` e a presença do
 `InRelease`.
 
 No cliente instalado:
@@ -353,18 +353,30 @@ souber abrir arquivo pela linha de comando.
 
 Executados dentro do chroot, em ordem alfabética:
 
-- `9900-roseus-branding.hook.chroot` define `/usr/lib/os-release`, `/etc/lsb-release`,
+- `9900-roseus-branding.hook.chroot` confere o `os-release` do `roseus-settings` e define
   `/etc/issue`, `/etc/motd`, locale pt_BR, teclado ABNT2, fuso e recompila o dconf.
 - `9920-roseus-default-browser.hook.chroot` registra o Helium em `x-www-browser`.
 - `9940-roseus-flatpak.hook.chroot` registra o Flathub no sistema
   (`flatpak remote-add --system`) e tenta baixar o `org.gnome.Platform`.
+- `9910-roseus-panel.hook.chroot` aplica os padrões dos applets do Cinnamon pelo
+  `roseus-apply-defaults`, o mesmo que o pacote `roseus-settings` repete quando o
+  Cinnamon é atualizado.
+- `9950-roseus-performance.hook.chroot` desliga esperas do boot e deixa o Docker
+  iniciar pelo socket.
+- `9960-roseus-firewall.hook.chroot` liga o ufw, com exceções para a `virbr0`.
 - `9950-roseus-icons.hook.chroot` roda `gtk-update-icon-cache -f -t
   /usr/share/icons/Roseus`.
+- `9985-roseus-enxuto.hook.chroot` remove pacotes que só vieram por
+  recomendação e não servem num PC (outros pesos das fontes Noto, firmware de
+  datacenter, papéis de parede do GNOME).
 - `9990-roseus-cleanup.hook.chroot` limpa cache do apt, temporários e logs.
 
 ### Includes
 
-`overlay/includes.chroot/` espelha o rootfs. Os pontos principais:
+`overlay/includes.chroot/` espelha o rootfs. O que é tema, ilha ou configuração
+vira pacote (`roseus-theme`, `roseus-island`, `roseus-settings`; ver
+[resources/system/README.md](../resources/system/README.md)) e chega à imagem por
+ele. Os pontos principais:
 
 - `/etc/lightdm/` — greeter e sessão Cinnamon;
 - `/etc/dconf/` — tema, ícones e wallpaper padrão do usuário;
@@ -387,9 +399,9 @@ repositório APT oficial do projeto, que é adicionado ao live e permanece no
 sistema instalado para atualizações:
 
 - `overlay/archives/helium.list` — linha `deb` com `signed-by`;
-- `overlay/archives/helium.key` — chave pública em ASCII;
-- o live-build copia a chave para `/etc/apt/trusted.gpg.d/helium.key.asc` antes
-  do `apt update`, e a linha do repositório aponta para esse caminho;
+- `roseus-archive-keyring` — pacote com a chave, em `/usr/share/keyrings/`; o
+  `auto/config` o copia para `config/archives/`, de onde o live-build o instala
+  antes do primeiro `apt update`. A chave do navegador só vale para o navegador;
 - `/etc/xdg/mimeapps.list` define o Helium para `http`, `https`, HTML e XML;
 - `9920-roseus-default-browser.hook.chroot` registra o binário em
   `x-www-browser` e atualiza o cache de aplicativos.
@@ -512,9 +524,11 @@ aviso explícito apontando para [SECURE-BOOT.md](SECURE-BOOT.md).
 
 ### Limitações conhecidas
 
-- **`Alongside` não é oferecido na UI.** O tipo existe no plano, mas a tela de
-  disco só oferece `EraseDisk` e `Manual`; escolher o modo ao lado retorna erro
-  de indisponibilidade nesta versão.
+- **Ao lado de outro sistema só em UEFI com GPT.** O instalador reduz uma
+  partição NTFS ou ext4, ou usa espaço livre contíguo de 20 GiB ou mais. A
+  partição EFI existente é reaproveitada sem formatar, e a raiz é sempre nova.
+  BitLocker ativo, inicialização rápida do Windows e NTFS com erros são
+  recusados antes de qualquer escrita.
 - **Manual reutiliza partições existentes.** A UI escolhe uma partição raiz (e
   uma EFI em UEFI) já presentes no disco selecionado; a raiz é formatada e a EFI
   é preservada. Criar partições novas ou redimensionar livremente não faz parte
@@ -542,7 +556,7 @@ módulo `packages` remove por allowlist `calamares`,
 
 ## Identidade
 
-A versão fica em dois arquivos: `VERSION` (0.7.1) e `CODENAME` (Centifolia). O
+A versão fica em dois arquivos: `VERSION` (0.8.0) e `CODENAME` (Centifolia). O
 `auto/config` injeta os valores nos templates `*.in`:
 
 - `/usr/lib/os-release` e `/etc/lsb-release`;
@@ -579,21 +593,19 @@ O ISO final é `dist/roseus-<VERSION>-amd64.iso`.
 A mídia live inicia com Secure Boot ligado porque usa a cadeia assinada da Debian:
 o `live-build` instala `shim-signed` e `grub-efi-amd64-signed` no chroot e grava
 `shimx64.efi.signed` e `gcdx64.efi.signed` em `\EFI\boot` do ISO — os binários do
-ISO são byte a byte os do pacote. No sistema instalado não há essa garantia: o
-módulo `boot` do `roseus-setup-engine` chama `grub-install` e não confere qual
-dos dois caminhos foi gravado, e a cópia de fallback grava o GRUB
-(`\EFI\debian\grubx64.efi`, não o shim) em `\EFI\BOOT\BOOTX64.EFI`, que o
-firmware recusa quando o Secure Boot está ligado. Nenhum ISO da distro foi
-inicializado em hardware real até hoje, então o suporte é "não testado" antes de
-ser "quebrado". O id `debian` passado ao `grub-install` existe porque o
-`grubx64.efi` assinado tem `/EFI/debian` gravado como prefixo; instalar em
-`\EFI\roseus\` cairia em prompt `grub>`. Quando o firmware é UEFI e o Secure
-Boot está ligado, o resumo do instalador mostra um aviso explícito e aponta para o
-guia; nenhuma chave MOK é gerada ou inscrita automaticamente.
+ISO são byte a byte os do pacote. O sistema instalado usa a mesma cadeia: o
+`roseus-installer` depende de `shim-signed` e `grub-efi-amd64-signed`, e com eles
+presentes o `grub-install` grava o shim, inclusive em `\EFI\BOOT\BOOTX64.EFI`. O
+cenário `secureboot-btrfs` do workflow `instalacao` instala e inicia uma VM com
+Secure Boot ligado; em hardware real isso ainda não foi medido. O id `debian`
+passado ao `grub-install` existe porque o `grubx64.efi` assinado tem `/EFI/debian`
+gravado como prefixo; instalar em `\EFI\roseus\` cairia em prompt `grub>`. O
+instalador avisa o que muda com Secure Boot ligado; nenhuma chave MOK é gerada ou
+inscrita por ele.
 
-A decisão é documentar, não automatizar. O guia completo — cadeia
-shim→GRUB→kernel, o caminho recomendado (desligar o Secure Boot no firmware, com o
-menu típico por fabricante), o caminho avançado com chave própria
+A decisão sobre MOK é documentar, não automatizar. O guia completo — cadeia
+shim→GRUB→kernel, quando e como desligar o Secure Boot (com o menu típico por
+fabricante), o caminho avançado com chave própria
 (`/var/lib/shim-signed/mok/`, `mokutil --import`, a tela azul do shim, `sbsign`,
 `sign-file`), a recuperação de um sistema que já não inicia e as armadilhas
 (NVIDIA/DKMS, hibernação, MOK por máquina, atualização do shim) — está em
@@ -606,7 +618,5 @@ kernel que a sua máquina aceita, sem forma de revogar. É o mesmo argumento de
 exige sigilo deveria ficar fora do CI e do repositório — e no caso do MOK nem
 um secret resolve, porque a chave iria dentro do próprio ISO. Fazer
 certo significa chave por instalação, gerada no primeiro boot e confirmada no
-console, mais reassinatura de kernel e módulos a cada atualização — release
-própria, e só depois de existir teste de boot com Secure Boot ligado na matriz de
-QA. Enquanto isso, o roadmap continua com o item aberto e a documentação é o
-entregável.
+console, mais reassinatura de kernel e módulos a cada atualização. O DKMS já faz
+isso para os módulos, e o assistente da NVIDIA usa a chave dele.

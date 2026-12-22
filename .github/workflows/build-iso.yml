@@ -12,11 +12,25 @@ on:
       - "docs/apt/**"
   pull_request:
   workflow_dispatch:
+    inputs:
+      edicao:
+        description: completa ou essencial (sem ferramentas de desenvolvimento)
+        type: choice
+        options: [completa, essencial]
+        default: completa
 
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 360
+    # A tag publica as duas edições; os demais eventos geram só uma.
+    strategy:
+      fail-fast: false
+      matrix:
+        edicao: ${{ fromJSON(startsWith(github.ref, 'refs/tags/v') && '["completa","essencial"]' || format('["{0}"]', inputs.edicao || 'completa')) }}
+    env:
+      ROSEUS_EDICAO: ${{ matrix.edicao }}
+      SUFIXO: ${{ matrix.edicao == 'essencial' && '-essencial' || '' }}
     # O passo "Publicar release" cria a release e envia os assets. Com o token
     # padrão (Contents: read) isso falha com 403 — e um `|| echo` transformava a
     # falha em job verde. A permissão tem que ser explícita.
@@ -105,7 +119,8 @@ jobs:
       # adwaita, sysinfo) e separar por app faria baixar e compilar a mesma
       # arvore de dependencias tres vezes.
       - name: Cache do cargo e do build dos apps Rust
-        uses: actions/cache@v4
+        id: cargo
+        uses: actions/cache/restore@v4
         with:
           path: |
             ~/.cargo/registry
@@ -113,7 +128,11 @@ jobs:
             resources/welcome/target
             resources/monitor/target
             resources/disk/target
-          key: cargo-apps-${{ runner.os }}-${{ hashFiles('resources/welcome/Cargo.lock', 'resources/monitor/Cargo.lock', 'resources/disk/Cargo.lock') }}
+            resources/voltar/target
+            resources/ambiente/target
+            resources/calculator/target
+            resources/setup/target
+          key: cargo-apps-${{ runner.os }}-${{ hashFiles('resources/welcome/Cargo.lock', 'resources/monitor/Cargo.lock', 'resources/disk/Cargo.lock', 'resources/voltar/Cargo.lock') }}
           restore-keys: |
             cargo-apps-${{ runner.os }}-
 
@@ -129,15 +148,16 @@ jobs:
       - name: Gerar os .deb dos apps Rust
         env:
           # O gtk4-rs satura os nucleos disponiveis e passar disso troca CPU por
-          # memoria; 2 e o que o runner hospedado tem de garantido.
-          CARGO_BUILD_JOBS: "2"
+          # memoria; 4 e o que o runner hospedado tem hoje (16 GB).
+          CARGO_BUILD_JOBS: "4"
         run: |
           set -euo pipefail
           # Compilar aqui, e nao versionar binario: o .deb que entra na imagem
           # sai do commit que esta sendo construido. Sem isto, um binario velho
           # commitado viajaria calado para dentro da ISO.
           app=""
-          for app in welcome monitor disk; do
+          # O disk fica por ultimo: ele encadeia o instalador e o verify.
+          for app in welcome monitor voltar ambiente disk; do
             script="scripts/build-${app}-deb.sh"
             if [ ! -x "$script" ]; then
               echo "FALHA: $script ausente ou sem permissao de execucao" >&2
@@ -150,6 +170,24 @@ jobs:
           ls -l overlay/packages.chroot/roseus-welcome_*.deb \
                 overlay/packages.chroot/roseus-monitor_*.deb \
                 overlay/packages.chroot/roseus-disk_*.deb
+
+      # Salvo aqui, e não no fim do job: uma falha no lb build não pode jogar fora
+      # a compilação que já deu certo.
+      - name: Salvar o cache do cargo
+        if: steps.cargo.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            resources/welcome/target
+            resources/monitor/target
+            resources/disk/target
+            resources/voltar/target
+            resources/ambiente/target
+            resources/calculator/target
+            resources/setup/target
+          key: ${{ steps.cargo.outputs.cache-primary-key }}
 
       - name: Conferir o .deb do calculator
         run: |
@@ -212,6 +250,12 @@ jobs:
 
       # O manifesto da imagem é a única prova de que o pacote sobreviveu até o
       # squashfs. Verificar aqui evita descobrir isso só depois de baixar 3,7 GB.
+      # Só informa: é por aqui que se vê o que engorda cada edição.
+      - name: Onde a imagem gasta espaco
+        run: |
+          du -xm --max-depth=4 chroot 2>/dev/null | sort -nr | awk 'NR<=70' || true
+          du -m chroot/usr/share/icons/* chroot/usr/share/fonts/*/* 2>/dev/null | sort -nr | awk 'NR<=20' || true
+
       - name: Conferir o conteudo da imagem
         run: |
           set -euo pipefail
@@ -230,7 +274,18 @@ jobs:
 
           # Os metapacotes agregam as listas 00/10/20. Se um deles nao chegar ao
           # squashfs, a migracao das listas quebrou em silencio.
-          for meta in desktop dev installer; do
+          metas="desktop dev installer"
+          if [ "$ROSEUS_EDICAO" = essencial ]; then
+            metas="desktop installer"
+            if [ "$(stat -c%s "$iso")" -ge 2147483648 ]; then
+              echo "::warning::a edicao essencial passou de 2 GiB; a release vai dividi-la em partes"
+            fi
+            if grep -qE '^(roseus-dev|docker.io|default-jdk)[[:space:]]' /tmp/image-packages.txt; then
+              echo "FALHA: ferramentas de desenvolvimento na edicao essencial" >&2
+              exit 1
+            fi
+          fi
+          for meta in $metas; do
             if grep -q "^roseus-${meta}" /tmp/image-packages.txt; then
               echo "ok: roseus-${meta} esta na imagem"
               grep "^roseus-${meta}" /tmp/image-packages.txt
@@ -239,6 +294,24 @@ jobs:
               exit 1
             fi
           done
+
+          # Tema, ilha, ajustes e pontos de volta: fora do manifesto, a maquina
+          # instalada nunca mais receberia atualizacao deles.
+          extra=roseus-ambiente
+          [ "$ROSEUS_EDICAO" = essencial ] && extra=
+          for pkg in roseus-archive-keyring roseus-theme roseus-island roseus-settings roseus-voltar $extra \
+            pipewire-audio unattended-upgrades power-profiles-daemon; do
+            if grep -qE "^${pkg}([[:space:]]|$)" /tmp/image-packages.txt; then
+              echo "ok: ${pkg} esta na imagem"
+            else
+              echo "FALHA: ${pkg} nao esta na imagem" >&2
+              exit 1
+            fi
+          done
+          if grep -qE '^pulseaudio[[:space:]]' /tmp/image-packages.txt; then
+            echo "FALHA: pulseaudio junto do PipeWire" >&2
+            exit 1
+          fi
 
           if grep -q '^gnome-calculator' /tmp/image-packages.txt; then
             echo "FALHA: gnome-calculator tambem esta na imagem" >&2
@@ -376,19 +449,24 @@ jobs:
       - name: Publicar artefatos
         uses: actions/upload-artifact@v4
         with:
-          name: roseus-iso
+          name: roseus-iso${{ env.SUFIXO }}
           path: dist/*
           if-no-files-found: error
 
       # Os .deb que entraram na imagem vao como artefato nas tags: o workflow
       # apt-publish baixa este artefato e publica exatamente esses pacotes no
-      # repositorio APT, sem recompilar nada.
+      # repositorio APT, sem recompilar nada. Num .tar porque o upload-artifact
+      # recusa ":" no nome, e o calculator tem epoca na versao (1:x.y.z).
+      - name: Empacotar os .deb da imagem
+        if: startsWith(github.ref, 'refs/tags/v') && matrix.edicao == 'completa'
+        run: cd overlay/packages.chroot && tar -cf /tmp/roseus-debs.tar -- *.deb && tar -tvf /tmp/roseus-debs.tar
+
       - name: Publicar os .deb da imagem
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') && matrix.edicao == 'completa'
         uses: actions/upload-artifact@v4
         with:
           name: roseus-debs
-          path: overlay/packages.chroot/*.deb
+          path: /tmp/roseus-debs.tar
           if-no-files-found: error
           retention-days: 30
 
@@ -397,7 +475,7 @@ jobs:
       - name: Publicar manifesto de pacotes
         uses: actions/upload-artifact@v4
         with:
-          name: image-packages
+          name: image-packages${{ env.SUFIXO }}
           path: /tmp/image-packages.txt
           if-no-files-found: error
 
@@ -417,7 +495,7 @@ jobs:
           set -euo pipefail
           version=$(cat VERSION)
           tag="v${version}"
-          iso="dist/roseus-${version}-amd64.iso"
+          iso="dist/roseus-${version}${SUFIXO}-amd64.iso"
 
           test -f "$iso" || { echo "ISO ausente: $iso" >&2; exit 1; }
           test "${GITHUB_REF_NAME}" = "$tag" || {
@@ -455,15 +533,23 @@ jobs:
           test -s /tmp/release-notes.md || { echo "FALHA: sem secao [$version] no CHANGELOG" >&2; exit 1; }
 
           # 1800 MiB por parte: abaixo do limite de 2 GiB, com folga.
-          split -b 1800M -d -a 2 "$iso_name" "${iso_name}.part"
+          # Uma edição que caiba num asset sobe inteira: baixar e gravar.
+          if [ "$(stat -c%s "$iso_name")" -lt 2147483648 ]; then
+            partes=""
+            enviar=("$iso_name" "$sha_name")
+          else
+            partes=sim
+            enviar=("COMO-JUNTAR${SUFIXO}.txt" "join${SUFIXO}.sh" "$sha_name")
+            split -b 1800M -d -a 2 "$iso_name" "${iso_name}.part"
+          fi
 
-          cat > COMO-JUNTAR.txt <<TXT
+          [ -z "$partes" ] || cat > "COMO-JUNTAR${SUFIXO}.txt" <<TXT
           O GitHub limita cada asset a 2 GiB, então o ISO está dividido em partes.
           Baixe TODAS as partes e junte antes de gravar.
 
           O jeito mais simples:
 
-            sh join.sh
+            sh join${SUFIXO}.sh
 
           Ele junta as partes no nome que o .sha256 espera e confere o hash.
 
@@ -479,18 +565,16 @@ jobs:
           Depois grave com dd, balenaEtcher ou Rufus em modo DD.
           TXT
 
-          cat > join.sh <<'SH'
+          [ -z "$partes" ] || cat > "join${SUFIXO}.sh" <<SH
           #!/bin/sh
           # Junta as partes no nome que o .sha256 espera, para o `sha256sum -c`
           # funcionar. Antes saía como roseus-merged.iso e a verificação sempre
           # falhava com "arquivo inexistente".
           set -e
-          iso=$(sed -n 's/^[0-9a-f]\{64\}  //p' roseus-*.iso.sha256 | head -1)
-          test -n "$iso" || { echo "nao achei o nome do ISO no .sha256" >&2; exit 1; }
-          cat roseus-*.iso.part* > "$iso"
-          sha256sum -c roseus-*.iso.sha256
+          cat ${iso_name}.part* > ${iso_name}
+          sha256sum -c ${sha_name}
           SH
-          chmod +x join.sh
+          [ -z "$partes" ] || chmod +x "join${SUFIXO}.sh"
 
           # Cria a release se ela ainda não existe (tag enviada antes). Se já
           # existe, mantém as notas — só os assets são substituídos.
@@ -502,11 +586,13 @@ jobs:
               --repo "$GITHUB_REPOSITORY" \
               --verify-tag \
               --title "Roseus Linux ${version}" \
-              --notes-file /tmp/release-notes.md
+              --notes-file /tmp/release-notes.md ||
+              # A outra edição pode ter criado no mesmo instante.
+              gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null
           fi
 
-          gh release upload "$tag" \
-            roseus-*.iso.part* COMO-JUNTAR.txt join.sh "$sha_name" \
+          [ -z "$partes" ] || enviar+=("${iso_name}".part*)
+          gh release upload "$tag" "${enviar[@]}" \
             --clobber --repo "$GITHUB_REPOSITORY"
 
           # Uma release em rascunho não é baixável por ninguém além do dono. A
@@ -522,7 +608,9 @@ jobs:
           assets=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
           echo "assets publicados:"
           echo "$assets"
-          echo "$assets" | grep -q "^${iso_name}.part00$" || { echo "FALHA: parte 00 ausente na release" >&2; exit 1; }
+          primeiro="$iso_name"
+          [ -z "$partes" ] || primeiro="${iso_name}.part00"
+          echo "$assets" | grep -qx "$primeiro" || { echo "FALHA: $primeiro ausente na release" >&2; exit 1; }
           echo "$assets" | grep -q "^${sha_name}$" || { echo "FALHA: checksum ausente na release" >&2; exit 1; }
 
           draft=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft')

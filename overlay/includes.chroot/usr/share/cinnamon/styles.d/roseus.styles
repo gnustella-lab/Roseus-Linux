@@ -1,0 +1,30 @@
+{
+    "styles": [
+        {
+            "name": "Roseus",
+            "default": "dark",
+            "dark": [
+                {
+                    "name": "Roseus",
+                    "gtk": "Roseus",
+                    "icons": "Roseus",
+                    "cinnamon": "Roseus",
+                    "cursor": "Roseus-Cursor",
+                    "color": "#e978a0",
+                    "default": "true"
+                }
+            ],
+            "light": [
+                {
+                    "name": "Roseus",
+                    "gtk": "Roseus-Claro",
+                    "icons": "Roseus",
+                    "cinnamon": "Roseus",
+                    "cursor": "Roseus-Cursor",
+                    "color": "#e978a0",
+                    "default": "true"
+                }
+            ]
+        }
+    ]
+}

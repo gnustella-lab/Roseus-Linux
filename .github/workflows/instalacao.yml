@@ -1,0 +1,132 @@
+name: instalacao
+
+# Instala a ISO em máquinas virtuais e usa o sistema instalado: boot pelo GRUB
+# do disco, tela de login, pontos de volta, hibernação, Secure Boot e Windows ao
+# lado. Usa a ISO do último build-iso da mesma branch; não publica nada.
+
+on:
+  workflow_run:
+    workflows: [build-iso]
+    types: [completed]
+  push:
+    branches-ignore: [main]
+    paths:
+      - scripts/qa/**
+      - resources/setup/crates/setup-engine/**
+      - resources/setup/crates/setup-plan/**
+      - .github/workflows/instalacao.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: instalacao-${{ github.event.workflow_run.head_branch || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  # Motor do instalador deste commit. Só é usado quando a ISO é de um commit
+  # anterior, para não esperar uma ISO nova a cada correção do instalador.
+  motor:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      image: debian:trixie-slim
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      REF: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - name: Compilar
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates cargo rustc build-essential pkg-config
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git init -q --object-format=sha256 "$GITHUB_WORKSPACE"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          git fetch -q --no-tags --depth=1 origin "+${REF}:refs/heads/build"
+          git checkout -q build
+          cd resources/setup
+          cargo build --release --locked -p setup-engine
+          ls -l target/release/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: motor
+          path: resources/setup/target/release/roseus-setup-engine
+          if-no-files-found: error
+          retention-days: 3
+
+  vm:
+    needs: motor
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        cenario: [bios-btrfs, uefi-ext4, uefi-luks-hibernar, secureboot-btrfs, ao-lado-ntfs, essencial]
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      BRANCH: ${{ github.event.workflow_run.head_branch || github.ref_name }}
+      REF: ${{ github.event.workflow_run.head_sha || github.sha }}
+      ISO: ${{ matrix.cenario == 'essencial' && 'roseus-iso-essencial' || 'roseus-iso' }}
+    steps:
+      - name: Preparar o runner
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' |
+            sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils ovmf \
+            ntfs-3g dosfstools e2fsprogs
+          ls -l /dev/kvm; df -h /
+
+      # Clone manual: o repositório é SHA-256 (ver build-iso.yml).
+      - name: Checkout
+        run: |
+          git init -q --object-format=sha256 "$GITHUB_WORKSPACE"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          git fetch -q --no-tags --depth=1 origin "+${REF}:refs/heads/build"
+          git checkout -q build
+
+      - name: Baixar a ISO
+        run: |
+          # Cada run gera uma edição; pega o mais novo que tem a deste cenário.
+          run=""
+          for id in $(gh run list -R "$REPO" -w build-iso.yml -b "$BRANCH" -s success -L 15 \
+            --json databaseId --jq '.[].databaseId'); do
+            if gh api "repos/$REPO/actions/runs/$id/artifacts" --jq '.artifacts[]|select(.expired|not).name' |
+              grep -x "$ISO" >/dev/null; then run=$id; break; fi
+          done
+          if [ -z "$run" ] && [ "$ISO" != roseus-iso ]; then
+            echo "::notice::a edição essencial ainda não foi gerada em $BRANCH; cenário pulado"
+            echo "PULAR=sim" >>"$GITHUB_ENV"
+            exit 0
+          fi
+          test -n "$run" || { echo "nenhuma ISO pronta em $BRANCH" >&2; exit 1; }
+          echo "ISO do run $run"
+          gh run download "$run" -R "$REPO" -n "$ISO" -D iso
+          ls -lh iso
+          iso_sha=$(gh run view "$run" -R "$REPO" --json headSha --jq .headSha)
+          if [ "$iso_sha" = "$REF" ]; then
+            echo "ISO e código são do mesmo commit"
+          else
+            echo "::notice::ISO de ${iso_sha:0:7}; motor do instalador de ${REF:0:7}"
+            gh run download "$GITHUB_RUN_ID" -R "$REPO" -n motor -D motor
+          fi
+
+      - name: Instalar e usar
+        if: env.PULAR != 'sim'
+        run: sudo python3 scripts/qa/instalacao.py "${{ matrix.cenario }}" iso/roseus-*-amd64.iso resultado $(ls motor/* 2>/dev/null)
+
+      - name: Guardar telas e registro
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vm-${{ matrix.cenario }}
+          path: resultado
+          if-no-files-found: warn
+          retention-days: 14

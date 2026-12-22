@@ -173,7 +173,7 @@ Section: admin
 Priority: optional
 Maintainer: Roseus Project <gnustella-lab@users.noreply.github.com>
 Installed-Size: $(du -sk --exclude=DEBIAN "$TREE" | cut -f1)
-Depends: libc6 (>= 2.34), libglib2.0-0t64 (>= 2.80), libgtk-4-1 (>= 4.10), libadwaita-1-0 (>= 1.4), pkexec, parted, gdisk, dosfstools, e2fsprogs, xfsprogs, btrfs-progs, f2fs-tools, cryptsetup, lvm2, mdadm, squashfs-tools, rsync, util-linux, grub-common, grub2-common, grub-pc-bin, grub-efi-amd64-bin, efibootmgr, os-prober
+Depends: libc6 (>= 2.34), libglib2.0-0t64 (>= 2.80), libgtk-4-1 (>= 4.10), libadwaita-1-0 (>= 1.4), pkexec, parted, gdisk, fdisk, dosfstools, e2fsprogs, xfsprogs, btrfs-progs, f2fs-tools, ntfs-3g, cryptsetup, lvm2, mdadm, squashfs-tools, rsync, util-linux, grub-common, grub2-common, grub-pc-bin, grub-efi-amd64-bin, efibootmgr, os-prober
 Homepage: https://roseus.stella404.tech/
 Description: Instalador da Roseus Linux
  Instalador offline da Roseus Linux com interface GTK4/libadwaita e motor
