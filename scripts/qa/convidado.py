@@ -103,9 +103,9 @@ def ilha_viva():
     tocador.wait()
     confere(espera(lambda: "Faixa" not in ilha(), 15), "a música some quando o player fecha")
 
-    ilha("ILHA.settings.setValue('showClock', true)")
+    na_sessao("python3", SESSAO, "ajuste", "showClock", "true").wait()
     ilha_mostra(time.strftime("%H:"), "a ilha mostra o relógio", "live-relogio")
-    ilha("ILHA.settings.setValue('showClock', false)")
+    na_sessao("python3", SESSAO, "ajuste", "showClock", "false").wait()
 
     Path("/run/unattended-upgrades.progress").write_text("Progress: 40.0 % (teste)")
     ilha_mostra("⟳ Atualizando", "a ilha mostra as atualizações automáticas")
@@ -114,7 +114,7 @@ def ilha_viva():
     # Uma instalação de verdade pelo PackageKit, o serviço que a loja usa.
     roda("apt-get", "update")
     roda("apt-get", "install", "-y", "--no-install-recommends", "packagekit-tools")
-    loja = subprocess.Popen(["pkcon", "-y", "--noninteractive", "install", "fonts-noto-cjk"],
+    loja = subprocess.Popen(["pkcon", "-y", "--noninteractive", "install", "inkscape"],
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     ilha_mostra("%", "a ilha mostra o andamento da loja", "live-andamento", 120)
     texto = loja.communicate(timeout=400)[0]
@@ -123,14 +123,21 @@ def ilha_viva():
 
 
 def modo_claro():
-    """O que Configurações > Temas grava ao escolher o modo claro."""
+    """Escolhe o modo claro em Configurações > Temas e abre os aplicativos."""
     ajustes = na_sessao("cinnamon-settings", "themes")
     time.sleep(12)
     tela("claro-configuracoes")
+    clique = na_sessao("python3", SESSAO, "clica", "Claro")
+    erro = clique.communicate(timeout=60)[1]
+    time.sleep(3)
+    tela("claro-escolhido")
+    tema = na_sessao("gsettings", "get", "org.cinnamon.desktop.interface", "gtk-theme").communicate()[0]
+    confere("Roseus-Claro" in tema, "Configurações > Temas troca para o modo claro", tema + erro[-300:])
     ajustes.terminate()
+    # Se a escolha pela janela falhar, as telas seguintes ainda valem.
     na_sessao("gsettings", "set", "org.cinnamon.desktop.interface", "gtk-theme", "Roseus-Claro").wait()
     na_sessao("gsettings", "set", "org.x.apps.portal", "color-scheme", "prefer-light").wait()
-    time.sleep(3)
+    roda("pkill", "-x", "roseus-welcome")
     for programa in ("nemo", "roseus-welcome", "roseus-monitor", "roseus-calculator", "roseus-disk",
                      "roseus-voltar-gui", "gnome-software"):
         processo = na_sessao(programa)

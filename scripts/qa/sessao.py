@@ -3,9 +3,11 @@
 
     sessao.py tocador              um player MPRIS de mentira, até ser encerrado
     sessao.py js <código>          avalia no Cinnamon e imprime o resultado
+    sessao.py ajuste <chave> <v>   muda um ajuste da ilha como a janela dela faz
     sessao.py clica <botão>        aciona um botão pelo nome, como um leitor de tela
 """
 import json
+from pathlib import Path
 import sys
 import time
 
@@ -55,6 +57,14 @@ def js(codigo):
     return 0 if ok else 1
 
 
+def ajuste(chave, valor):
+    arquivo, = (Path.home() / ".config/cinnamon/spices/roseus-island@roseus").glob("*.json")
+    dados = json.loads(arquivo.read_text())
+    dados[chave]["value"] = json.loads(valor)
+    arquivo.write_text(json.dumps(dados, indent=4))
+    return js(f"ILHA.settings.remoteUpdate('{chave}', '{valor}')")
+
+
 def clica(nome):
     gi.require_version("Atspi", "2.0")
     from gi.repository import Atspi
@@ -80,7 +90,7 @@ def clica(nome):
     while time.time() < fim:
         for i in range(Atspi.get_desktop(0).get_child_count()):
             app = Atspi.get_desktop(0).get_child_at_index(i)
-            if app is None or "roseus" not in (app.get_name() or "").lower():
+            if app is None:
                 continue
             botao = procura(app)
             if botao:
@@ -90,4 +100,4 @@ def clica(nome):
     return 1
 
 
-sys.exit({"tocador": tocador, "js": js, "clica": clica}[sys.argv[1]](*sys.argv[2:]))
+sys.exit({"tocador": tocador, "js": js, "ajuste": ajuste, "clica": clica}[sys.argv[1]](*sys.argv[2:]))

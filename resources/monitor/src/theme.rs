@@ -281,6 +281,8 @@ const CLARO: &str = r#"
 @define-color card_shade_color      rgba(0, 0, 0, 0.09);
 @define-color shade_color           rgba(0, 0, 0, 0.09);
 @define-color scrollbar_outline_color rgba(255, 255, 255, 0.6);
+@define-color MON_CARD    #ffffff;
+@define-color MON_TRACK   #e5e7eb;
 "#;
 
 fn carregar(provider: &gtk::CssProvider, escuro: bool) {

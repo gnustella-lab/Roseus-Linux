@@ -23,6 +23,7 @@ name='Roseus'
 [org/cinnamon/desktop/interface]
 gtk-theme='Roseus'
 icon-theme='Roseus'
+cursor-theme='Roseus-Cursor'
 font-name='Inter 10'
 
 # No Cinnamon quem responde "claro ou escuro?" aos aplicativos é o portal do

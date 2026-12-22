@@ -274,6 +274,8 @@ for modo in ("dark", "light"):
     variante, = estilo[modo]
     assert (temas / variante["gtk"] / "gtk-3.0/gtk.css").is_file(), variante["gtk"]
     assert (temas / variante["cinnamon"] / "cinnamon/cinnamon.css").is_file(), variante["cinnamon"]
+    # Configurações > Temas ignora o cursor "Adwaita" e descarta a variante.
+    assert (temas.parent / "icons" / variante["cursor"] / "cursors").is_symlink(), variante["cursor"]
 PY
 then
 	printf 'ok    %s oferece os modos escuro e claro\n' "$ESTILOS"

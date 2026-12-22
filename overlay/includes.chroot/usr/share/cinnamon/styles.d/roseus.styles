@@ -9,7 +9,7 @@
                     "gtk": "Roseus",
                     "icons": "Roseus",
                     "cinnamon": "Roseus",
-                    "cursor": "Adwaita",
+                    "cursor": "Roseus-Cursor",
                     "color": "#e978a0",
                     "default": "true"
                 }
@@ -20,7 +20,7 @@
                     "gtk": "Roseus-Claro",
                     "icons": "Roseus",
                     "cinnamon": "Roseus",
-                    "cursor": "Adwaita",
+                    "cursor": "Roseus-Cursor",
                     "color": "#e978a0",
                     "default": "true"
                 }
