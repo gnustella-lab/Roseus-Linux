@@ -48,6 +48,10 @@ Todas as mudanças relevantes desta distribuição. O formato segue
 
 ### Corrigido
 
+- **Instalação em UEFI:** o motor recusava o identificador da partição EFI
+  (`2014-CED2`, formato da FAT) ao gravar o `fstab`, e a instalação parava em
+  "Falha ao gravar fstab e crypttab". O defeito existia desde a 0.6.0; os testes
+  anteriores só tinham instalado em BIOS.
 - **Som por Bluetooth:** o `pulseaudio` vinha junto do PipeWire e disputava o
   dispositivo; saiu em favor do `pipewire-audio`.
 - `docs/SECURE-BOOT.md` dizia que o lockdown permite hibernar e carregar módulo

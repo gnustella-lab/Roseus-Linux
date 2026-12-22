@@ -12,6 +12,8 @@ on:
     branches-ignore: [main]
     paths:
       - scripts/qa/**
+      - resources/setup/crates/setup-engine/**
+      - resources/setup/crates/setup-plan/**
       - .github/workflows/instalacao.yml
   workflow_dispatch:
 
@@ -24,8 +26,40 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  vm:
+  # Motor do instalador deste commit. Só é usado quando a ISO é de um commit
+  # anterior, para não esperar uma ISO nova a cada correção do instalador.
+  motor:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    container:
+      image: debian:trixie-slim
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      REF: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - name: Compilar
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates cargo rustc build-essential pkg-config
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git init -q --object-format=sha256 "$GITHUB_WORKSPACE"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          git fetch -q --no-tags --depth=1 origin "+${REF}:refs/heads/build"
+          git checkout -q build
+          cd resources/setup
+          cargo build --release --locked -p setup-engine
+          ls -l target/release/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: motor
+          path: resources/setup/target/release/roseus-setup-engine
+          if-no-files-found: error
+          retention-days: 3
+
+  vm:
+    needs: motor
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
@@ -65,9 +99,16 @@ jobs:
           echo "ISO do run $run"
           gh run download "$run" -R "$REPO" -n roseus-iso -D iso
           ls -lh iso
+          iso_sha=$(gh run view "$run" -R "$REPO" --json headSha --jq .headSha)
+          if [ "$iso_sha" = "$REF" ]; then
+            echo "ISO e código são do mesmo commit"
+          else
+            echo "::notice::ISO de ${iso_sha:0:7}; motor do instalador de ${REF:0:7}"
+            gh run download "$GITHUB_RUN_ID" -R "$REPO" -n motor -D motor
+          fi
 
       - name: Instalar e usar
-        run: sudo python3 scripts/qa/instalacao.py "${{ matrix.cenario }}" iso/roseus-*-amd64.iso resultado
+        run: sudo python3 scripts/qa/instalacao.py "${{ matrix.cenario }}" iso/roseus-*-amd64.iso resultado $(ls motor/* 2>/dev/null)
 
       - name: Guardar telas e registro
         if: always()

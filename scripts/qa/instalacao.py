@@ -1,7 +1,9 @@
 #!/usr/bin/python3
 """Instala a ISO numa VM, sem interface, e usa o sistema instalado.
 
-    scripts/qa/instalacao.py <cenário> <ISO> <pasta de resultados>
+    scripts/qa/instalacao.py <cenário> <ISO> <pasta de resultados> [motor]
+
+Com [motor], usa esse roseus-setup-engine no lugar do que está na ISO.
 
 O disco instalado inicia pelo GRUB dele, sem nenhum ajuste: a unidade de teste
 entra por credencial SMBIOS do systemd. Precisa de qemu, ovmf, e2fsprogs e, no
@@ -206,8 +208,11 @@ def main():
     qa = tmp / "qa"
     qa.mkdir()
     shutil.copy(AQUI / "convidado.py", qa)
+    if len(sys.argv) > 4:
+        shutil.copy(sys.argv[4], qa / "motor")
+        print("motor do instalador: fora da ISO")
     (qa / "cenario.json").write_text(json.dumps(cenario))
-    roda("mke2fs", "-q", "-t", "ext4", "-L", "ROSEUSQA", "-d", str(qa), str(tmp / "qa.img"), "16M")
+    roda("mke2fs", "-q", "-t", "ext4", "-L", "ROSEUSQA", "-d", str(qa), str(tmp / "qa.img"), "64M")
 
     vm = VM(cenario, tmp, saida, iso)
     if cenario["modo"] == "alongside":

@@ -133,6 +133,12 @@ def instalar(cenario):
     if cenario.get("telas"):
         area_de_trabalho()
     motor = "/usr/libexec/roseus-setup-engine"
+    novo = Path(__file__).with_name("motor")
+    if novo.exists():
+        # O artefato do CI perde a permissão de execução.
+        motor = "/run/roseus-setup-engine"
+        roda("install", "-m", "0755", str(novo), motor)
+        diz("info", "usando o motor do commit em teste, não o da ISO")
     probe = json.loads(saida(motor, "--probe"))
     confere(probe["secure_boot"] == cenario.get("secure_boot", False), "probe: Secure Boot")
     pedido = {"type": "start", "version": 1, "plan": monta_plano(cenario, probe),
