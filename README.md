@@ -80,6 +80,8 @@ memória em repouso, abertura instantânea e menos superfície de ataque.
   reinstalar a ISO. Publicado e reassinado pelo CI (workflow `apt-publish`)
   com `./scripts/repo-publish.sh`.
 - pt_BR, teclado ABNT2 e fuso America/Sao_Paulo por padrão.
+- Modo claro e escuro em Configurações > Temas, seguidos pelos aplicativos da
+  distro, GTK e libadwaita.
 - ISO híbrida: inicia em BIOS e UEFI, inclusive a partir de pendrive.
 
 ### Atualizar da 0.7.1
@@ -197,6 +199,11 @@ dist/roseus-0.7.1-amd64.iso
 dist/roseus-0.7.1-amd64.iso.sha256
 dist/roseus-0.7.1-amd64.iso.zsync   (se zsyncmake estiver instalado)
 ```
+
+`ROSEUS_EDICAO=essencial ./scripts/docker-build.sh` gera a edição essencial
+(`roseus-<versão>-essencial-amd64.iso`): a mesma distro sem o `roseus-dev`, que
+se instala depois pelo apt. Na release, a edição que couber em 2 GiB sobe num
+arquivo só, sem precisar juntar partes.
 
 No host é preciso ter Docker ou Podman. O script aceita `CONTAINER_ENGINE=podman`.
 

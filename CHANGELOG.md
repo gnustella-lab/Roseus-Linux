@@ -42,8 +42,10 @@ Todas as mudanças relevantes desta distribuição. O formato segue
 - **Modo claro** (`Roseus-Claro`) em Configurações > Temas, para os aplicativos
   GTK, libadwaita e os da Roseus. O painel, o menu e a ilha continuam escuros,
   e aplicativos Qt também.
-- **Edição essencial da ISO**, sem as ferramentas de desenvolvimento, que voltam
-  com `apt install roseus-dev`.
+- **Edição essencial da ISO** (2,05 GB, um arquivo só), sem as ferramentas de
+  desenvolvimento, que voltam com `apt install roseus-dev`. A completa caiu de
+  3,69 para 3,20 GB: saíram fontes repetidas em outros pesos, firmware de
+  datacenter e os papéis de parede do GNOME.
 - Tela de abertura própria (Plymouth), perfis de energia, leitor de digital,
   leitor de tela, corretor em português, NTFS e impressoras HP.
 - CI: testes dos crates a cada push e instalação da ISO em VM (BIOS, UEFI,

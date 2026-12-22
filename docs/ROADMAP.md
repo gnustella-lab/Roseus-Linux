@@ -16,6 +16,9 @@
 - [x] Sistema instalado inicia com Secure Boot ligado (medido em VM)
 - [ ] Validar em hardware real: Secure Boot, suspensão, hibernação, NVIDIA, Bluetooth, digital
 - [ ] Gestos do touchpad: o Cinnamon depende do `touchegg`, ausente do trixie
+- [x] Edição essencial da ISO num arquivo só (2,05 GB; a completa segue em partes)
+- [x] Carregador na partição EFI acompanha as atualizações do shim e do GRUB
+- [ ] Certificado digital A3: falta um token para testar
 - [x] Tema claro (aplicativos; painel, ilha e apps Qt seguem escuros)
 
 ## 0.7.1 — Centifolia (correção do instalador)

@@ -23,6 +23,7 @@ mkdir -p dist
 "$ENGINE" run --rm --privileged \
 	-v "$ROOT":/src:ro \
 	-v "$ROOT/dist":/out \
+	-e ROSEUS_EDICAO="${ROSEUS_EDICAO:-completa}" \
 	roseus-builder \
 	bash -c '
 		set -euo pipefail
