@@ -211,7 +211,8 @@ fn build_ui(app: &adw::Application, options: &Options) {
     bottom_bar.append(&bottom_switcher);
 
     let revealer = gtk::Revealer::new();
-    revealer.set_transition_type(gtk::RevealerTransitionType::Crossfade);
+    // Crossfade reservaria a altura da barra mesmo escondida: uma faixa vazia.
+    revealer.set_transition_type(gtk::RevealerTransitionType::SlideUp);
     revealer.set_transition_duration(160);
     revealer.set_reveal_child(false);
     revealer.set_child(Some(&bottom_bar));

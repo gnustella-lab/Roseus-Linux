@@ -590,21 +590,19 @@ O ISO final é `dist/roseus-<VERSION>-amd64.iso`.
 A mídia live inicia com Secure Boot ligado porque usa a cadeia assinada da Debian:
 o `live-build` instala `shim-signed` e `grub-efi-amd64-signed` no chroot e grava
 `shimx64.efi.signed` e `gcdx64.efi.signed` em `\EFI\boot` do ISO — os binários do
-ISO são byte a byte os do pacote. No sistema instalado não há essa garantia: o
-módulo `boot` do `roseus-setup-engine` chama `grub-install` e não confere qual
-dos dois caminhos foi gravado, e a cópia de fallback grava o GRUB
-(`\EFI\debian\grubx64.efi`, não o shim) em `\EFI\BOOT\BOOTX64.EFI`, que o
-firmware recusa quando o Secure Boot está ligado. Nenhum ISO da distro foi
-inicializado em hardware real até hoje, então o suporte é "não testado" antes de
-ser "quebrado". O id `debian` passado ao `grub-install` existe porque o
-`grubx64.efi` assinado tem `/EFI/debian` gravado como prefixo; instalar em
-`\EFI\roseus\` cairia em prompt `grub>`. Quando o firmware é UEFI e o Secure
-Boot está ligado, o resumo do instalador mostra um aviso explícito e aponta para o
-guia; nenhuma chave MOK é gerada ou inscrita automaticamente.
+ISO são byte a byte os do pacote. O sistema instalado usa a mesma cadeia: o
+`roseus-installer` depende de `shim-signed` e `grub-efi-amd64-signed`, e com eles
+presentes o `grub-install` grava o shim, inclusive em `\EFI\BOOT\BOOTX64.EFI`. O
+cenário `secureboot-btrfs` do workflow `instalacao` instala e inicia uma VM com
+Secure Boot ligado; em hardware real isso ainda não foi medido. O id `debian`
+passado ao `grub-install` existe porque o `grubx64.efi` assinado tem `/EFI/debian`
+gravado como prefixo; instalar em `\EFI\roseus\` cairia em prompt `grub>`. O
+instalador avisa o que muda com Secure Boot ligado; nenhuma chave MOK é gerada ou
+inscrita por ele.
 
-A decisão é documentar, não automatizar. O guia completo — cadeia
-shim→GRUB→kernel, o caminho recomendado (desligar o Secure Boot no firmware, com o
-menu típico por fabricante), o caminho avançado com chave própria
+A decisão sobre MOK é documentar, não automatizar. O guia completo — cadeia
+shim→GRUB→kernel, quando e como desligar o Secure Boot (com o menu típico por
+fabricante), o caminho avançado com chave própria
 (`/var/lib/shim-signed/mok/`, `mokutil --import`, a tela azul do shim, `sbsign`,
 `sign-file`), a recuperação de um sistema que já não inicia e as armadilhas
 (NVIDIA/DKMS, hibernação, MOK por máquina, atualização do shim) — está em
@@ -617,7 +615,5 @@ kernel que a sua máquina aceita, sem forma de revogar. É o mesmo argumento de
 exige sigilo deveria ficar fora do CI e do repositório — e no caso do MOK nem
 um secret resolve, porque a chave iria dentro do próprio ISO. Fazer
 certo significa chave por instalação, gerada no primeiro boot e confirmada no
-console, mais reassinatura de kernel e módulos a cada atualização — release
-própria, e só depois de existir teste de boot com Secure Boot ligado na matriz de
-QA. Enquanto isso, o roadmap continua com o item aberto e a documentação é o
-entregável.
+console, mais reassinatura de kernel e módulos a cada atualização. O DKMS já faz
+isso para os módulos, e o assistente da NVIDIA usa a chave dele.

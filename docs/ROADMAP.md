@@ -10,7 +10,9 @@
 - [x] Atualizações automáticas de segurança, firewall ligado, chaves restritas
 - [x] Assistente do driver NVIDIA, com registro da chave no Secure Boot
 - [x] Contêiner isolado por projeto (`roseus-ambiente`)
-- [ ] Validar em hardware real: suspensão, hibernação, NVIDIA, Bluetooth, digital
+- [x] ISO instalada em VM a cada build no CI: BIOS, UEFI, disco cifrado, Secure Boot e Windows ao lado
+- [x] Sistema instalado inicia com Secure Boot ligado (medido em VM)
+- [ ] Validar em hardware real: Secure Boot, suspensão, hibernação, NVIDIA, Bluetooth, digital
 - [ ] Gestos do touchpad: o Cinnamon depende do `touchegg`, ausente do trixie
 - [ ] Tema claro
 
@@ -292,5 +294,5 @@ A afirmação de que "o ISO nunca foi bootado" valia até a 0.3.0 e caiu:
 
 O que segue aberto é o que uma VM não prova: instalação e primeiro boot em
 hardware real (Intel, AMD, NVIDIA, Wi-Fi, suspensão, Secure Boot) e a matriz
-de QA completa do instalador (`docs/setup/QA.md`). O boot-test ainda não roda
-no CI.
+de QA completa do instalador (`docs/setup/QA.md`). Desde a 0.8.0, o workflow
+`instalacao` instala e inicia cada ISO em cinco VMs no CI.

@@ -2,6 +2,7 @@ etc/apt/apt.conf.d
 etc/dconf
 etc/default/grub.d/10-roseus.cfg
 etc/flatpak/remotes.d/flathub.flatpakrepo
+etc/fonts/conf.d/60-roseus-ubuntu.conf
 etc/lightdm
 etc/skel
 etc/sysctl.d/90-roseus-performance.conf

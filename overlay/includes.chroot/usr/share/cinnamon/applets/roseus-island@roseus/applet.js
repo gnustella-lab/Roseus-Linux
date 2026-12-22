@@ -131,7 +131,7 @@ class RoseusIslandApplet extends Applet.TextIconApplet {
         this.actor.add_style_class_name('roseus-island-pill');
         this.actor.connect('scroll-event', (actor, event) => this._onPillScroll(event));
         this.set_applet_icon_symbolic_name('empty-notif');
-        this.set_applet_label('');
+        this._setPillLabel('');
         this.set_applet_tooltip(_("Notificações"));
     }
 
@@ -1352,6 +1352,15 @@ class RoseusIslandApplet extends Applet.TextIconApplet {
         return ngettext("%d notificação", "%d notificações", count).format(count);
     }
 
+    // A pill tem largura mínima, e o ator encosta os filhos à esquerda. Sem
+    // texto, o ícone ocupa a folga toda e fica no centro.
+    _setPillLabel(text) {
+        this.set_applet_label(text);
+        this.actor.child_set(this._applet_icon_box, {
+            expand: text === '', x_fill: false, x_align: St.Align.MIDDLE
+        });
+    }
+
     _updateList() {
         if (this._destroyed) return;
 
@@ -1363,7 +1372,7 @@ class RoseusIslandApplet extends Applet.TextIconApplet {
         let parts = [];
         if (this.showNotificationCount && count > 0) parts.push(String(count));
         if (this._media) parts.push((this._media.playing ? '♪ ' : '⏸ ') + this._ellipsize(this._media.title, MEDIA_CHARS));
-        this.set_applet_label(parts.join('   '));
+        this._setPillLabel(parts.join('   '));
         this.set_applet_tooltip(this._media ? this._mediaTooltip() : _("Notificações"));
 
         if (this.menu_label) this.menu_label.label.set_text(this._countText(count));

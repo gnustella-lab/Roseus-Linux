@@ -66,7 +66,7 @@ def na_sessao(*args):
         ["runuser", "-u", "roseus", "--", "env", "DISPLAY=:0",
          "XAUTHORITY=/home/roseus/.Xauthority", f"XDG_RUNTIME_DIR=/run/user/{uid}",
          f"DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{uid}/bus", *args],
-        stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
 
 
 def area_de_trabalho():
@@ -74,6 +74,13 @@ def area_de_trabalho():
             "a sessão live abre o Cinnamon")
     time.sleep(30)
     tela("live-inicio")
+    # É por aqui que libadwaita, Flatpaks e o navegador decidem claro ou escuro.
+    portal = na_sessao("gdbus", "call", "--session", "--dest", "org.freedesktop.portal.Desktop",
+                       "--object-path", "/org/freedesktop/portal/desktop", "--method",
+                       "org.freedesktop.portal.Settings.Read",
+                       "org.freedesktop.appearance", "color-scheme")
+    resposta = portal.communicate(timeout=60)[0].strip()
+    confere("uint32 1" in resposta, "o portal informa a preferência pelo escuro", resposta)
     for programa in ("roseus-voltar-gui", "roseus-monitor", "roseus-setup"):
         processo = na_sessao(programa)
         time.sleep(10)
@@ -199,6 +206,9 @@ def geral(cenario):
     confere("Status: active" in saida("ufw", "status"), "firewall ligado")
     confere(ativo("docker.socket") and not ativo("docker.service"), "Docker só sob demanda")
     confere(roda("id", "teste").returncode == 0, "conta criada")
+    config = roda("lightdm", "--show-config")
+    confere("greeter-hide-users=false" in config.stdout + config.stderr,
+            "a tela de login mostra as contas")
     for pacote in ("roseus-theme", "roseus-island", "roseus-settings", "roseus-voltar",
                    "pipewire-audio", "unattended-upgrades"):
         estado = saida("dpkg-query", "-W", "-f=${db:Status-Status}", pacote)
