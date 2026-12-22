@@ -140,6 +140,7 @@ class VM:
     def acompanha(self, fase, limite):
         """Segue a fase até a VM desligar. Devolve True se ela passou."""
         resultado = None
+        terminou_em = None
         comecou = False
         proxima_senha = self.ligada_em + 12
         while time.time() - self.ligada_em < limite:
@@ -151,6 +152,7 @@ class VM:
                     self.captura(resto)
                 elif tipo == "fim":
                     resultado = resto == "ok"
+                    terminou_em = time.time()
                 elif tipo == "hiberna":
                     self.espera_desligar(180)
                     print(f"[{fase}] VM desligada pela hibernação; religando", flush=True)
@@ -159,6 +161,16 @@ class VM:
                     proxima_senha = self.ligada_em + 12
             if self.processo.poll() is not None:
                 return bool(resultado)
+            if terminou_em and time.time() > terminou_em + 60:
+                # A sessão live espera um Enter para "remover a mídia"; o disco
+                # já foi desmontado e sincronizado.
+                self.comando("sendkey ret")
+                if time.time() > terminou_em + 80:
+                    self.comando("quit")
+            if fase == "instalar" and not comecou and 8 < time.time() - self.ligada_em < 40:
+                # O menu da ISO não tem tempo limite.
+                self.comando("sendkey ret")
+                time.sleep(4)
             if self.cenario.get("cifrar") and fase != "instalar" and not comecou \
                     and time.time() > proxima_senha:
                 self.captura(f"{fase}-senha-{int(time.time() - self.ligada_em)}s")
