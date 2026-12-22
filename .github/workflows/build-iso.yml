@@ -131,8 +131,8 @@ jobs:
       - name: Gerar os .deb dos apps Rust
         env:
           # O gtk4-rs satura os nucleos disponiveis e passar disso troca CPU por
-          # memoria; 2 e o que o runner hospedado tem de garantido.
-          CARGO_BUILD_JOBS: "2"
+          # memoria; 4 e o que o runner hospedado tem hoje (16 GB).
+          CARGO_BUILD_JOBS: "4"
         run: |
           set -euo pipefail
           # Compilar aqui, e nao versionar binario: o .deb que entra na imagem

@@ -14,9 +14,9 @@ O que muda para quem usa a distro. Para o registro técnico completo, veja o
 - O **driver da NVIDIA** é instalado com um botão em Boas-vindas > Drivers.
 - Atualizações de segurança chegam sozinhas, o firewall vem ligado e o fone Bluetooth volta a ter som.
 - A ilha mostra a música que está tocando: clique do meio pausa, a roda troca de faixa.
-- Tema, ilha e ajustes agora são atualizados pelo `apt`.
+- Tema, ilha e ajustes agora são atualizados junto com o sistema.
 
-**Quem já usa a 0.7.1:** rode `sudo apt update && sudo apt full-upgrade`. O `full-upgrade` é necessário porque o PulseAudio sai. O firewall não é ligado sozinho em instalações existentes, e os pontos de volta só funcionam se o sistema estiver em btrfs.
+**Quem já usa a 0.7.1:** a atualização troca o programa de som e precisa de um passo a mais, explicado no README. O firewall não é ligado sozinho em quem já instalou, e voltar a um ponto anterior só funciona em instalações feitas com a opção btrfs.
 
 ## 0.7.1 — 16 de dezembro de 2026
 

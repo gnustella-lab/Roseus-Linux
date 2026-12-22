@@ -82,6 +82,16 @@ memória em repouso, abertura instantânea e menos superfície de ataque.
 - pt_BR, teclado ABNT2 e fuso America/Sao_Paulo por padrão.
 - ISO híbrida: inicia em BIOS e UEFI, inclusive a partir de pendrive.
 
+### Atualizar da 0.7.1
+
+```sh
+sudo apt update && sudo apt full-upgrade
+```
+
+O `full-upgrade` é necessário porque o PulseAudio sai em favor do PipeWire. O
+firewall não é ligado em instalações existentes (`sudo ufw enable`), e os pontos
+de volta exigem a raiz em btrfs no layout do instalador.
+
 ## Instalar pelo repositório
 
 Em uma Roseus já instalada, o repositório está configurado e assinado. Para

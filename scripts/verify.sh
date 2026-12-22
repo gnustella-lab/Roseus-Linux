@@ -100,7 +100,7 @@ else
 	fail=1
 fi
 
-voltar_deb="overlay/packages.chroot/roseus-voltar_${ver}_amd64.deb"
+voltar_deb="overlay/packages.chroot/roseus-voltar_$(cat VERSION)_amd64.deb"
 if [ -s "$voltar_deb" ]; then
 	voltar_lista="$(dpkg-deb -c "$voltar_deb")"
 	for path in usr/bin/roseus-voltar usr/bin/roseus-voltar-gui \
