@@ -5,7 +5,7 @@ Origin: Roseus
 Label: Roseus Linux
 Suite: roseus
 Codename: roseus
-Date: Mon, 14 Dec 2026 17:52:11 UTC
+Date: Tue, 22 Dec 2026 18:49:01 UTC
 Architectures: amd64
 Components: main
 Description: Roseus Linux - repositorio oficial de pacotes
@@ -22,11 +22,11 @@ SHA256:
  2e3092e544cc9f76f12f495984961b030491be31e6d0f1b3c167f8cf89261dd8 4173 main/binary-amd64/Packages.gz
  be5c52ceaa6b66e603d030bb93377a7581f03720aa23b59bf8ced6c4c1578b6d 146 main/binary-amd64/Release
 Acquire-By-Hash: yes
-Valid-Until: Mon, 28 Dec 2026 17:52:11 UTC
+Valid-Until: Tue, 05 Jan 2027 18:49:01 UTC
 -----BEGIN PGP SIGNATURE-----
 
-iHUEARYKAB0WIQRZBZ7QsUMRYXxS2b2TxwEzgp3WuAUCayAsywAKCRCTxwEzgp3W
-uDKXAP9KuoRTBPY2YmlfHh0Sp5Iv1Q9ITtAhPsxghVRHzJTjIgD/cixN6731ft+n
-PbAO36PCG29su7P2sGtM4vpUa7CbZA8=
-=Cmhr
+iHUEARYKAB0WIQRZBZ7QsUMRYXxS2b2TxwEzgp3WuAUCayrGHQAKCRCTxwEzgp3W
+uNA/AP9P/GvevoSGqFJQUXqjh5rBblAKk7xC18+L9kraGRfrlgEA1c1oAy/Ggy2Q
+JXw4QxY7AqmkIcp+10C3Fx3jwfHUhQk=
+=CbCe
 -----END PGP SIGNATURE-----
