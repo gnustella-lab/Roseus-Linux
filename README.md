@@ -72,7 +72,8 @@ memória em repouso, abertura instantânea e menos superfície de ataque.
 - Ferramentas de terminal: git, neovim, tmux, ripgrep, fd, fzf, btop, jq e afins.
 - Repositório APT próprio, assinado, em `https://roseus.stella404.tech/apt`.
   Um `apt upgrade` no sistema instalado recebe as atualizações da distro sem
-  reinstalar a ISO. Publicado pelo mantenedor com `./scripts/repo-publish.sh`.
+  reinstalar a ISO. Publicado e reassinado pelo CI (workflow `apt-publish`)
+  com `./scripts/repo-publish.sh`.
 - pt_BR, teclado ABNT2 e fuso America/Sao_Paulo por padrão.
 - ISO híbrida: inicia em BIOS e UEFI, inclusive a partir de pendrive.
 
@@ -242,7 +243,8 @@ metapacotes estão na versão do `VERSION`, que o Flectar está presente e que a
 listas e chaves existem; também exige a seção `[VERSION]` no `CHANGELOG` (o
 workflow extrai as notas dela). Não usa rede, GPG nem `lb build`.
 
-Publicar o repositório (fora do `make`, porque exige a chave GPG):
+O workflow `apt-publish` publica o repositório a cada tag `v*` e o reassina
+toda semana. Para publicar à mão (fora do `make`, porque exige a chave GPG):
 
 ```sh
 sudo apt install reprepro

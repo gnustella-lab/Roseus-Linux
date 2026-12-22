@@ -508,9 +508,10 @@ a distro não tem como revogar sem uma atualização de shim. Um passo manual qu
 usuário faz na própria máquina, com a própria chave, é mais seguro do que uma
 automação que distribui segredo.
 
-É o mesmo raciocínio de "A publicação é manual, de propósito", em
-[ARCHITECTURE.md](ARCHITECTURE.md#a-publicação-é-manual-de-propósito): a chave
-privada não vai para o CI, e o que exige sigilo fica na máquina do mantenedor.
+O repositório APT seguia o mesmo raciocínio até 2026-12-20, quando passou a ser
+assinado no CI ([ARCHITECTURE.md](ARCHITECTURE.md#publicação-automática)). Lá a
+chave fica num secret restrito à `main`; um MOK automatizado não tem esse
+recurso, porque a chave teria de ir dentro do próprio ISO.
 
 Automatizar direito significaria: uma chave por instalação, gerada no primeiro boot,
 inscrita com confirmação no console, e um hook que reassina kernel e módulos a cada
