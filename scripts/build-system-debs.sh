@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Monta roseus-theme, roseus-island e roseus-settings a partir do overlay.
+# Monta roseus-theme, roseus-island e roseus-settings a partir do overlay, e o
+# roseus-archive-keyring a partir das chaves em resources/system.
 #
 #   ./scripts/build-system-debs.sh           # grava em overlay/packages.chroot
 #   ./scripts/build-system-debs.sh -o DIR    # grava em outro diretorio
@@ -18,7 +19,7 @@ cd "$ROOT"
 SRC="$ROOT/resources/system"
 OVERLAY="$ROOT/overlay/includes.chroot"
 DEST="$ROOT/overlay/packages.chroot"
-PACKAGES=(roseus-theme roseus-island roseus-settings)
+PACKAGES=(roseus-archive-keyring roseus-theme roseus-island roseus-settings)
 VERSION="$(cat VERSION)"
 CODENAME="$(cat CODENAME)"
 MAINTAINER="Roseus Project <gnustella-lab@users.noreply.github.com>"
@@ -33,7 +34,7 @@ while [ $# -gt 0 ]; do
 			shift 2
 			;;
 		-h | --help)
-			sed -n '2,12p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+			sed -n '2,13p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 			exit 0
 			;;
 		*)
@@ -73,14 +74,16 @@ for pkg in "${PACKAGES[@]}"; do
 			# Ultima camada sobre Mint-Y e Fluent, so na copia empacotada.
 			python3 resources/icons/launchers.py "$tree/usr/share/icons/Roseus"
 			;;
+		roseus-archive-keyring)
+			mkdir -p "$tree/usr/share/keyrings"
+			for key in roseus helium; do
+				cp "$SRC/$pkg/$key.asc" "$tree/usr/share/keyrings/$key-archive-keyring.asc"
+			done
+			;;
 		roseus-settings)
-			mkdir -p "$tree/usr/lib" "$tree/usr/share/keyrings"
+			mkdir -p "$tree/usr/lib"
 			sed -e "s/@VERSION@/$VERSION/g" -e "s/@CODENAME@/$CODENAME/g" \
 				"$SRC/$pkg/os-release.in" >"$tree/usr/lib/os-release"
-			for key in roseus helium; do
-				cp "overlay/archives/$key.key.chroot" \
-					"$tree/usr/share/keyrings/$key-archive-keyring.asc"
-			done
 			;;
 	esac
 

@@ -53,7 +53,8 @@ done
 # O que um .deb da distro já traz sai de includes.chroot: a imagem recebe esses
 # arquivos pelo pacote, como uma máquina instalada. Sem isto a cópia solta
 # passaria por cima e esconderia um pacote incompleto.
-for deb in config/packages.chroot/roseus-theme_*.deb \
+for deb in config/packages.chroot/roseus-archive-keyring_*.deb \
+	config/packages.chroot/roseus-theme_*.deb \
 	config/packages.chroot/roseus-island_*.deb \
 	config/packages.chroot/roseus-settings_*.deb; do
 	if [ ! -s "$deb" ]; then
@@ -68,6 +69,12 @@ for deb in config/packages.chroot/roseus-*.deb; do
 		done
 done
 find config/includes.chroot -mindepth 1 -type d -empty -delete
+
+# O live-build instala os .deb de config/archives antes do primeiro apt update,
+# em todos os chroots que usa: as fontes já nascem com a chave definitiva.
+mkdir -p config/archives
+rm -f config/archives/*.key* config/archives/*.list.* config/archives/*.deb
+cp config/packages.chroot/roseus-archive-keyring_*.deb config/archives/
 
 find config -type f -name '*.in' | while IFS= read -r f; do
 	sed -e "s/@VERSION@/$VERSION/g" -e "s/@CODENAME@/$CODENAME/g" "$f" > "${f%.in}"

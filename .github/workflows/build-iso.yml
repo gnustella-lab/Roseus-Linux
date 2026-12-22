@@ -116,6 +116,8 @@ jobs:
             resources/disk/target
             resources/voltar/target
             resources/ambiente/target
+            resources/calculator/target
+            resources/setup/target
           key: cargo-apps-${{ runner.os }}-${{ hashFiles('resources/welcome/Cargo.lock', 'resources/monitor/Cargo.lock', 'resources/disk/Cargo.lock', 'resources/voltar/Cargo.lock') }}
           restore-keys: |
             cargo-apps-${{ runner.os }}-
@@ -169,6 +171,8 @@ jobs:
             resources/disk/target
             resources/voltar/target
             resources/ambiente/target
+            resources/calculator/target
+            resources/setup/target
           key: ${{ steps.cargo.outputs.cache-primary-key }}
 
       - name: Conferir o .deb do calculator
@@ -262,7 +266,7 @@ jobs:
 
           # Tema, ilha, ajustes e pontos de volta: fora do manifesto, a maquina
           # instalada nunca mais receberia atualizacao deles.
-          for pkg in roseus-theme roseus-island roseus-settings roseus-voltar roseus-ambiente \
+          for pkg in roseus-archive-keyring roseus-theme roseus-island roseus-settings roseus-voltar roseus-ambiente \
             pipewire-audio unattended-upgrades power-profiles-daemon; do
             if grep -qE "^${pkg}([[:space:]]|$)" /tmp/image-packages.txt; then
               echo "ok: ${pkg} esta na imagem"

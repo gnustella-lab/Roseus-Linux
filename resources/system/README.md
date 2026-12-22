@@ -1,13 +1,14 @@
 # Pacotes do sistema
 
-`scripts/build-system-debs.sh` monta três pacotes a partir de
+`scripts/build-system-debs.sh` monta estes pacotes, quase todos a partir de
 `overlay/includes.chroot/`, que continua sendo a única fonte:
 
 | Pacote | Conteúdo |
 |---|---|
+| `roseus-archive-keyring` | chaves dos repositórios (`roseus.asc` e `helium.asc`, aqui mesmo) |
 | `roseus-theme` | tema GTK/Cinnamon, ícones, fundos e tela de abertura |
 | `roseus-island` | applet da ilha de notificações |
-| `roseus-settings` | dconf, `/etc`, `os-release`, atualizações automáticas e chaves dos repositórios |
+| `roseus-settings` | dconf, `/etc`, `os-release`, atualizações automáticas |
 
 Sem eles, uma correção de tema ou de configuração só chegaria a quem
 reinstalasse: `includes.chroot` é copiado uma vez, na criação da imagem.

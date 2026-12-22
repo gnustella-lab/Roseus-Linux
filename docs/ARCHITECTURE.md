@@ -257,10 +257,10 @@ Quatro detalhes obrigatórios:
   informações fracas de segurança".
 - **`apt/db/` fora do git** — é reconstruível a partir do `pool/`.
 
-O repositório entra na imagem por `overlay/archives/roseus.list.chroot` + `roseus.key`
+O repositório entra na imagem por `overlay/archives/roseus.list` + `roseus-archive-keyring`
 (sufixo `.list`, não `.list.chroot`: só o `.list` permanece no sistema
 instalado). O `verify.sh` exige a chave PGP, o `signed-by` casando com
-`roseus.key.chroot.asc`, a versão dos metapacotes igual ao `VERSION` e a presença do
+a chave do pacote, a versão dos metapacotes igual ao `VERSION` e a presença do
 `InRelease`.
 
 No cliente instalado:
@@ -395,13 +395,10 @@ O Firefox foi removido da lista de apps. O Helium (`helium-bin`) vem do
 repositório APT oficial do projeto, que é adicionado ao live e permanece no
 sistema instalado para atualizações:
 
-- `overlay/archives/helium.list.chroot` — linha `deb` com `signed-by`;
-- `overlay/archives/helium.key.chroot` — chave pública em ASCII;
-- `9970-roseus-repositorios.hook.chroot` — grava a fonte do sistema final;
-- durante o build o live-build copia a chave para `/etc/apt/trusted.gpg.d/`, onde
-  o APT a aceitaria para qualquer repositório; no fim ele a remove, e a fonte
-  final aponta para `/usr/share/keyrings/helium-archive-keyring.asc`, do pacote
-  `roseus-settings`. A chave do navegador só vale para o navegador;
+- `overlay/archives/helium.list` — linha `deb` com `signed-by`;
+- `roseus-archive-keyring` — pacote com a chave, em `/usr/share/keyrings/`; o
+  `auto/config` o copia para `config/archives/`, de onde o live-build o instala
+  antes do primeiro `apt update`. A chave do navegador só vale para o navegador;
 - `/etc/xdg/mimeapps.list` define o Helium para `http`, `https`, HTML e XML;
 - `9920-roseus-default-browser.hook.chroot` registra o binário em
   `x-www-browser` e atualiza o cache de aplicativos.

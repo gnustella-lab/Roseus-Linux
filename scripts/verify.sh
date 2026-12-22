@@ -131,16 +131,6 @@ else
 	printf 'aviso: rsvg-convert ausente; pacotes do sistema nao gerados\n'
 fi
 
-# Uma chave de terceiros em trusted.gpg.d assina qualquer repositorio.
-for repo in roseus helium; do
-	if grep -q "^grava $repo https://" overlay/hooks/normal/9970-roseus-repositorios.hook.chroot; then
-		printf 'ok    %s: chave restrita ao proprio repositorio\n' "$repo"
-	else
-		printf 'FALHA hook 9970 nao grava a fonte %s com a chave propria\n' "$repo"
-		fail=1
-	fi
-done
-
 # Os metapacotes sao gerados por scripts/build-metapackages.sh e ignorados pelo
 # git, entao precisam existir em disco antes do lb build. Gerar aqui (e barato e
 # deterministico) em vez de exigir que o chamador rode na ordem certa: o
@@ -221,20 +211,20 @@ else
 	printf 'ok    nenhum hook redundante de update-desktop-database\n'
 fi
 
-# O repositorio APT entra na imagem por overlay/archives e permanece no
-# sistema instalado. O keyring tem de ser armored para o live-build copiar
-# como .asc, e o signed-by tem de casar com esse nome.
-if grep -q 'BEGIN PGP PUBLIC KEY BLOCK' overlay/archives/roseus.key.chroot 2>/dev/null; then
-	printf 'ok    overlay/archives/roseus.key.chroot (chave pgp)\n'
-else
-	printf 'FALHA overlay/archives/roseus.key.chroot (chave pgp ausente)\n'
-	fail=1
-fi
-if grep -q 'signed-by=/etc/apt/trusted.gpg.d/roseus.key.chroot.asc' \
-	overlay/archives/roseus.list.chroot 2>/dev/null; then
-	printf 'ok    overlay/archives/roseus.list.chroot (signed-by casa com a chave)\n'
-else
-	printf 'FALHA overlay/archives/roseus.list.chroot nao aponta para roseus.key.chroot.asc\n'
+# Os repositorios entram na imagem por overlay/archives e as chaves pelo pacote
+# roseus-archive-keyring. Uma chave em overlay/archives iria para trusted.gpg.d
+# e assinaria QUALQUER repositorio.
+for repo in roseus helium; do
+	if grep -q 'BEGIN PGP PUBLIC KEY BLOCK' "resources/system/roseus-archive-keyring/$repo.asc" 2>/dev/null &&
+		grep -q "signed-by=/usr/share/keyrings/$repo-archive-keyring.asc" "overlay/archives/$repo.list" 2>/dev/null; then
+		printf 'ok    repositorio %s: chave propria\n' "$repo"
+	else
+		printf 'FALHA repositorio %s: chave ausente ou signed-by errado\n' "$repo"
+		fail=1
+	fi
+done
+if compgen -G 'overlay/archives/*.key*' >/dev/null; then
+	printf 'FALHA overlay/archives tem chave, que valeria para todos os repositorios\n'
 	fail=1
 fi
 
@@ -294,8 +284,7 @@ for f in \
 	overlay/includes.chroot/boot/grub/roseus-wallpaper.png \
 	overlay/includes.chroot/etc/default/grub.d/10-roseus.cfg \
 	overlay/includes.chroot/etc/xdg/mimeapps.list \
-	overlay/archives/helium.list.chroot \
-	overlay/archives/helium.key.chroot; do
+	overlay/archives/helium.list; do
 	check_file "$f"
 done
 
@@ -309,12 +298,6 @@ else
 	fail=1
 fi
 
-if grep -q 'BEGIN PGP PUBLIC KEY BLOCK' overlay/archives/helium.key.chroot; then
-	printf 'ok    overlay/archives/helium.key.chroot (chave pgp)\n'
-else
-	printf 'FALHA overlay/archives/helium.key.chroot (chave pgp ausente)\n'
-	fail=1
-fi
 
 if grep -q '^helium-bin$' overlay/package-lists/40-roseus-apps.list.chroot; then
 	printf 'ok    helium-bin na lista de apps\n'

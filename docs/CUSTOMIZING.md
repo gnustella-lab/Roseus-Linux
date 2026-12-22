@@ -52,18 +52,19 @@ Regras:
 
 Para pacotes fora do Debian, use `overlay/archives/`:
 
-- `nome.list.chroot` — linha `deb` usada só durante o build;
-- `nome.key.chroot` — chave pública, usada só durante o build.
+- `nome.list` — linha `deb`, usada no build e no sistema final;
+- a chave pública vai em `resources/system/roseus-archive-keyring/nome.asc` e no
+  laço de `scripts/build-system-debs.sh`.
 
-O live-build copia chaves ASCII para `/etc/apt/trusted.gpg.d/nome.key.chroot.asc`
-antes do `apt update` e as retira no fim. A fonte do sistema final é gravada por
-`overlay/hooks/normal/9970-roseus-repositorios.hook.chroot`, com a chave que o
-pacote `roseus-settings` põe em `/usr/share/keyrings/`: assim ela só assina o
-próprio repositório. Exemplo atual, o Helium:
+O pacote `roseus-archive-keyring` põe a chave em
+`/usr/share/keyrings/nome-archive-keyring.asc`, e o `signed-by` da linha aponta
+para lá. Não use `overlay/archives/nome.key`: o live-build a copiaria para
+`/etc/apt/trusted.gpg.d/`, onde ela assinaria qualquer repositório. Exemplo
+atual, o Helium:
 
 ```
-# overlay/archives/helium.list.chroot
-deb [arch=amd64 signed-by=/etc/apt/trusted.gpg.d/helium.key.chroot.asc] https://pkg.helium.computer/deb stable main
+# overlay/archives/helium.list
+deb [arch=amd64 signed-by=/usr/share/keyrings/helium-archive-keyring.asc] https://pkg.helium.computer/deb stable main
 ```
 
 ```sh
@@ -75,11 +76,11 @@ O repositório da própria distro usa o mesmo mecanismo, com a diferença de que
 árvore é gerada por `reprepro` e servida pelo GitHub Pages:
 
 ```
-# overlay/archives/roseus.list.chroot
-deb [arch=amd64 signed-by=/etc/apt/trusted.gpg.d/roseus.key.chroot.asc] https://roseus.stella404.tech/apt roseus main
+# overlay/archives/roseus.list
+deb [arch=amd64 signed-by=/usr/share/keyrings/roseus-archive-keyring.asc] https://roseus.stella404.tech/apt roseus main
 ```
 
-`overlay/archives/roseus.key.chroot` é `gpg --armor --export <fingerprint>`. Para
+`resources/system/roseus-archive-keyring/roseus.asc` é `gpg --armor --export <fingerprint>`. Para
 publicar ou atualizar a árvore, veja `scripts/repo-publish.sh` e a seção
 "Repositório APT" em [ARCHITECTURE.md](ARCHITECTURE.md).
 

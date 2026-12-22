@@ -172,6 +172,7 @@ release-check: welcome calculator monitor disk voltar ambiente setup system meta
 	deb_ok roseus-desktop all "$$ver"; \
 	deb_ok roseus-dev all "$$ver"; \
 	deb_ok roseus-installer all "$$ver"; \
+	deb_ok roseus-archive-keyring all "$$ver"; \
 	deb_ok roseus-theme all "$$ver"; \
 	deb_ok roseus-island all "$$ver"; \
 	deb_ok roseus-settings all "$$ver"; \
@@ -189,8 +190,8 @@ release-check: welcome calculator monitor disk voltar ambiente setup system meta
 	deb_ok roseus-setup amd64 "$$ver"; \
 	deb_any flectar-mail; \
 	for list in overlay/package-lists/*.list.chroot; do need "$$list"; done; \
-	need overlay/archives/roseus.key.chroot; \
-	need overlay/archives/helium.key.chroot; \
+	need overlay/archives/roseus.list; \
+	need overlay/archives/helium.list; \
 	if [ "$$fail" -ne 0 ]; then \
 		echo "release-check falhou: corrija os itens acima antes de taguear." >&2; \
 		exit 1; \
