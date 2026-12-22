@@ -289,6 +289,37 @@ fn apply(ui: &Ui, report: &DriverReport) {
         ui.detail.append(&nvidia);
     }
 
+    if !ui.ctx.live && system::kernel_helper_available() {
+        let enabled = system::newer_kernel_enabled();
+        let kernel = group(
+            "Kernel mais novo",
+            "Para placas lançadas depois do Debian 13, como Wi-Fi ou vídeo que não \
+             funcionam. Se está tudo bem, fique com o padrão.",
+        );
+        let row = if enabled {
+            action_row(
+                "Voltar ao kernel padrão",
+                "O kernel do Debian backports está instalado.",
+            )
+        } else {
+            action_row(
+                "Instalar o kernel do Debian backports",
+                "O atual continua no menu do GRUB. Exige internet e um reinício.",
+            )
+        };
+        let change = gtk::Button::with_label(if enabled { "Voltar" } else { "Instalar" });
+        change.set_valign(gtk::Align::Center);
+        let ctx = ui.ctx.clone();
+        change.connect_clicked(move |_| {
+            if let Err(error) = system::launch_kernel_helper(enabled) {
+                ctx.toast(&error);
+            }
+        });
+        row.add_suffix(&change);
+        kernel.add(&row);
+        ui.detail.append(&kernel);
+    }
+
     let diagnostic = report.diagnostic();
     let section = gtk::Box::new(gtk::Orientation::Vertical, 8);
     let title = gtk::Label::new(Some("Diagnóstico completo"));

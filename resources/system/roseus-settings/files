@@ -9,3 +9,4 @@ etc/sysctl.d/90-roseus-performance.conf
 etc/systemd/journald.conf.d/10-roseus-performance.conf
 etc/xdg
 usr/lib/roseus
+usr/lib/systemd/user

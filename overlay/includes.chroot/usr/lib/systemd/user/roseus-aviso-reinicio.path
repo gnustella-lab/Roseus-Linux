@@ -1,0 +1,10 @@
+[Unit]
+Description=Atualização esperando reinício
+# O usuário da tela de login também tem um systemd próprio.
+ConditionUser=!@system
+
+[Path]
+PathExists=/run/reboot-required
+
+[Install]
+WantedBy=default.target

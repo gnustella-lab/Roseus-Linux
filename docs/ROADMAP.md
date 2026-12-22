@@ -9,6 +9,8 @@
 - [x] Tema, ilha e ajustes em pacotes atualizáveis
 - [x] Atualizações automáticas de segurança, firewall ligado, chaves restritas
 - [x] Assistente do driver NVIDIA, com registro da chave no Secure Boot
+- [x] Kernel do backports como opção, com volta ao padrão
+- [x] Aviso na ilha de reinício pendente
 - [x] Contêiner isolado por projeto (`roseus-ambiente`)
 - [x] ISO instalada em VM a cada build no CI: BIOS, UEFI, disco cifrado, Secure Boot e Windows ao lado
 - [x] Sistema instalado inicia com Secure Boot ligado (medido em VM)

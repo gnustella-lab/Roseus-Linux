@@ -12,6 +12,9 @@ O que muda para quem usa a distro. Para o registro técnico completo, veja o
 - Dá para **hibernar**. Com o disco cifrado, a memória gravada também fica cifrada. Não funciona com o Secure Boot ligado.
 - **Roseus Ambiente:** cada projeto de programação pode ter o próprio Node, Python, Rust ou Go, isolado das suas chaves e documentos.
 - O **driver da NVIDIA** é instalado com um botão em Boas-vindas > Drivers.
+- Computador muito novo, com Wi-Fi ou vídeo que não funcionam? No mesmo lugar há um botão para instalar um **kernel mais novo**, e outro para voltar atrás.
+- A ilha avisa quando falta reiniciar para uma atualização valer.
+- O instalador aceita o **Secure Boot** ligado: não precisa mais desativar.
 - Atualizações de segurança chegam sozinhas, o firewall vem ligado e o fone Bluetooth volta a ter som.
 - A ilha mostra a música que está tocando: clique do meio pausa, a roda troca de faixa.
 - Tema, ilha e ajustes agora são atualizados junto com o sistema.

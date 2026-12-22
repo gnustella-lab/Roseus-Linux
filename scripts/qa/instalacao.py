@@ -23,7 +23,7 @@ SENHA = "1357913579"  # só dígitos: iguais em qualquer teclado e inertes no me
 CENARIOS = {
     "bios-btrfs": {"firmware": "bios", "fs": "btrfs", "modo": "erase_disk", "telas": True},
     "uefi-ext4": {"firmware": "uefi", "fs": "ext4", "modo": "erase_disk",
-                  "ambiente": True},
+                  "secure_boot": True, "ambiente": True, "kernel": True},
     "uefi-luks-hibernar": {"firmware": "uefi", "fs": "btrfs", "modo": "erase_disk",
                            "cifrar": True, "swap": "suspend"},
     "secureboot-btrfs": {"firmware": "uefi", "fs": "btrfs", "modo": "erase_disk",
@@ -223,6 +223,8 @@ def main():
     fases = [("instalar", 2400), ("primeiro", 1200)]
     if cenario["fs"] == "btrfs":
         fases += [("segundo", 600), ("terceiro", 420)]
+    if cenario.get("kernel"):
+        fases += [("kernel", 900)]
     passou = True
     for fase, limite in fases:
         print(f"== {nome}: {fase}", flush=True)

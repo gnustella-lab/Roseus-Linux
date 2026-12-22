@@ -1,0 +1,7 @@
+[Unit]
+Description=Aviso de reinício pendente
+
+[Service]
+ExecStart=/usr/lib/roseus/roseus-aviso-reinicio
+# Fica ativo depois de avisar: o .path não repete o aviso na mesma sessão.
+RemainAfterExit=yes

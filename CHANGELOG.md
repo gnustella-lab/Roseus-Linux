@@ -31,6 +31,9 @@ Todas as mudanças relevantes desta distribuição. O formato segue
   reiniciar sozinho.
 - **Driver da NVIDIA em um clique** em Boas-vindas > Drivers, inclusive com
   Secure Boot.
+- **Kernel mais novo como opção** em Boas-vindas > Drivers, do Debian backports,
+  para placas que o 6.12 não conhece. A troca pode ser desfeita no mesmo lugar.
+- A ilha avisa quando uma atualização só vale depois de reiniciar.
 - A ilha mostra a mídia em reprodução. Clique do meio pausa e a roda do mouse
   troca de faixa.
 - Tela de abertura própria (Plymouth), perfis de energia, leitor de digital,

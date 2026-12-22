@@ -14,6 +14,7 @@ import time
 
 SERIAL = open("/dev/ttyS0", "w", buffering=1)
 GIB = 1024**3
+KERNEL_NOVO = "/usr/lib/roseus/roseus-kernel-novo"
 
 
 def diz(tipo, texto=""):
@@ -92,6 +93,12 @@ def area_de_trabalho():
     na_sessao("notify-send", "Teste da ilha", "Uma notificação para a captura de tela.").wait()
     time.sleep(2)
     tela("live-ilha")
+    Path("/run/reboot-required").touch()
+    time.sleep(6)
+    tela("live-reinicio")
+    aviso = na_sessao("systemctl", "--user", "is-active", "roseus-aviso-reinicio.service")
+    confere(aviso.communicate(timeout=30)[0].strip() == "active", "a ilha avisa que falta reiniciar")
+    Path("/run/reboot-required").unlink()
     registro = Path("/home/roseus/.cinnamon/glass.log")
     erros = []
     if registro.is_file():
@@ -251,6 +258,10 @@ def primeiro(cenario):
         outro_sistema()
     if cenario.get("ambiente"):
         ambiente()
+    if cenario.get("kernel"):
+        troca = roda(KERNEL_NOVO, "instalar")
+        confere(troca.returncode == 0, "instalar o kernel do backports", (troca.stdout + troca.stderr)[-400:])
+        confere(Path("/run/reboot-required").exists(), "o sistema sabe que falta reiniciar")
     if cenario["fs"] != "btrfs":
         recusa = roda("roseus-voltar", "criar")
         confere(recusa.returncode != 0 and "btrfs" in recusa.stderr, "Voltar explica a falta do btrfs")
@@ -263,6 +274,23 @@ def primeiro(cenario):
     Path("/home/teste/arquivo").write_text("pessoal")
     voltou = roda("roseus-voltar", "voltar", ponto)
     confere(voltou.returncode == 0, "voltar para o ponto", voltou.stderr)
+
+
+def kernel(_cenario):
+    padrao = saida("dpkg-query", "-W", "-f=${Version}", "linux-image-amd64")
+    em_uso = saida("dpkg-query", "-W", "-f=${Version}", f"linux-image-{os.uname().release}")
+    diz("info", f"kernel {os.uname().release} ({em_uso})")
+    confere("~bpo" in em_uso, "iniciou no kernel novo", em_uso)
+    confere("SecureBoot enabled" in saida("mokutil", "--sb-state"), "o kernel novo inicia com Secure Boot")
+    falhas = saida("systemctl", "--failed", "--no-legend", "--plain")
+    confere(falhas == "", "nenhum serviço falhou no kernel novo", falhas)
+    volta = roda(KERNEL_NOVO, "remover")
+    confere(volta.returncode == 0, "desfazer a troca do kernel", (volta.stdout + volta.stderr)[-400:])
+    agora = saida("dpkg-query", "-W", "-f=${Version}", "linux-image-amd64")
+    confere("~bpo" in padrao and "~bpo" not in agora, "linux-image-amd64 volta ao estável", agora)
+    confere("~bpo" not in saida("dpkg-query", "-W", "-f=${db:Status-Abbrev}${Version}\n", "linux-image-*", "firmware-*"),
+            "nenhum pacote do backports sobra")
+    confere(len(list(Path("/boot").glob("vmlinuz-*"))) >= 1, "resta um kernel para iniciar")
 
 
 def ambiente():
@@ -331,7 +359,8 @@ def main():
     cenario = json.loads(Path(__file__).with_name("cenario.json").read_text())
     diz("inicio", fase)
     try:
-        {"instalar": instalar, "primeiro": primeiro, "segundo": segundo, "terceiro": terceiro}[fase](cenario)
+        {"instalar": instalar, "primeiro": primeiro, "segundo": segundo, "terceiro": terceiro,
+         "kernel": kernel}[fase](cenario)
     except Exception as erro:  # noqa: BLE001 - qualquer erro reprova a fase
         confere(False, "exceção no teste", repr(erro))
     diz("fim", "FALHA" if FALHAS else "ok")

@@ -793,6 +793,24 @@ pub fn launch_nvidia_installer() -> Result<(), String> {
     spawn_detached(&["gnome-terminal", "--", "pkexec", NVIDIA_HELPER])
 }
 
+/// Troca o kernel estável pelo do trixie-backports, ou desfaz a troca.
+const KERNEL_HELPER: &str = "/usr/lib/roseus/roseus-kernel-novo";
+/// Fonte que o assistente cria: existe enquanto a troca estiver ativa.
+const BACKPORTS_SOURCE: &str = "/etc/apt/sources.list.d/roseus-backports.sources";
+
+pub fn kernel_helper_available() -> bool {
+    std::path::Path::new(KERNEL_HELPER).is_file() && which("gnome-terminal").is_some()
+}
+
+pub fn newer_kernel_enabled() -> bool {
+    std::path::Path::new(BACKPORTS_SOURCE).exists()
+}
+
+pub fn launch_kernel_helper(remove: bool) -> Result<(), String> {
+    let action = if remove { "remover" } else { "instalar" };
+    spawn_detached(&["gnome-terminal", "--", "pkexec", KERNEL_HELPER, action])
+}
+
 pub fn launch_program(argv: &[&str]) -> Result<(), String> {
     spawn_detached(argv)
 }
