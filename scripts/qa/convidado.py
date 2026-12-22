@@ -211,7 +211,10 @@ def geral(cenario):
     verifica = roda("findmnt", "--verify")
     confere(verifica.returncode == 0, "fstab", verifica.stdout[-400:])
     confere("Status: active" in saida("ufw", "status"), "firewall ligado")
-    confere(ativo("docker.socket") and not ativo("docker.service"), "Docker só sob demanda")
+    if cenario.get("essencial"):
+        confere(roda("dpkg-query", "-W", "docker.io").returncode != 0, "sem ferramentas de desenvolvimento")
+    else:
+        confere(ativo("docker.socket") and not ativo("docker.service"), "Docker só sob demanda")
     confere(roda("id", "teste").returncode == 0, "conta criada")
     config = roda("lightdm", "--show-config")
     confere("greeter-hide-users=false" in config.stdout + config.stderr,

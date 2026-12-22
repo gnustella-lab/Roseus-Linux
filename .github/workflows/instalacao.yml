@@ -65,12 +65,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        cenario: [bios-btrfs, uefi-ext4, uefi-luks-hibernar, secureboot-btrfs, ao-lado-ntfs]
+        cenario: [bios-btrfs, uefi-ext4, uefi-luks-hibernar, secureboot-btrfs, ao-lado-ntfs, essencial]
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       REPO: ${{ github.repository }}
       BRANCH: ${{ github.event.workflow_run.head_branch || github.ref_name }}
       REF: ${{ github.event.workflow_run.head_sha || github.sha }}
+      ISO: ${{ matrix.cenario == 'essencial' && 'roseus-iso-essencial' || 'roseus-iso' }}
     steps:
       - name: Preparar o runner
         run: |
@@ -93,11 +94,21 @@ jobs:
 
       - name: Baixar a ISO
         run: |
-          run=$(gh run list -R "$REPO" -w build-iso.yml -b "$BRANCH" -s success -L 1 \
-            --json databaseId --jq '.[0].databaseId')
+          # Cada run gera uma edição; pega o mais novo que tem a deste cenário.
+          run=""
+          for id in $(gh run list -R "$REPO" -w build-iso.yml -b "$BRANCH" -s success -L 15 \
+            --json databaseId --jq '.[].databaseId'); do
+            if gh api "repos/$REPO/actions/runs/$id/artifacts" --jq '.artifacts[]|select(.expired|not).name' |
+              grep -x "$ISO" >/dev/null; then run=$id; break; fi
+          done
+          if [ -z "$run" ] && [ "$ISO" != roseus-iso ]; then
+            echo "::notice::a edição essencial ainda não foi gerada em $BRANCH; cenário pulado"
+            echo "PULAR=sim" >>"$GITHUB_ENV"
+            exit 0
+          fi
           test -n "$run" || { echo "nenhuma ISO pronta em $BRANCH" >&2; exit 1; }
           echo "ISO do run $run"
-          gh run download "$run" -R "$REPO" -n roseus-iso -D iso
+          gh run download "$run" -R "$REPO" -n "$ISO" -D iso
           ls -lh iso
           iso_sha=$(gh run view "$run" -R "$REPO" --json headSha --jq .headSha)
           if [ "$iso_sha" = "$REF" ]; then
@@ -108,6 +119,7 @@ jobs:
           fi
 
       - name: Instalar e usar
+        if: env.PULAR != 'sim'
         run: sudo python3 scripts/qa/instalacao.py "${{ matrix.cenario }}" iso/roseus-*-amd64.iso resultado $(ls motor/* 2>/dev/null)
 
       - name: Guardar telas e registro

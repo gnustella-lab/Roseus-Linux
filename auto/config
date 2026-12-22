@@ -50,6 +50,14 @@ for d in includes.chroot includes.binary package-lists hooks archives packages.c
 	cp -a "overlay/$d/." "config/$d/"
 done
 
+# Edição essencial: a mesma distro sem as ferramentas de desenvolvimento, que
+# voltam com `apt install roseus-dev`.
+case "${ROSEUS_EDICAO:-completa}" in
+	completa) ;;
+	essencial) rm -f config/package-lists/10-roseus-dev.list.chroot ;;
+	*) echo "erro: ROSEUS_EDICAO deve ser completa ou essencial" >&2; exit 1 ;;
+esac
+
 # O que um .deb da distro já traz sai de includes.chroot: a imagem recebe esses
 # arquivos pelo pacote, como uma máquina instalada. Sem isto a cópia solta
 # passaria por cima e esconderia um pacote incompleto.

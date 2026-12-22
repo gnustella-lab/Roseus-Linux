@@ -29,6 +29,7 @@ CENARIOS = {
     "secureboot-btrfs": {"firmware": "uefi", "fs": "btrfs", "modo": "erase_disk",
                          "secure_boot": True},
     "ao-lado-ntfs": {"firmware": "uefi", "fs": "btrfs", "modo": "alongside"},
+    "essencial": {"firmware": "uefi", "fs": "btrfs", "modo": "erase_disk", "essencial": True},
 }
 UNIDADE = """[Unit]
 Description=Teste de instalação
