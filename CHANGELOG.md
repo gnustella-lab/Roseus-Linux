@@ -59,6 +59,10 @@ Todas as mudanças relevantes desta distribuição. O formato segue
 
 ### Corrigido
 
+- Correções de segurança do shim e do GRUB agora chegam à partição EFI. Antes o
+  pacote era atualizado, mas o computador seguia iniciando pela versão antiga.
+- O menu do GRUB mostra "Roseus" em vez de "GNU/Linux" e segue o idioma escolhido
+  na instalação nos textos que o GRUB tem traduzidos.
 - **Instalação em UEFI:** o motor recusava o identificador da partição EFI
   (`2014-CED2`, formato da FAT) ao gravar o `fstab`, e a instalação parava em
   "Falha ao gravar fstab e crypttab". O defeito existia desde a 0.6.0; os testes

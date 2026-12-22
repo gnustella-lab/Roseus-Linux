@@ -17,7 +17,7 @@ use std::os::unix::fs::OpenOptionsExt;
 
 use setup_plan::{Firmware, InstallMode, InstallPlan};
 
-use crate::configure::run_in_chroot;
+use crate::configure::{run_in_chroot, run_in_chroot_env};
 use crate::storage::{MountedTarget, TARGET};
 
 #[cfg(target_os = "linux")]
@@ -391,8 +391,9 @@ fn enable_cryptodisk(target: &Path, log: &mut dyn FnMut(String)) -> Result<(), S
     Ok(())
 }
 
-/// Gera `/boot/grub/grub.cfg` no sistema alvo com `grub-mkconfig`.
-pub fn update_grub(target: &Path, log: &mut dyn FnMut(String)) -> Result<(), String> {
+/// Gera `/boot/grub/grub.cfg` no sistema alvo com `grub-mkconfig`. O menu sai
+/// no idioma do ambiente, então o `LC_ALL=C` padrão do chroot dá lugar a `locale`.
+pub fn update_grub(target: &Path, locale: &str, log: &mut dyn FnMut(String)) -> Result<(), String> {
     validate_target(target)?;
     let refs = ["boot", "grub"];
     crate::mounts::ensure_dir_under(target, &refs)?;
@@ -401,7 +402,8 @@ pub fn update_grub(target: &Path, log: &mut dyn FnMut(String)) -> Result<(), Str
     log(format!(
         "Atualizando a configuração do GRUB em {label} (grub-mkconfig -o {GRUB_CFG})."
     ));
-    let output = run_in_chroot(target, GRUB_MKCONFIG, &["-o", GRUB_CFG], None)
+    let envs = [("LC_ALL", ""), ("LANG", locale)];
+    let output = run_in_chroot_env(target, GRUB_MKCONFIG, &["-o", GRUB_CFG], None, &envs)
         .map_err(|err| format!("Falha ao executar grub-mkconfig em {label}: {err}"))?;
     log_output(&output, log);
     log(format!(
@@ -477,7 +479,7 @@ pub fn install_bootloader(
         }
     }
 
-    update_grub(target, log)
+    update_grub(target, &plan.locale, log)
 }
 
 #[cfg(test)]

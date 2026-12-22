@@ -5,6 +5,7 @@ case "$1" in
 	triggered)
 		# Uma falha aqui não pode travar a atualização do Cinnamon.
 		/usr/lib/roseus/roseus-apply-defaults || echo "roseus: padrões não reaplicados" >&2
+		/usr/lib/roseus/roseus-grub-efi || echo "roseus: carregador EFI não atualizado" >&2
 		;;
 	configure)
 		/usr/lib/roseus/roseus-apply-defaults || echo "roseus: padrões não aplicados" >&2

@@ -302,6 +302,10 @@ def geral(cenario):
     config = roda("lightdm", "--show-config")
     confere("greeter-hide-users=false" in config.stdout + config.stderr,
             "a tela de login mostra as contas")
+    menu = Path("/boot/grub/grub.cfg").read_text()
+    confere("menuentry 'Roseus GNU/Linux'" in menu and "set lang=pt_BR" in menu,
+            "menu do GRUB com o nome da distro, em português",
+            "; ".join(l for l in menu.splitlines() if "menuentry '" in l or "lang=" in l)[:400])
     for pacote in ("roseus-theme", "roseus-island", "roseus-settings", "roseus-voltar",
                    "pipewire-audio", "unattended-upgrades"):
         estado = saida("dpkg-query", "-W", "-f=${db:Status-Status}", pacote)
@@ -312,6 +316,8 @@ def geral(cenario):
     confere(not list(Path("/etc/apt/trusted.gpg.d").glob("*roseus*")) and
             not list(Path("/etc/apt/trusted.gpg.d").glob("*helium*")),
             "chaves de terceiros fora do trusted.gpg.d")
+    if cenario["firmware"] == "uefi":
+        carregador_efi()
     if cenario.get("secure_boot"):
         estado = saida("mokutil", "--sb-state")
         confere("SecureBoot enabled" in estado, "iniciou com Secure Boot ligado", estado)
@@ -321,6 +327,15 @@ def geral(cenario):
     falhas = saida("systemctl", "--failed", "--no-legend", "--plain")
     confere(falhas == "", "nenhum serviço falhou", falhas)
     diz("info", saida("systemd-analyze", "time").splitlines()[0])
+
+
+def carregador_efi():
+    """Uma atualização do shim ou do GRUB precisa chegar à partição EFI."""
+    na_esp = Path("/boot/efi/EFI/debian/grubx64.efi")
+    na_esp.write_text("versão antiga\n")
+    roda("apt-get", "install", "-y", "--reinstall", "grub-efi-amd64-signed")
+    confere(na_esp.read_bytes() == Path("/usr/lib/grub/x86_64-efi-signed/grubx64.efi.signed").read_bytes(),
+            "atualização do GRUB chega à partição EFI")
 
 
 def outro_sistema():
@@ -374,7 +389,9 @@ def volta_pela_janela(cenario):
     time.sleep(25)
     tela("instalado-inicio")
     roda("pkill", "-f", "roseus-welcome")
-    na_sessao("roseus-voltar-gui", conta="teste")
+    # Aberto pelo Cinnamon, como pelo menu: fora da sessão não há quem peça a senha.
+    na_sessao("python3", SESSAO, "js", "imports.misc.util.spawnCommandLine('roseus-voltar-gui')",
+              conta="teste").wait()
     time.sleep(8)
     tela("voltar-pontos")
 

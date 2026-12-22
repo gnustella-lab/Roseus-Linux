@@ -21,13 +21,14 @@ import time
 AQUI = Path(__file__).resolve().parent
 SENHA = "1357913579"  # só dígitos: iguais em qualquer teclado e inertes no menu do GRUB
 CENARIOS = {
-    "bios-btrfs": {"firmware": "bios", "fs": "btrfs", "modo": "erase_disk", "telas": True},
+    "bios-btrfs": {"firmware": "bios", "fs": "btrfs", "modo": "erase_disk", "telas": True,
+                   "telas_boot": True},
     "uefi-ext4": {"firmware": "uefi", "fs": "ext4", "modo": "erase_disk",
                   "secure_boot": True, "ambiente": True, "kernel": True},
     "uefi-luks-hibernar": {"firmware": "uefi", "fs": "btrfs", "modo": "erase_disk",
                            "cifrar": True, "swap": "suspend"},
     "secureboot-btrfs": {"firmware": "uefi", "fs": "btrfs", "modo": "erase_disk",
-                         "secure_boot": True},
+                         "secure_boot": True, "telas_boot": True},
     "ao-lado-ntfs": {"firmware": "uefi", "fs": "btrfs", "modo": "alongside"},
     "essencial": {"firmware": "uefi", "fs": "btrfs", "modo": "erase_disk", "essencial": True},
 }
@@ -166,7 +167,7 @@ class VM:
                     proxima_senha = self.ligada_em + 12
             if self.processo.poll() is not None:
                 return bool(resultado)
-            if self.cenario.get("telas") and fase == "segundo" and not comecou:
+            if self.cenario.get("telas_boot") and fase == "segundo" and not comecou:
                 self.captura(f"boot-{int(time.time() - self.ligada_em):02d}s")
             if terminou_em and time.time() > terminou_em + 60:
                 # A sessão live espera um Enter para "remover a mídia"; o disco

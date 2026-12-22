@@ -272,6 +272,12 @@ fn run_then(ui: &Rc<Ui>, args: &[&str], on_success: impl FnOnce() + 'static) {
             }
             // 126: a pessoa fechou o pedido de senha. Não é erro.
             Ok(Ok(output)) if output.status.code() == Some(126) => {}
+            // 127: não houve autorização, ou nada na sessão pôde pedir a senha.
+            Ok(Ok(output)) if output.status.code() == Some(127) => show_error(
+                &ui,
+                "Sem autorização de administrador. Confira a senha; se ela nem foi pedida, saia \
+                 da sessão e entre de novo.",
+            ),
             Ok(Ok(output)) => {
                 let text = String::from_utf8_lossy(&output.stderr);
                 let text = text.trim().trim_start_matches("roseus-voltar: ");

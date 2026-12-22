@@ -1,3 +1,5 @@
 interest-noawait /usr/share/cinnamon/applets
 interest-noawait /usr/share/desktop-directories
 interest-noawait /usr/share/applications
+interest-noawait /usr/lib/shim
+interest-noawait /usr/lib/grub/x86_64-efi-signed
