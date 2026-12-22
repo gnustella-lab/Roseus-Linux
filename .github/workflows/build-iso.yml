@@ -455,13 +455,18 @@ jobs:
 
       # Os .deb que entraram na imagem vao como artefato nas tags: o workflow
       # apt-publish baixa este artefato e publica exatamente esses pacotes no
-      # repositorio APT, sem recompilar nada.
+      # repositorio APT, sem recompilar nada. Num .tar porque o upload-artifact
+      # recusa ":" no nome, e o calculator tem epoca na versao (1:x.y.z).
+      - name: Empacotar os .deb da imagem
+        if: startsWith(github.ref, 'refs/tags/v') && matrix.edicao == 'completa'
+        run: cd overlay/packages.chroot && tar -cf /tmp/roseus-debs.tar -- *.deb && tar -tvf /tmp/roseus-debs.tar
+
       - name: Publicar os .deb da imagem
         if: startsWith(github.ref, 'refs/tags/v') && matrix.edicao == 'completa'
         uses: actions/upload-artifact@v4
         with:
           name: roseus-debs
-          path: overlay/packages.chroot/*.deb
+          path: /tmp/roseus-debs.tar
           if-no-files-found: error
           retention-days: 30
 

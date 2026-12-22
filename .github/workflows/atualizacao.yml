@@ -68,11 +68,12 @@ jobs:
           for app in welcome monitor voltar ambiente disk; do "./scripts/build-${app}-deb.sh"; done
           ./scripts/build-system-debs.sh
           ./scripts/build-metapackages.sh
-          ls -l overlay/packages.chroot
+          cd overlay/packages.chroot
+          tar -cvf /tmp/roseus-debs.tar -- *.deb
       - uses: actions/upload-artifact@v4
         with:
           name: debs
-          path: overlay/packages.chroot/*.deb
+          path: /tmp/roseus-debs.tar
           if-no-files-found: error
           retention-days: 3
 
@@ -94,7 +95,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: debs
-          path: debs
+          path: baixado
+      - run: mkdir debs && tar -xf baixado/roseus-debs.tar -C debs
       - name: Extrair a ultima ISO publicada
         run: |
           set -eu
@@ -133,7 +135,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: debs
-          path: overlay/packages.chroot
+          path: debs
+      - run: tar -xvf debs/roseus-debs.tar -C overlay/packages.chroot
       - name: Publicar com chave descartavel e reassinar
         run: |
           set -eu

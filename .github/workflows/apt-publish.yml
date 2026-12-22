@@ -84,9 +84,8 @@ jobs:
         if: env.MODE == 'publish'
         run: |
           set -eu
-          ls -l debs/
           rm -f overlay/packages.chroot/*.deb
-          cp debs/*.deb overlay/packages.chroot/
+          tar -xvf debs/roseus-debs.tar -C overlay/packages.chroot
 
       - name: Importar a chave de assinatura
         env:
