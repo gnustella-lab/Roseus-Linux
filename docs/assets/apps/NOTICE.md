@@ -13,8 +13,9 @@ com nomes próprios:
 - `calculator.svg`: cópia de `resources/icons/src/org.roseus.Calculator.svg`
   (mesma fonte de `resources/icons/src/pack/calculator.svg`).
 - `disk.svg`: cópia de `resources/icons/src/pack/disk.svg`.
+- `voltar.svg`: cópia de `org.roseus.Voltar.svg` do tema de ícones Roseus.
 
-Os cinco ícones foram redesenhados como uma família 128×128 própria da
+Os ícones foram redesenhados como uma família 128×128 própria da
 Roseus (tile grafite, aro rosa e glifo creme/rosa), com as fontes em
 `resources/icons/src/` e cópias sincronizadas no tema, no hicolor dos
 pacotes e neste site.
