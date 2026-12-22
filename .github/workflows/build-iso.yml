@@ -250,6 +250,12 @@ jobs:
 
       # O manifesto da imagem é a única prova de que o pacote sobreviveu até o
       # squashfs. Verificar aqui evita descobrir isso só depois de baixar 3,7 GB.
+      # Só informa: é por aqui que se vê o que engorda cada edição.
+      - name: Onde a imagem gasta espaco
+        run: |
+          du -xm --max-depth=4 chroot 2>/dev/null | sort -nr | awk 'NR<=70' || true
+          du -m chroot/usr/share/icons/* chroot/usr/share/fonts/*/* 2>/dev/null | sort -nr | awk 'NR<=20' || true
+
       - name: Conferir o conteudo da imagem
         run: |
           set -euo pipefail
