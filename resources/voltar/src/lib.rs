@@ -188,6 +188,11 @@ pub fn check_support(mount: Option<&RootMount>) -> Result<()> {
     let Some(mount) = mount else {
         return Err("Não foi possível identificar a partição do sistema.".to_string());
     };
+    if mount.fstype == "overlay" {
+        return Err("Esta é a sessão ao vivo. Os pontos de volta aparecem depois que a \
+             Roseus é instalada com btrfs, o padrão do instalador."
+            .to_string());
+    }
     if mount.fstype != "btrfs" {
         return Err(format!(
             "O sistema está em {}. Os pontos de volta existem só em instalações com btrfs, \
@@ -791,6 +796,8 @@ mod tests {
             subvolume: String::new(),
         };
         assert!(check_support(Some(&root)).unwrap_err().contains("ext4"));
+        root.fstype = "overlay".into();
+        assert!(check_support(Some(&root)).unwrap_err().contains("sessão ao vivo"));
         root.fstype = "btrfs".into();
         root.subvolume = "root".into();
         assert!(check_support(Some(&root)).unwrap_err().contains("layout"));

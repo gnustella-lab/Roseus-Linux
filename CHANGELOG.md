@@ -52,6 +52,12 @@ Todas as mudanças relevantes desta distribuição. O formato segue
   (`2014-CED2`, formato da FAT) ao gravar o `fstab`, e a instalação parava em
   "Falha ao gravar fstab e crypttab". O defeito existia desde a 0.6.0; os testes
   anteriores só tinham instalado em BIOS.
+- **Aplicativos claros na área de trabalho escura:** o portal do Cinnamon não
+  recebia a preferência pelo escuro, e o instalador, os Flatpaks e outros
+  aplicativos libadwaita abriam claros.
+- **Tela de login:** mostra as contas em vez de pedir o nome digitado.
+- **Monitor do Sistema:** contava cada thread como um processo, com a memória
+  repetida.
 - **Som por Bluetooth:** o `pulseaudio` vinha junto do PipeWire e disputava o
   dispositivo; saiu em favor do `pipewire-audio`.
 - `docs/SECURE-BOOT.md` dizia que o lockdown permite hibernar e carregar módulo
