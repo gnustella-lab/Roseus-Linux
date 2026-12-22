@@ -122,6 +122,13 @@ def ilha_viva():
     confere(espera(lambda: "⟳" not in ilha(), 20), "o andamento some no fim", ilha())
 
 
+def papeis_de_parede():
+    janela = na_sessao("cinnamon-settings", "backgrounds")
+    time.sleep(12)
+    tela("live-planos-de-fundo")
+    janela.terminate()
+
+
 def modo_claro():
     """Escolhe o modo claro em Configurações > Temas e abre os aplicativos."""
     ajustes = na_sessao("cinnamon-settings", "themes")
@@ -181,6 +188,7 @@ def area_de_trabalho():
     confere(aviso.communicate(timeout=30)[0].strip() == "active", "a ilha avisa que falta reiniciar")
     Path("/run/reboot-required").unlink()
     ilha_viva()
+    papeis_de_parede()
     modo_claro()
     registro = Path("/home/roseus/.cinnamon/glass.log")
     erros = []
