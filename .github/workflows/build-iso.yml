@@ -489,6 +489,8 @@ jobs:
       # sucesso sem os assets enviados.
       - name: Publicar release
         if: startsWith(github.ref, 'refs/tags/v')
+        # No contêiner o padrão é sh, que não conhece as listas usadas abaixo.
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -567,7 +569,7 @@ jobs:
 
           [ -z "$partes" ] || cat > "join${SUFIXO}.sh" <<SH
           #!/bin/sh
-          # Junta as partes no nome que o .sha256 espera, para o `sha256sum -c`
+          # Junta as partes no nome que o .sha256 espera, para o \`sha256sum -c\`
           # funcionar. Antes saía como roseus-merged.iso e a verificação sempre
           # falhava com "arquivo inexistente".
           set -e
