@@ -1,13 +1,14 @@
 #!/bin/sh
 # Tira o que chega por recomendação e não serve num computador pessoal: uns
-# 360 MB comprimidos. Nada aqui é dependência; quem precisar instala pelo apt.
+# 380 MB comprimidos. Nada aqui faz falta a outro pacote; quem precisar instala pelo apt.
 #
 #   fontes *-extra           outros pesos dos mesmos alfabetos; Regular e Negrito
 #                            de todos eles continuam (fonts-noto-core e -cjk)
 #   marvell-prestera,        switches e placas de datacenter
 #   netronome
 #   nvidia-tesla-535-gsp     só o driver Tesla 535 usa; ele o traz como dependência
-#   gnome-backgrounds        papéis de parede do GNOME; a Roseus tem os próprios
+#   gnome-backgrounds        papéis de parede do GNOME; o Cinnamon exige o pacote,
+#                            e o roseus-theme o fornece com os da Roseus
 #   pocketsphinx-en-us       modelo de voz em inglês do ffmpeg
 set -e
 

@@ -1,4 +1,5 @@
 Section: x11
+Provides: gnome-backgrounds
 Depends: plymouth, plymouth-label, adwaita-icon-theme, hicolor-icon-theme
 Description: Tema, icones e fundos da Roseus Linux
  Tema Roseus para GTK 3, GTK 4, Cinnamon e Metacity, o conjunto de icones da
