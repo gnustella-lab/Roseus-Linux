@@ -277,6 +277,9 @@ jobs:
           metas="desktop dev installer"
           if [ "$ROSEUS_EDICAO" = essencial ]; then
             metas="desktop installer"
+            if [ "$(stat -c%s "$iso")" -ge 2147483648 ]; then
+              echo "::warning::a edicao essencial passou de 2 GiB; a release vai dividi-la em partes"
+            fi
             if grep -qE '^(roseus-dev|docker.io|default-jdk)[[:space:]]' /tmp/image-packages.txt; then
               echo "FALHA: ferramentas de desenvolvimento na edicao essencial" >&2
               exit 1

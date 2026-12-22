@@ -1,0 +1,27 @@
+#!/bin/sh
+# Tira o que chega por recomendação e não serve num computador pessoal: uns
+# 360 MB comprimidos. Nada aqui é dependência; quem precisar instala pelo apt.
+#
+#   fontes *-extra           outros pesos dos mesmos alfabetos; Regular e Negrito
+#                            de todos eles continuam (fonts-noto-core e -cjk)
+#   marvell-prestera,        switches e placas de datacenter
+#   netronome
+#   nvidia-tesla-535-gsp     só o driver Tesla 535 usa; ele o traz como dependência
+#   gnome-backgrounds        papéis de parede do GNOME; a Roseus tem os próprios
+#   pocketsphinx-en-us       modelo de voz em inglês do ffmpeg
+set -e
+
+sobras=""
+for pacote in fonts-noto-extra fonts-noto-cjk-extra fonts-noto-ui-extra \
+	firmware-marvell-prestera firmware-netronome firmware-nvidia-tesla-535-gsp \
+	gnome-backgrounds pocketsphinx-en-us; do
+	if dpkg-query -W -f='${db:Status-Status}' "$pacote" 2>/dev/null | grep -qx installed; then
+		sobras="$sobras $pacote"
+	fi
+done
+[ -n "$sobras" ] || exit 0
+
+# dpkg, e não apt: se um dia algum virar dependência, isto falha em vez de
+# levar junto o que depende dele.
+# shellcheck disable=SC2086
+dpkg --purge $sobras

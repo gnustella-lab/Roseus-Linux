@@ -366,6 +366,9 @@ Executados dentro do chroot, em ordem alfabética:
 - `9960-roseus-firewall.hook.chroot` liga o ufw, com exceções para a `virbr0`.
 - `9950-roseus-icons.hook.chroot` roda `gtk-update-icon-cache -f -t
   /usr/share/icons/Roseus`.
+- `9985-roseus-enxuto.hook.chroot` remove pacotes que só vieram por
+  recomendação e não servem num PC (outros pesos das fontes Noto, firmware de
+  datacenter, papéis de parede do GNOME).
 - `9990-roseus-cleanup.hook.chroot` limpa cache do apt, temporários e logs.
 
 ### Includes
