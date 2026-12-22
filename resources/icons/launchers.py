@@ -80,7 +80,7 @@ ink keyboard_mouse cinnamon-virtual-keyboard
 plum apps_list cs-actions
 blue apps cs-applets
 teal image cs-backgrounds
-rose camera org.gnome.Screenshot gnome-screenshot applets-screenshooter
+rose camera gnome-screenshot org.gnome.Screenshot
 sky star cs-default-applications
 plum panel_left cs-desklets
 ink desktop cs-desktop
