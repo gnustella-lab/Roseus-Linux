@@ -135,8 +135,8 @@ def instalar(cenario):
     motor = "/usr/libexec/roseus-setup-engine"
     novo = Path(__file__).with_name("motor")
     if novo.exists():
-        # O artefato do CI perde a permissão de execução.
-        motor = "/run/roseus-setup-engine"
+        # O artefato do CI perde a permissão de execução, e /run é noexec.
+        motor = "/usr/local/bin/roseus-setup-engine"
         roda("install", "-m", "0755", str(novo), motor)
         diz("info", "usando o motor do commit em teste, não o da ISO")
     probe = json.loads(saida(motor, "--probe"))

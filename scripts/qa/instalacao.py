@@ -92,7 +92,7 @@ class VM:
         monitor = self.tmp / "monitor"
         monitor.unlink(missing_ok=True)
         args = ["qemu-system-x86_64", "-accel", "kvm", "-cpu", "host", "-smp", "4", "-m", "4096",
-                "-display", "none", "-device", "VGA,xres=1366,yres=768", "-no-reboot",
+                "-display", "none", "-device", "VGA,xres=1280,yres=800", "-no-reboot",
                 "-monitor", f"unix:{monitor},server,nowait",
                 "-chardev", f"file,id=s0,path={self.serial},append=on", "-serial", "chardev:s0",
                 "-drive", f"file={self.disco},if=virtio,format=raw,discard=unmap,cache=unsafe",
