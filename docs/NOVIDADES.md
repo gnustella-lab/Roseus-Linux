@@ -22,7 +22,7 @@ O que muda para quem usa a distro. Para o registro técnico completo, veja o
 - Há uma **ISO essencial**, menor, para quem não programa.
 - Tema, ilha e ajustes agora são atualizados junto com o sistema.
 
-**Quem já usa a 0.7.1:** a atualização troca o programa de som e precisa de um passo a mais, explicado no README. O firewall não é ligado sozinho em quem já instalou, e voltar a um ponto anterior só funciona em instalações feitas com a opção btrfs.
+**Quem já usa a 0.7.1:** a atualização normal traz tudo isso, menos a troca do programa de som, que corrige o fone Bluetooth e é um passo a mais, explicado no README. O firewall não é ligado sozinho em quem já instalou, e voltar a um ponto anterior só funciona em instalações feitas com a opção btrfs.
 
 ## 0.7.1 — 16 de dezembro de 2026
 

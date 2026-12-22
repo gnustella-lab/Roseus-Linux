@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Atualiza uma imagem da Roseus ja publicada com os .deb desta arvore, como
-# faria quem roda `sudo apt update && sudo apt full-upgrade`.
+# faria quem segue o README: `sudo apt update && sudo apt upgrade` e depois
+# `sudo apt install pipewire-audio`.
 #
 #   sudo ./scripts/qa-atualizacao.sh RAIZ DIR_DEBS
 #
@@ -41,8 +42,13 @@ falha() { printf 'FALHA %s\n' "$*"; FALHAS=1; }
 echo "== antes: $(ch sh -c '. /etc/os-release; echo "$PRETTY_NAME"')"
 pacotes >/tmp/antes.txt
 ch apt-get update
-echo "== full-upgrade"
-if ch apt-get -y full-upgrade; then ok "full-upgrade sem erro nem pergunta"; else falha "full-upgrade saiu com $?"; fi
+# --with-new-pkgs e o que o comando `apt upgrade` faz por padrao.
+echo "== upgrade"
+if ch apt-get -y --with-new-pkgs upgrade; then ok "upgrade sem erro nem pergunta"; else falha "upgrade saiu com $?"; fi
+pacotes >/tmp/meio.txt
+[ -z "$(comm -23 /tmp/antes.txt /tmp/meio.txt)" ] && ok "nenhum pacote removido no upgrade" || falha "upgrade removeu pacotes"
+echo "== troca do som"
+if ch apt-get -y install pipewire-audio; then ok "pipewire-audio sem erro nem pergunta"; else falha "pipewire-audio saiu com $?"; fi
 pacotes >/tmp/depois.txt
 
 echo "== removidos:"; comm -23 /tmp/antes.txt /tmp/depois.txt | paste -sd' '
@@ -70,11 +76,12 @@ sobras="$(find "$RAIZ/etc" -name '*.dpkg-dist' -o -name '*.dpkg-new' -o -name '*
 cmp -s "$RAIZ/etc/dconf/db/local.d/00-roseus" "$(dirname "${BASH_SOURCE[0]}")/../overlay/includes.chroot/etc/dconf/db/local.d/00-roseus" &&
 	ok "padroes da area de trabalho atualizados" || falha "dconf ficou com os padroes antigos"
 ini="$(ls "$RAIZ"/boot/initrd.img-* | tail -1)"
-ch lsinitramfs "/boot/$(basename "$ini")" | grep 'plymouth/themes/roseus/' >/dev/null && ok "tela de abertura no initramfs" || falha "initramfs sem o tema"
+ch lsinitramfs "/boot/$(basename "$ini")" | grep 'plymouth/themes/roseus/' >/dev/null && ok "tela de abertura no initramfs" || { falha "initramfs sem o tema"; ls -l "$RAIZ/boot"; ch plymouth-set-default-theme; ch lsinitramfs "/boot/$(basename "$ini")" | grep -c . ; ch lsinitramfs "/boot/$(basename "$ini")" | grep -m20 plymouth; }
 
 echo "== apt update depois da troca de chaves"
+rm "$RAIZ/etc/apt/sources.list.d/novos.list"
 ch apt-get update 2>&1 | tee /tmp/update.txt
-grep -qE '^(W|E|Err):?' /tmp/update.txt && falha "apt update com aviso ou erro" || ok "apt update sem avisos"
+grep -qE '^(W|E|Err):' /tmp/update.txt && falha "apt update com aviso ou erro" || ok "apt update sem avisos"
 resto="$(ch apt-get -s full-upgrade | grep -c '^Inst' || true)"
 [ "$resto" = 0 ] && ok "nada mais a atualizar" || falha "$resto pacotes ainda pendentes"
 exit "$FALHAS"

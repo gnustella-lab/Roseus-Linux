@@ -87,10 +87,13 @@ memória em repouso, abertura instantânea e menos superfície de ataque.
 ### Atualizar da 0.7.1
 
 ```sh
-sudo apt update && sudo apt full-upgrade
+sudo apt update && sudo apt upgrade
+sudo apt install pipewire-audio
 ```
 
-O `full-upgrade` é necessário porque o PulseAudio sai em favor do PipeWire. O
+O segundo comando troca o PulseAudio pelo PipeWire e corrige o som por
+Bluetooth; reinicie a sessão depois dele. A troca é separada porque remove
+pacotes, o que o `apt` não faz numa atualização comum. O
 firewall não é ligado em instalações existentes (`sudo ufw enable`), e os pontos
 de volta exigem a raiz em btrfs no layout do instalador.
 

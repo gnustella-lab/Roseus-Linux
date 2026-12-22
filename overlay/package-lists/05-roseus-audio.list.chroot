@@ -1,0 +1,7 @@
+# pipewire-audio traz o PipeWire com o modulo de Bluetooth e conflita com o
+# pulseaudio: os dois juntos disputavam o fone e o som sem fio nao saia.
+#
+# Fica nesta lista, e nao no roseus-desktop: como dependencia (ou Recommends), o
+# conflito fazia o apt segurar o roseus-desktop inteiro em quem vem da 0.7.1,
+# que ficava sem tema, ilha, ajustes e pontos de volta.
+pipewire-audio
