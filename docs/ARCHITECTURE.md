@@ -397,9 +397,9 @@ sistema instalado para atualizações:
 
 - `overlay/archives/helium.list.chroot` — linha `deb` com `signed-by`;
 - `overlay/archives/helium.key.chroot` — chave pública em ASCII;
-- `overlay/archives/helium.list.binary` — a linha que fica no sistema final;
+- `9970-roseus-repositorios.hook.chroot` — grava a fonte do sistema final;
 - durante o build o live-build copia a chave para `/etc/apt/trusted.gpg.d/`, onde
-  o APT a aceitaria para qualquer repositório; no fim ele a remove, e a linha
+  o APT a aceitaria para qualquer repositório; no fim ele a remove, e a fonte
   final aponta para `/usr/share/keyrings/helium-archive-keyring.asc`, do pacote
   `roseus-settings`. A chave do navegador só vale para o navegador;
 - `/etc/xdg/mimeapps.list` define o Helium para `http`, `https`, HTML e XML;

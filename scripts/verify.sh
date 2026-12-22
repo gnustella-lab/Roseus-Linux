@@ -133,11 +133,10 @@ fi
 
 # Uma chave de terceiros em trusted.gpg.d assina qualquer repositorio.
 for repo in roseus helium; do
-	if grep -q "signed-by=/usr/share/keyrings/$repo-archive-keyring.asc" \
-		"overlay/archives/$repo.list.binary" 2>/dev/null; then
+	if grep -q "^grava $repo https://" overlay/hooks/normal/9970-roseus-repositorios.hook.chroot; then
 		printf 'ok    %s: chave restrita ao proprio repositorio\n' "$repo"
 	else
-		printf 'FALHA overlay/archives/%s.list.binary nao aponta para /usr/share/keyrings\n' "$repo"
+		printf 'FALHA hook 9970 nao grava a fonte %s com a chave propria\n' "$repo"
 		fail=1
 	fi
 done

@@ -105,7 +105,8 @@ jobs:
       # adwaita, sysinfo) e separar por app faria baixar e compilar a mesma
       # arvore de dependencias tres vezes.
       - name: Cache do cargo e do build dos apps Rust
-        uses: actions/cache@v4
+        id: cargo
+        uses: actions/cache/restore@v4
         with:
           path: |
             ~/.cargo/registry
@@ -153,6 +154,22 @@ jobs:
           ls -l overlay/packages.chroot/roseus-welcome_*.deb \
                 overlay/packages.chroot/roseus-monitor_*.deb \
                 overlay/packages.chroot/roseus-disk_*.deb
+
+      # Salvo aqui, e não no fim do job: uma falha no lb build não pode jogar fora
+      # a compilação que já deu certo.
+      - name: Salvar o cache do cargo
+        if: steps.cargo.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            resources/welcome/target
+            resources/monitor/target
+            resources/disk/target
+            resources/voltar/target
+            resources/ambiente/target
+          key: ${{ steps.cargo.outputs.cache-primary-key }}
 
       - name: Conferir o .deb do calculator
         run: |

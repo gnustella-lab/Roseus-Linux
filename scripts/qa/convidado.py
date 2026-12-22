@@ -197,6 +197,9 @@ def geral(cenario):
                    "pipewire-audio", "unattended-upgrades"):
         estado = saida("dpkg-query", "-W", "-f=${db:Status-Status}", pacote)
         confere(estado == "installed", f"pacote {pacote}", estado)
+    atualiza = roda("apt-get", "update")
+    confere(atualiza.returncode == 0 and "W:" not in atualiza.stderr, "apt update sem avisos",
+            atualiza.stderr[-400:])
     confere(not list(Path("/etc/apt/trusted.gpg.d").glob("*roseus*")) and
             not list(Path("/etc/apt/trusted.gpg.d").glob("*helium*")),
             "chaves de terceiros fora do trusted.gpg.d")
