@@ -14,6 +14,7 @@ import time
 
 SERIAL = open("/dev/ttyS0", "w", buffering=1)
 GIB = 1024**3
+SESSAO = str(Path(__file__).with_name("sessao.py"))
 KERNEL_NOVO = "/usr/lib/roseus/roseus-kernel-novo"
 
 
@@ -61,13 +62,86 @@ def ativo(unidade):
 # ------------------------------------------------------------ sessão live
 
 
-def na_sessao(*args):
-    uid = saida("id", "-u", "roseus")
+def na_sessao(*args, conta="roseus"):
+    uid = saida("id", "-u", conta)
     return subprocess.Popen(
-        ["runuser", "-u", "roseus", "--", "env", "DISPLAY=:0",
-         "XAUTHORITY=/home/roseus/.Xauthority", f"XDG_RUNTIME_DIR=/run/user/{uid}",
+        ["runuser", "-u", conta, "--", "env", "DISPLAY=:0",
+         f"XAUTHORITY=/home/{conta}/.Xauthority", f"XDG_RUNTIME_DIR=/run/user/{uid}",
          f"DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{uid}/bus", *args],
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+
+
+def ilha(codigo="ILHA._applet_label.text"):
+    """Texto da ilha, ou o resultado de outro código avaliado no Cinnamon."""
+    fora, erro = na_sessao("python3", SESSAO, "js", codigo).communicate(timeout=30)
+    return fora.strip() or erro.strip()[-300:]
+
+
+def ilha_mostra(trecho, nome, foto=None, segundos=15):
+    visto = set()
+
+    def mostra():
+        texto = ilha()
+        visto.add(texto)
+        return trecho in texto
+
+    ok = espera(mostra, segundos)
+    confere(ok, nome, f"procurava {trecho!r}, viu {sorted(visto)[-8:]}")
+    if ok and foto:
+        tela(foto)
+
+
+def ilha_viva():
+    """Música, andamento e relógio, lidos do próprio painel."""
+    tocador = na_sessao("python3", SESSAO, "tocador")
+    ilha_mostra("♪ Faixa de teste 1", "a ilha mostra a música", "live-musica")
+    ilha("ILHA.on_applet_middle_clicked()")
+    ilha_mostra("⏸ Faixa de teste 1", "o clique do meio pausa")
+    ilha("ILHA._mediaCommand('Next')")
+    ilha_mostra("Faixa de teste 2", "a ilha troca de faixa")
+    roda("pkill", "-f", "sessao.py tocador")
+    tocador.wait()
+    confere(espera(lambda: "Faixa" not in ilha(), 15), "a música some quando o player fecha")
+
+    ilha("ILHA.settings.setValue('showClock', true)")
+    ilha_mostra(time.strftime("%H:"), "a ilha mostra o relógio", "live-relogio")
+    ilha("ILHA.settings.setValue('showClock', false)")
+
+    Path("/run/unattended-upgrades.progress").write_text("Progress: 40.0 % (teste)")
+    ilha_mostra("⟳ Atualizando", "a ilha mostra as atualizações automáticas")
+    ilha("ILHA._stopProgress(); ILHA._applyProgress()")
+
+    # Uma instalação de verdade pelo PackageKit, o serviço que a loja usa.
+    roda("apt-get", "update")
+    roda("apt-get", "install", "-y", "--no-install-recommends", "packagekit-tools")
+    loja = subprocess.Popen(["pkcon", "-y", "--noninteractive", "install", "fonts-noto-cjk"],
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    ilha_mostra("%", "a ilha mostra o andamento da loja", "live-andamento", 120)
+    texto = loja.communicate(timeout=400)[0]
+    confere(loja.returncode == 0, "o PackageKit instala um pacote", texto[-300:])
+    confere(espera(lambda: "⟳" not in ilha(), 20), "o andamento some no fim", ilha())
+
+
+def modo_claro():
+    """O que Configurações > Temas grava ao escolher o modo claro."""
+    ajustes = na_sessao("cinnamon-settings", "themes")
+    time.sleep(12)
+    tela("claro-configuracoes")
+    ajustes.terminate()
+    na_sessao("gsettings", "set", "org.cinnamon.desktop.interface", "gtk-theme", "Roseus-Claro").wait()
+    na_sessao("gsettings", "set", "org.x.apps.portal", "color-scheme", "prefer-light").wait()
+    time.sleep(3)
+    for programa in ("nemo", "roseus-welcome", "roseus-monitor", "roseus-calculator", "roseus-disk",
+                     "roseus-voltar-gui", "gnome-software"):
+        processo = na_sessao(programa)
+        time.sleep(10)
+        tela(f"claro-{programa}")
+        confere(processo.poll() is None or programa in ("nemo", "gnome-software"),
+                f"{programa} abre no modo claro")
+        roda("pkill", "-f", programa)
+        time.sleep(1)
+    na_sessao("gsettings", "reset", "org.cinnamon.desktop.interface", "gtk-theme").wait()
+    na_sessao("gsettings", "reset", "org.x.apps.portal", "color-scheme").wait()
 
 
 def area_de_trabalho():
@@ -99,6 +173,8 @@ def area_de_trabalho():
     aviso = na_sessao("systemctl", "--user", "is-active", "roseus-aviso-reinicio.service")
     confere(aviso.communicate(timeout=30)[0].strip() == "active", "a ilha avisa que falta reiniciar")
     Path("/run/reboot-required").unlink()
+    ilha_viva()
+    modo_claro()
     registro = Path("/home/roseus/.cinnamon/glass.log")
     erros = []
     if registro.is_file():
@@ -275,8 +351,44 @@ def primeiro(cenario):
     ponto = criado.stdout.split()[1] if criado.returncode == 0 else ""
     Path("/etc/qa").write_text("depois")
     Path("/home/teste/arquivo").write_text("pessoal")
+    if cenario.get("telas") and volta_pela_janela(cenario):
+        return
     voltou = roda("roseus-voltar", "voltar", ponto)
     confere(voltou.returncode == 0, "voltar para o ponto", voltou.stderr)
+
+
+def volta_pela_janela(cenario):
+    """A volta como a pessoa faz: janela, confirmação e senha."""
+    auto = Path("/etc/lightdm/lightdm.conf.d/99-qa.conf")
+    auto.write_text("[Seat:*]\nautologin-user=teste\n")
+    roda("systemctl", "restart", "lightdm")
+    confere(espera(lambda: roda("pgrep", "-u", "teste", "-x", "cinnamon").returncode == 0, 120),
+            "a conta criada abre a área de trabalho")
+    time.sleep(25)
+    tela("instalado-inicio")
+    roda("pkill", "-f", "roseus-welcome")
+    na_sessao("roseus-voltar-gui", conta="teste")
+    time.sleep(8)
+    tela("voltar-pontos")
+
+    def clica(botao):
+        clique = na_sessao("python3", SESSAO, "clica", botao, conta="teste")
+        erro = clique.communicate(timeout=60)[1]
+        confere(clique.returncode == 0, f"botão {botao}", erro[-300:])
+        time.sleep(3)
+
+    antes = saida("roseus-voltar", "listar").count("\n")
+    clica("Voltar")
+    tela("voltar-confirma")
+    clica("Voltar")
+    tela("voltar-senha")
+    diz("senha")
+    feito = espera(lambda: saida("roseus-voltar", "listar").count("\n") > antes, 60)
+    confere(feito, "voltar para o ponto pela janela")
+    time.sleep(3)
+    tela("voltar-reiniciar")
+    auto.unlink()
+    return feito
 
 
 def kernel(_cenario):

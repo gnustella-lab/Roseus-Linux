@@ -16,7 +16,7 @@
 - [x] Sistema instalado inicia com Secure Boot ligado (medido em VM)
 - [ ] Validar em hardware real: Secure Boot, suspensão, hibernação, NVIDIA, Bluetooth, digital
 - [ ] Gestos do touchpad: o Cinnamon depende do `touchegg`, ausente do trixie
-- [ ] Tema claro
+- [x] Tema claro (aplicativos; painel, ilha e apps Qt seguem escuros)
 
 ## 0.7.1 — Centifolia (correção do instalador)
 

@@ -17,6 +17,9 @@ O que muda para quem usa a distro. Para o registro técnico completo, veja o
 - O instalador aceita o **Secure Boot** ligado: não precisa mais desativar.
 - Atualizações de segurança chegam sozinhas, o firewall vem ligado e o fone Bluetooth volta a ter som.
 - A ilha mostra a música que está tocando: clique do meio pausa, a roda troca de faixa.
+- A ilha também mostra quanto falta para uma **instalação pela loja** terminar.
+- Prefere **tela clara**? Escolha em Configurações > Temas. O painel e o menu continuam escuros.
+- Há uma **ISO essencial**, menor, para quem não programa.
 - Tema, ilha e ajustes agora são atualizados junto com o sistema.
 
 **Quem já usa a 0.7.1:** a atualização troca o programa de som e precisa de um passo a mais, explicado no README. O firewall não é ligado sozinho em quem já instalou, e voltar a um ponto anterior só funciona em instalações feitas com a opção btrfs.

@@ -1099,10 +1099,15 @@ fn desenhar_grafico(
         return;
     }
 
+    let grade = if adw::StyleManager::default().is_dark() {
+        (1.0, 1.0, 1.0, 0.055)
+    } else {
+        (0.0, 0.0, 0.0, 0.08)
+    };
     contexto.set_line_width(1.0);
     for fracao in [0.25_f64, 0.5, 0.75] {
         let y = (altura * fracao).round() + 0.5;
-        contexto.set_source_rgba(1.0, 1.0, 1.0, 0.055);
+        contexto.set_source_rgba(grade.0, grade.1, grade.2, grade.3);
         let _ = contexto.move_to(0.0, y);
         let _ = contexto.line_to(largura, y);
         let _ = contexto.stroke();

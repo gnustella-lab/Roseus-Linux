@@ -40,7 +40,19 @@
         "description": "Mostrar a música ou o vídeo em reprodução",
         "tooltip": "Clique do meio na pill pausa; a roda do mouse troca de faixa."
     },
-    "section3": {
+    "showProgress": {
+    "type": "switch",
+    "default": true,
+    "description": "Mostrar o andamento de instalações e atualizações",
+    "tooltip": "Vale para a loja de aplicativos e para as atualizações automáticas."
+  },
+  "showClock": {
+    "type": "switch",
+    "default": false,
+    "description": "Mostrar o relógio",
+    "tooltip": "O dock já tem um relógio; ligue se preferir a hora no topo da tela."
+  },
+  "section3": {
         "type": "section",
         "description": "Atalhos de teclado"
     },

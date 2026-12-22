@@ -153,6 +153,8 @@ class VM:
                 comecou = comecou or tipo in ("inicio", "ok", "FALHA")
                 if tipo == "tela":
                     self.captura(resto)
+                elif tipo == "senha":
+                    self.digita_senha()
                 elif tipo == "fim":
                     resultado = resto == "ok"
                     terminou_em = time.time()
@@ -164,6 +166,8 @@ class VM:
                     proxima_senha = self.ligada_em + 12
             if self.processo.poll() is not None:
                 return bool(resultado)
+            if self.cenario.get("telas") and fase == "segundo" and not comecou:
+                self.captura(f"boot-{int(time.time() - self.ligada_em):02d}s")
             if terminou_em and time.time() > terminou_em + 60:
                 # A sessão live espera um Enter para "remover a mídia"; o disco
                 # já foi desmontado e sincronizado.
@@ -208,7 +212,8 @@ def main():
 
     qa = tmp / "qa"
     qa.mkdir()
-    shutil.copy(AQUI / "convidado.py", qa)
+    for parte in ("convidado.py", "sessao.py"):
+        shutil.copy(AQUI / parte, qa)
     if len(sys.argv) > 4:
         shutil.copy(sys.argv[4], qa / "motor")
         print("motor do instalador: fora da ISO")
@@ -221,7 +226,7 @@ def main():
     else:
         roda("truncate", "-s", "48G", str(vm.disco))
 
-    fases = [("instalar", 2400), ("primeiro", 1200)]
+    fases = [("instalar", 3000), ("primeiro", 1200)]
     if cenario["fs"] == "btrfs":
         fases += [("segundo", 600), ("terceiro", 420)]
     if cenario.get("kernel"):

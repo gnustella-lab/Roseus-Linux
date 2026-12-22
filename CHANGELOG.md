@@ -36,6 +36,14 @@ Todas as mudanças relevantes desta distribuição. O formato segue
 - A ilha avisa quando uma atualização só vale depois de reiniciar.
 - A ilha mostra a mídia em reprodução. Clique do meio pausa e a roda do mouse
   troca de faixa.
+- A ilha mostra o andamento de instalações pela loja e avisa quando as
+  atualizações automáticas estão rodando. O relógio na ilha é opcional e vem
+  desligado, porque o dock já tem um.
+- **Modo claro** (`Roseus-Claro`) em Configurações > Temas, para os aplicativos
+  GTK, libadwaita e os da Roseus. O painel, o menu e a ilha continuam escuros,
+  e aplicativos Qt também.
+- **Edição essencial da ISO**, sem as ferramentas de desenvolvimento, que voltam
+  com `apt install roseus-dev`.
 - Tela de abertura própria (Plymouth), perfis de energia, leitor de digital,
   leitor de tela, corretor em português, NTFS e impressoras HP.
 - CI: testes dos crates a cada push e instalação da ISO em VM (BIOS, UEFI,

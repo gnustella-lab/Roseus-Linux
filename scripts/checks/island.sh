@@ -118,6 +118,8 @@ contrato = [
     ("expandSeconds", "spinbutton", 6),
     ("showNotificationCount", "switch", True),
     ("showMedia", "switch", True),
+    ("showProgress", "switch", True),
+    ("showClock", "switch", False),
     ("keyOpen", "keybinding", "<Super>n"),
     ("keyFocus", "keybinding", "<Shift><Super>n"),
     ("keyClear", "keybinding", "<Shift><Super>c"),
