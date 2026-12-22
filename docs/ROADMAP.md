@@ -1,6 +1,6 @@
 # Roadmap
 
-## 0.8.0 — uso diário (em desenvolvimento)
+## 0.8.0 — Centifolia (uso diário)
 
 - [x] Pontos de volta em btrfs, com janela, terminal e menu do GRUB (`roseus-voltar`)
 - [x] btrfs como padrão; Docker e máquinas virtuais em subvolumes próprios

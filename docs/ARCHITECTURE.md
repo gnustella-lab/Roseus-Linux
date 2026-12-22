@@ -556,7 +556,7 @@ módulo `packages` remove por allowlist `calamares`,
 
 ## Identidade
 
-A versão fica em dois arquivos: `VERSION` (0.7.1) e `CODENAME` (Centifolia). O
+A versão fica em dois arquivos: `VERSION` (0.8.0) e `CODENAME` (Centifolia). O
 `auto/config` injeta os valores nos templates `*.in`:
 
 - `/usr/lib/os-release` e `/etc/lsb-release`;

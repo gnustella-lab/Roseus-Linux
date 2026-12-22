@@ -6,7 +6,7 @@ Todas as mudanças relevantes desta distribuição. O formato segue
 
 ## [Não lançado]
 
-## [0.8.0] - ainda não lançada
+## [0.8.0] - 2026-12-22
 
 ### Roseus Linux 0.8.0 — Centifolia (uso diário)
 

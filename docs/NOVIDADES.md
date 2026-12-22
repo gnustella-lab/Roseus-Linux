@@ -3,7 +3,7 @@
 O que muda para quem usa a distro. Para o registro técnico completo, veja o
 [CHANGELOG](https://github.com/gnustella-lab/Roseus-Linux/blob/main/CHANGELOG.md).
 
-## 0.8.0 — ainda não lançada
+## 0.8.0 — 22 de dezembro de 2026
 
 **Em uma frase:** a Roseus ficou pronta para o uso diário: se uma atualização der errado, você volta ao sistema de antes.
 
