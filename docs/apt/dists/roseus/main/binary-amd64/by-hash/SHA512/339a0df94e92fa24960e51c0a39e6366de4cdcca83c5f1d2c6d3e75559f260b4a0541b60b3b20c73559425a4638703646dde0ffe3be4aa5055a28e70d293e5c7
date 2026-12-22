@@ -1,0 +1,173 @@
+Package: flectar-mail
+Version: 0.1.0~beta.1
+Architecture: amd64
+Maintainer: Flectar <flectar@users.noreply.github.com>
+Depends: libc6 (>= 2.35), libdbus-1-3 (>= 1.9.14), libgcc-s1 (>= 4.2), libfontconfig1, libwayland-client0, libx11-6, libx11-xcb1, libxkbcommon0, libxkbcommon-x11-0, hicolor-icon-theme, xdg-utils
+Recommends: xdg-desktop-portal, gnome-keyring, gnupg, pinentry-gnome3 | pinentry-qt
+Homepage: https://flectar.com
+Priority: optional
+Section: mail
+Filename: pool/main/f/flectar-mail/flectar-mail_0.1.0~beta.1_amd64.deb
+Size: 47053638
+SHA256: 5caa662d6c33cc67d73a58bf126018e6b19653929a570261d432a2fdbba47e2a
+SHA1: 555f80f27008e9caa628c1feb9bfb4a798260527
+MD5sum: c340c880deec39296ab4aa1788fd662e
+Description: Native Slint mail client
+ Flectar Mail is a native desktop mail client built with Rust and Slint.
+
+Package: roseus-ambiente
+Version: 0.8.0
+Architecture: amd64
+Maintainer: Roseus Project <gnustella-lab@users.noreply.github.com>
+Installed-Size: 468
+Homepage: https://roseus.stella404.tech/
+Depends: libc6 (>= 2.34), podman, uidmap, passt
+Priority: optional
+Section: devel
+Filename: pool/main/r/roseus-ambiente/roseus-ambiente_0.8.0_amd64.deb
+Size: 182312
+SHA256: 6afc501c7328880a09e99fa9ee493360ad93440f86ef20f4bdebbd22299b5fd5
+SHA1: 028c066813196c328ddb9afd96b4f44148e1d5a6
+MD5sum: 34a2fdd25720875c18d7098d5c981bb7
+Description: Ambientes de desenvolvimento isolados por projeto
+ Cria um conteiner Podman, sem root, para cada projeto, com as versoes de Node,
+ Python, Rust e Go que ele pede. O codigo e as dependencias rodam sem acesso a
+ pasta pessoal: so enxergam o projeto e uma pasta pessoal propria.
+
+Package: roseus-archive-keyring
+Version: 0.8.0
+Architecture: all
+Maintainer: Roseus Project <gnustella-lab@users.noreply.github.com>
+Homepage: https://roseus.stella404.tech/
+Installed-Size: 40
+Multi-Arch: foreign
+Priority: optional
+Section: misc
+Filename: pool/main/r/roseus-archive-keyring/roseus-archive-keyring_0.8.0_all.deb
+Size: 3064
+SHA256: 4ebaaa4cd403901e6abfb0c39e7911e76985611cf4cdbf8c89c955c57298df5a
+SHA1: b14026ab0eb1751b3e1bcab0a54e7b87bbb738c9
+MD5sum: 55a7b50e5dd73a387bb0b2792d693c53
+Description: Chaves dos repositorios da Roseus Linux
+ Chaves OpenPGP do repositorio da distro e do navegador padrao, em
+ /usr/share/keyrings. Cada fonte aponta para a sua com Signed-By, entao uma
+ chave nao vale para outro repositorio.
+
+Package: roseus-calculator
+Version: 1:0.8.0
+Architecture: amd64
+Maintainer: Roseus Project <gnustella-lab@users.noreply.github.com>
+Depends: libc6 (>= 2.34), libglib2.0-0t64 (>= 2.80), libgtk-4-1 (>= 4.10), libadwaita-1-0 (>= 1.4)
+Conflicts: gnome-calculator
+Replaces: gnome-calculator
+Provides: gnome-calculator
+Priority: optional
+Section: math
+Filename: pool/main/r/roseus-calculator/roseus-calculator_0.8.0_amd64.deb
+Size: 214080
+SHA256: 00bfc533ebcab60cd0c5838a1d7ebad630b6390b42573e3c184bcef3d61f07d3
+SHA1: bf08ba362bef88e0cea968be321d91eb4be12fb8
+MD5sum: c04477536a1c730904a0f85ba9ce9d7f
+Description: Calculadora científica Roseus
+ Cálculos em Rust com histórico, memória e interface GTK4.
+
+Package: roseus-desktop
+Version: 0.8.0
+Architecture: all
+Maintainer: Roseus Project <gnustella-lab@users.noreply.github.com>
+Depends: roseus-theme, roseus-island, roseus-settings, cinnamon,
+ cinnamon-common, cinnamon-control-center, cinnamon-settings-daemon,
+ cinnamon-session, nemo, nemo-fileroller, lightdm, slick-greeter, xorg,
+ xserver-xorg, xinit, x11-xserver-utils, xdg-user-dirs, xdg-utils,
+ xdg-desktop-portal, xdg-desktop-portal-gtk, network-manager,
+ network-manager-gnome, polkitd, pkexec, mate-polkit, dconf-cli, gnome-keyring,
+ gnome-terminal, roseus-monitor, gnome-disk-utility, roseus-disk,
+ roseus-voltar, file-roller, evince, eog, libspa-0.2-bluetooth, pipewire,
+ pipewire-pulse, wireplumber, pavucontrol, alsa-utils, zram-tools, bluetooth,
+ bluez, blueman, fonts-noto, fonts-noto-color-emoji, fonts-liberation2,
+ fonts-dejavu-core, fonts-firacode, fonts-inter, fonts-jetbrains-mono,
+ fonts-cantarell, locales, console-setup, keyboard-configuration, tzdata, cups,
+ printer-driver-all, system-config-printer, simple-scan, ufw, gufw, timeshift,
+ unattended-upgrades, power-profiles-daemon, fprintd, libpam-fprintd, orca,
+ speech-dispatcher, speech-dispatcher-espeak-ng, espeak-ng, hplip, ntfs-3g,
+ hunspell-pt-br, ffmpegthumbnailer, gnome-screenshot, flatpak, gnome-software,
+ gnome-software-plugin-flatpak, gnome-software-plugin-fwupd, gparted, synaptic,
+ qt5ct, qt6ct, roseus-calculator, flectar-mail, roseus-welcome
+Homepage: https://roseus.stella404.tech/
+Installed-Size: 20
+Priority: optional
+Section: metapackages
+Filename: pool/main/r/roseus-desktop/roseus-desktop_0.8.0_all.deb
+Size: 2764
+SHA256: 1993ca6e0a4a67f465c79b7e70ab728c095bce778560deb16efdad3927d42a0e
+SHA1: fe5c6d99368092da30ee9c254df36240a1fe1c40
+MD5sum: b506971caabdef9b425ffec8d3cc61f4
+Description: Roseus Linux - ambiente desktop Cinnamon e aplicativos base
+ Instala o ambiente grafico da Roseus Linux: Cinnamon, LightDM com o
+ greeter da distro, sessao Xorg, rede, audio (PipeWire), impressao, fontes,
+ firewall, Timeshift e os utilitarios de disco.
+ .
+ Inclui os dois aplicativos que a distro empacota fora do Debian:
+ roseus-calculator (calculadora em Rust, substitui o gnome-calculator) e
+ flectar-mail (cliente de email nativo, substitui o Thunderbird).
+ .
+ Este pacote nao instala o instalador nem a toolchain de desenvolvimento; use
+ roseus-installer e roseus-dev para isso.
+
+Package: roseus-dev
+Version: 0.8.0
+Architecture: all
+Maintainer: Roseus Project <gnustella-lab@users.noreply.github.com>
+Depends: build-essential, git, git-lfs, gh, curl, wget, ca-certificates, gnupg,
+ openssh-client, rsync, vim, neovim, tmux, zsh, htop, btop, jq, ripgrep,
+ fd-find, fzf, tree, unzip, zip, xz-utils, zstd, p7zip-full, file, less, lsof,
+ strace, ltrace, gdb, valgrind, shellcheck, make, cmake, ninja-build, meson,
+ pkg-config, autoconf, automake, libtool, clang, lld, llvm, python3,
+ python3-pip, python3-venv, python3-dev, pipx, nodejs, npm, golang, rustc,
+ cargo, default-jdk, maven, gradle, sqlite3, postgresql-client, mariadb-client,
+ redis-tools, httpie, docker.io, docker-compose, podman, roseus-ambiente,
+ buildah, skopeo, qemu-system-x86, qemu-utils, libvirt-daemon-system,
+ virt-manager, virtinst, bind9-dnsutils, net-tools, iproute2, iputils-ping,
+ traceroute, socat, netcat-openbsd, tcpdump, nmap, moreutils, direnv,
+ git-crypt
+Homepage: https://roseus.stella404.tech/
+Installed-Size: 20
+Priority: optional
+Section: metapackages
+Filename: pool/main/r/roseus-dev/roseus-dev_0.8.0_all.deb
+Size: 2516
+SHA256: c408dd7cd723d6f925beaf4e87e9238c19e3997b4f252aadef6847a14416f708
+SHA1: 1a1b152a3023f51e18a1e40fde0c2b34639d640e
+MD5sum: 0c92b7d5071a0b5d801c3e5c827c27b2
+Description: Roseus Linux - toolchain de desenvolvimento e virtualizacao
+ Toolchain completa da Roseus Linux: compiladores (gcc, clang, rustc,
+ golang, JDK), interpretadores, editores, utilitarios de terminal, containers
+ (docker, podman, buildah, skopeo), virtualizacao (QEMU, libvirt, virt-manager)
+ e diagnostico de rede.
+ .
+ Instalavel em cima de um Debian trixie comum: nada aqui depende da sessao
+ live.
+
+Package: roseus-disk
+Version: 0.8.0
+Architecture: amd64
+Maintainer: Roseus Project <gnustella-lab@users.noreply.github.com>
+Installed-Size: 504
+Depends: libc6 (>= 2.34), libglib2.0-0t64 (>= 2.80), libgtk-4-1 (>= 4.10), libadwaita-1-0 (>= 1.4)
+Homepage: https://roseus.stella404.tech/
+Priority: optional
+Section: gnome
+Filename: pool/main/r/roseus-disk/roseus-disk_0.8.0_amd64.deb
+Size: 193812
+SHA256: 79bf8c652c0cd765e24571e8a2d2e004b56587db01668a8b3c0b5c8670496e5c
+SHA1: 6069abb4f9412628d0652ee372d4d370dd6e46dc
+MD5sum: 42c27563d7284386558cbc17dd70330c
+Description: Uso de Disco da Roseus Linux
+ Analisador de disco escrito em Rust com GTK4/libadwaita. Mostra a ocupacao de
+ cada disco montado e, para a pasta que o usuario escolher, as maiores pastas e
+ arquivos abaixo dela.
+ .
+ Substitui o baobab no metapacote roseus-desktop. A varredura roda em thread
+ separada e pode ser cancelada; symlink nao e seguido e hardlink e contado uma
+ vez so, para o numero bater com o do gerenciador de arquivos.
+

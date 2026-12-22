@@ -1,0 +1,36 @@
+Package: flectar-mail
+Version: 0.1.0~beta.1
+Architecture: amd64
+Maintainer: Flectar <flectar@users.noreply.github.com>
+Depends: libc6 (>= 2.35), libdbus-1-3 (>= 1.9.14), libgcc-s1 (>= 4.2), libfontconfig1, libwayland-client0, libx11-6, libx11-xcb1, libxkbcommon0, libxkbcommon-x11-0, hicolor-icon-theme, xdg-utils
+Recommends: xdg-desktop-portal, gnome-keyring, gnupg, pinentry-gnome3 | pinentry-qt
+Homepage: https://flectar.com
+Priority: optional
+Section: mail
+Filename: pool/main/f/flectar-mail/flectar-mail_0.1.0~beta.1_amd64.deb
+Size: 47053638
+SHA256: 5caa662d6c33cc67d73a58bf126018e6b19653929a570261d432a2fdbba47e2a
+SHA1: 555f80f27008e9caa628c1feb9bfb4a798260527
+MD5sum: c340c880deec39296ab4aa1788fd662e
+Description: Native Slint mail client
+ Flectar Mail is a native desktop mail client built with Rust and Slint.
+
+Package: roseus-ambiente
+Version: 0.8.0
+Architecture: amd64
+Maintainer: Roseus Project <gnustella-lab@users.noreply.github.com>
+Installed-Size: 468
+Homepage: https://roseus.stella404.tech/
+Depends: libc6 (>= 2.34), podman, uidmap, passt
+Priority: optional
+Section: devel
+Filename: pool/main/r/roseus-ambiente/roseus-ambiente_0.8.0_amd64.deb
+Size: 182312
+SHA256: 6afc501c7328880a09e99fa9ee493360ad93440f86ef20f4bdebbd22299b5fd5
+SHA1: 028c066813196c328ddb9afd96b4f44148e1d5a6
+MD5sum: 34a2fdd25720875c18d7098d5c981bb7
+Description: Ambientes de desenvolvimento isolados por projeto
+ Cria um conteiner Podman, sem root, para cada projeto, com as versoes de Node,
+ Python, Rust e Go que ele pede. O codigo e as dependencias rodam sem acesso a
+ pasta pessoal: so enxergam o projeto e uma pasta pessoal propria.
+
