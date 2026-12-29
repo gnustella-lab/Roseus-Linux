@@ -113,6 +113,23 @@ button {
 
 /* Header */
 
+.eol-notice {
+  padding: 12px 0;
+  background: var(--roseus-rose-strong);
+  color: #fff;
+  font-size: var(--fs-14);
+  line-height: var(--lh-body);
+}
+
+.eol-notice p {
+  margin: 0;
+}
+
+.eol-notice a {
+  color: inherit;
+  text-decoration: underline;
+}
+
 .site-header {
   position: sticky;
   top: 0;

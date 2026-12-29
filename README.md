@@ -2,6 +2,23 @@
 
 # Roseus Linux
 
+> [!CAUTION]
+> **Projeto descontinuado em 28 de dezembro de 2026.** A Roseus Linux não recebe
+> mais atualizações, correções nem suporte, e este repositório está arquivado
+> (somente leitura). A 0.8.0 é a última versão e continua disponível para consulta;
+> não é recomendada para instalações novas.
+>
+> **Se você usa a Roseus:** a assinatura do repositório APT vence em 11 de janeiro
+> de 2027 e, a partir daí, o `apt update` acusa erro nele. Para removê-lo:
+>
+> ```sh
+> grep -rl 'roseus.stella404.tech/apt' /etc/apt/sources.list.d/ | xargs -r sudo rm
+> sudo apt update
+> ```
+>
+> Os pacotes do Debian continuam sendo atualizados pelos repositórios do próprio
+> Debian. Os aplicativos da Roseus ficam na versão instalada.
+
 Uma distribuição Linux baseada no Debian trixie, com Cinnamon e uma toolchain de
 desenvolvimento pronta para usar. O objetivo é simples: instalar, abrir o terminal e
 programar sem passar uma tarde configurando ambiente.
